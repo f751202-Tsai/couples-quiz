@@ -667,9 +667,9 @@ function reduce(a){
  case'setField':{if(!['config','lobby'].includes(S.phase)||a.field!=='name')return false;S.teams[a.team].name=String(a.value??'').slice(0,12);break}
  case'swapRoles':{if(S.phase!=='lobby')return false;const t=S.teams[a.team];[t.pa,t.pb]=[t.pb,t.pa];syncNames();break}
  case'start':if(S.phase!=='lobby')return false;S.phase='intro';break;
- case'oath':S.phase='oath';break;
- case'deal':if(!S.cardsOn){S.phase='stageIntro';break}S.deck=shuffle(buildDeck(S.deckDef));S.teams.forEach(t=>{t.hand=[];for(let k=0;k<S.dealN;k++){const c=S.deck.pop();if(c)t.hand.push(c)}});S.phase='deal';break;
- case'stageIntro':S.phase='stageIntro';break;
+ case'oath':if(S.phase!=='intro')return false;S.phase='oath';break;
+ case'deal':if(S.phase!=='oath')return false;if(!S.cardsOn){S.phase='stageIntro';break}S.deck=shuffle(buildDeck(S.deckDef));S.teams.forEach(t=>{t.hand=[];for(let k=0;k<S.dealN;k++){const c=S.deck.pop();if(c)t.hand.push(c)}});S.phase='deal';break;
+ case'stageIntro':if(S.phase!=='deal')return false;S.phase='stageIntro';break;
  case'draw':if(S.phase!=='stageIntro')return false;drawQuestion();break;
  /* 卡片 */
  case'useCard':{if(!S.win||!usable(a.team,S.win.kind).includes(a.card))return false;const r=cardEffect(a.team,a.card,a.target,a.text);if(r===false)return false;
@@ -989,6 +989,7 @@ function checkFx(){
 /* ============ 畫面 ============ */
 const btn=(label,act)=>`<button class="big" data-act="${act}">${label}</button>`;
 function render(){
+ if(S&&S.phase!==lastPhase){lastPhase=S.phase;lastPhaseAt=Date.now()}
  document.documentElement.lang=LANG==='fr'?'fr':'zh-Hant';
  if(!role){app.innerHTML=landingHTML();return}
  role==='host'?renderStage(false):renderClient();
@@ -1338,8 +1339,11 @@ function handleLocal(a){
  }
  return false;
 }
+let lastPhase=null,lastPhaseAt=0;
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ /* 防連點：畫面剛換到下一步的 0.7 秒內，忽略底部主按鈕，避免一次跳兩步 */
+ if(role==='host'&&b.closest('.ctrl')&&Date.now()-lastPhaseAt<700)return;
  unlockAudio();requestWake();
  const a={type:b.dataset.act};
  ['team','target','v','stage','qi'].forEach(k=>{if(b.dataset[k]!==undefined)a[k]=Number(b.dataset[k])});
