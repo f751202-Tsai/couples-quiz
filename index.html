@@ -222,6 +222,15 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 @keyframes mshadow{0%,35%{opacity:0;transform:translateX(0)}55%{opacity:.75;transform:translateX(26%)}75%{opacity:.55;transform:translateX(-14%)}100%{opacity:0;transform:translateX(0)}}
 @keyframes mglow{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.4);opacity:1}45%{transform:scale(2.6)}70%{transform:scale(1);opacity:.7}100%{opacity:0}}
 .ulog{padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.2);margin:3px 0;font-size:.92em}.ulog.mine{background:rgba(255,199,77,.16);border-left:4px solid #ffc74d;font-weight:700}
+.stormbox{display:flex;flex-direction:column;align-items:center;gap:2vh}
+.tornado{font-size:min(28vw,20vh);line-height:1;animation:twist .35s linear infinite,swayT 1.2s ease-in-out infinite alternate}
+@keyframes twist{0%{transform:rotate(-12deg) scaleX(1)}50%{transform:rotate(12deg) scaleX(.85)}100%{transform:rotate(-12deg) scaleX(1)}}
+@keyframes swayT{from{margin-left:-14vw}to{margin-left:14vw}}
+.stormteams{display:flex;flex-direction:column;gap:8px;align-items:center}
+.spill{background:rgba(255,255,255,.1);border-left:6px solid var(--c);border-radius:12px;padding:6px 14px;font-size:clamp(14px,2.4vw,26px);opacity:0;animation:spin-in .6s ease-out forwards}
+@keyframes spin-in{from{opacity:0;transform:rotate(-200deg) scale(.2)}to{opacity:1;transform:none}}
+.advhead{display:flex;align-items:center;gap:10px;margin:10px 0 2px;color:#ffb36b}
+.advoff .qrow{opacity:.35;pointer-events:none}
 .pause-ov{position:fixed;inset:0;background:rgba(10,4,16,.88);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
 .pause-ov .pi{font-size:5em}.pause-ov h1{margin:0;font-size:2.4em}
 #toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-150%);background:#ffc74d;color:#2a1600;font-weight:900;padding:12px 22px;border-radius:16px;z-index:80;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -281,7 +290,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 <script>
 /* ============ 語言 ============ */
 const I18N={
-zh:{title:'默契大挑戰',usedTitle:'📝 本題用過的卡',usedNone:'你們這題還沒用卡',usedOthers:'別隊用了：',usedShort:'本題已用：',dealWarn:'⚠️ 起手 {d} 張太多：牌庫共 {t} 張，之後補牌最多要留 {r} 張（假設每次最低分都同分），{n} 隊起手最多 {m} 張，不然後面可能抽不到牌',dealFix:'起手改成 {m} 張',ev_discuss:'，猜題者可以跟別隊討論答案！',ev_yesno:'，可以問被猜者一次「是不是這個答案？」（只能點頭或搖頭）',ev_king:'，把題目換成他們出的題目！',ev_nullify:'，本題所有人得分無效！',ev_mind:'，被猜者寫完後要和猜題者交換角色！',
+zh:{title:'默契大挑戰',advQ:'🔥 進階題',basicCards:'普通卡',advCards:'🔥 進階卡',cfgSavedNote:'設定會自動記在這個瀏覽器，下次開房直接沿用',cfgResetBtn:'↺ 恢復預設',an_storm:'🌪️ 大風吹！',an_stormSub:'{t} 吹起大風：所有隊伍的猜題者和被猜者互換',ev_storm:'，所有隊伍的猜題者和被猜者互換！',usedTitle:'📝 本題用過的卡',usedNone:'你們這題還沒用卡',usedOthers:'別隊用了：',usedShort:'本題已用：',dealWarn:'⚠️ 起手 {d} 張太多：牌庫共 {t} 張，之後補牌最多要留 {r} 張（假設每次最低分都同分），{n} 隊起手最多 {m} 張，不然後面可能抽不到牌',dealFix:'起手改成 {m} 張',ev_discuss:'，猜題者可以跟別隊討論答案！',ev_yesno:'，可以問被猜者一次「是不是這個答案？」（只能點頭或搖頭）',ev_king:'，把題目換成他們出的題目！',ev_nullify:'，本題所有人得分無效！',ev_mind:'，被猜者寫完後要和猜題者交換角色！',
  kingQ:'輸入你們出的題目',kingHint:'計分方式照原本這題：{note}',kingPh:'例如：被猜者最怕什麼動物？',kingGo:'👑 確定出題',kingEmpty:'請先輸入題目',kingBy:'這題是 {t} 出的題目',nullHint:'🎴 {t} 翻開覆蓋的卡：本題所有人得分無效',
  an_mime:'🙌 比手劃腳！',an_mimeSub:'{t} 的被猜者用比手畫腳提示（不能說話、不能比數字）',an_discuss:'💬 討論時間！',an_discussSub:'{t} 的猜題者可以跟別隊討論答案',an_king:'👑 國王的新卡！',an_kingSub:'{t} 出了新題目',an_nullify:'🎴 翻開覆蓋的卡！',an_nullifySub:'本題所有人得分無效',an_mind:'🔮 心靈交換！',an_mindSub:'{t} 的被猜者寫完後，和猜題者交換角色',namePrompt:'先輸入你的名字',namePh:'你的名字',nameNext:'下一步 ▶',hiName:'嗨，{n}',editName:'改名字',pickSlot:'選擇隊伍和位置',slotEmpty:'空位',leaveSlot:'離開位置',
  started:'遊戲已經開始了，不能再換隊',reclaimHint:'換了手機或重新整理的話，選回你自己：',reclaimBtn:'我是 {n}',youAre:'你是',
@@ -315,7 +324,7 @@ zh:{title:'默契大挑戰',usedTitle:'📝 本題用過的卡',usedNone:'你們
  ev_mime:'，被猜者可以比手畫腳提示（不能說話、不能比數字）！',ev_friend:'，要額外猜 {o} 的答案！',ev_troll:'，這題由他們幫 {o} 作答！',ev_undo:'↩ 已復原上一步',
  noteEasy:'答案相同 +1 分',noteRight:'答對 +{v} 分',noteEach:'答對 1 個 1 分，最多 {m} 分',noteMulti:'可寫多個答案，對一個就得 3 分',
  oath:'我宣誓，<br>今晚所有答案都是遊戲，<br>答錯不是不愛，<br>是題目出得太爛。<br>如果因此吵架，<br>罰請全場喝飲料！'},
-fr:{title:"Le Grand Défi",usedTitle:"📝 Cartes jouées sur cette question",usedNone:"Votre équipe n'a encore rien joué",usedOthers:"Les autres équipes :",usedShort:"Déjà joué :",dealWarn:"⚠️ {d} cartes de départ, c'est trop : {t} cartes au total, il faut en garder {r} pour les pioches suivantes (en cas d'égalité), donc {m} max pour {n} équipes",dealFix:"Mettre {m} cartes",ev_discuss:" : le devineur peut discuter avec une autre équipe !",ev_yesno:" : une question « c'est bien ça ? » à la personne devinée (oui ou non de la tête)",ev_king:" : la question est remplacée par la leur !",ev_nullify:" : tous les points de cette question sont annulés !",ev_mind:" : après avoir écrit, la personne devinée échange son rôle avec le devineur !",
+fr:{title:"Le Grand Défi",advQ:"🔥 Questions avancées",basicCards:"Cartes de base",advCards:"🔥 Cartes avancées",cfgSavedNote:"Les réglages sont mémorisés dans ce navigateur pour la prochaine partie",cfgResetBtn:"↺ Par défaut",an_storm:"🌪️ Grand chamboulement !",an_stormSub:"{t} fait souffler le vent : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles",ev_storm:" : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles !",usedTitle:"📝 Cartes jouées sur cette question",usedNone:"Votre équipe n'a encore rien joué",usedOthers:"Les autres équipes :",usedShort:"Déjà joué :",dealWarn:"⚠️ {d} cartes de départ, c'est trop : {t} cartes au total, il faut en garder {r} pour les pioches suivantes (en cas d'égalité), donc {m} max pour {n} équipes",dealFix:"Mettre {m} cartes",ev_discuss:" : le devineur peut discuter avec une autre équipe !",ev_yesno:" : une question « c'est bien ça ? » à la personne devinée (oui ou non de la tête)",ev_king:" : la question est remplacée par la leur !",ev_nullify:" : tous les points de cette question sont annulés !",ev_mind:" : après avoir écrit, la personne devinée échange son rôle avec le devineur !",
  kingQ:"Écrivez votre question",kingHint:"Même barème que la question d'origine : {note}",kingPh:"Ex. : de quel animal la personne devinée a-t-elle le plus peur ?",kingGo:"👑 Valider la question",kingEmpty:"Écris d'abord la question",kingBy:"Question posée par {t}",nullHint:"🎴 {t} retourne sa carte : tous les points de cette question sont annulés",
  an_mime:"🙌 Mime !",an_mimeSub:"La personne devinée de {t} mime (sans parler ni chiffres)",an_discuss:"💬 Discussion !",an_discussSub:"Le devineur de {t} peut discuter avec une autre équipe",an_king:"👑 Nouvelle carte du roi !",an_kingSub:"{t} a posé une nouvelle question",an_nullify:"🎴 Carte retournée !",an_nullifySub:"Tous les points de cette question sont annulés",an_mind:"🔮 Échange d'esprit !",an_mindSub:"Après avoir écrit, la personne devinée de {t} échange son rôle avec le devineur",namePrompt:"Entre d'abord ton prénom",namePh:"Ton prénom",nameNext:"Suivant ▶",hiName:"Salut {n}",editName:"Changer de prénom",pickSlot:"Choisis ton équipe et ta place",slotEmpty:"libre",leaveSlot:"Quitter la place",
  started:"La partie a commencé, on ne change plus d'équipe",reclaimHint:"Si tu as changé de téléphone ou rechargé la page, choisis-toi :",reclaimBtn:"Je suis {n}",youAre:"Tu es",
@@ -355,19 +364,60 @@ const L=(k,p={})=>String(I18N[LANG][k]??I18N.zh[k]??k).replace(/\{(\w+)\}/g,(_,x
 const langSel=()=>`<select class="lang" data-lang>${[['zh','中文'],['fr','Français']].map(([v,n])=>`<option value="${v}" ${LANG===v?'selected':''}>${n}</option>`).join('')}</select>`;
 
 /* ============ 題庫 ============ */
-const B=(zh,fr,o={})=>({zh,fr,...o});
-const E=(zh,fr)=>B(zh,fr,{pts:1}), P2=(zh,fr)=>B(zh,fr,{pts:2}), P3=(zh,fr)=>B(zh,fr,{pts:3});
-const EA=(zh,fr,max)=>B(zh,fr,{each:true,max}), MU=(zh,fr)=>B(zh,fr,{pts:3,multi:true});
+/* 每題有兩種寫法：zh/fr 是主持人、猜題者看到的原句；me/mefr 是被猜者手機上看到的「我」版本。adv=進階題 */
+const Q=(zh,fr,me,mefr,o={})=>({zh,fr,me,mefr,...o});
+const E=(zh,fr,o)=>({zh,fr,pts:1,...o});
+const P2=(zh,fr,me,mefr,o)=>Q(zh,fr,me,mefr,{pts:2,...o}),P3=(zh,fr,me,mefr,o)=>Q(zh,fr,me,mefr,{pts:3,...o});
+const EA=(zh,fr,me,mefr,max,o)=>Q(zh,fr,me,mefr,{each:true,max,...o}),MU=(zh,fr,me,mefr,o)=>Q(zh,fr,me,mefr,{pts:3,multi:true,...o});
+const ADV={adv:true};
 const BANKS={
  couple:[
-  [E('誰的食量比較大？',"Qui mange le plus ?"),E('約會行程大多是誰規劃的？',"Qui organise le plus souvent les rendez-vous ?"),E('誰比較幼稚？',"Qui est le plus enfantin ?"),E('如果你們兩個有一個人會裸奔，你覺得是誰？',"Si l'un de vous deux devait courir tout nu, ce serait qui ?"),E('誰的笑點比較低？',"Qui rit le plus facilement ?"),E('誰比較節儉？',"Qui est le plus économe ?"),E('誰比較常說情話？',"Qui dit le plus de mots doux ?"),E('誰比較常大便？',"Qui fait caca le plus souvent ?"),E('如果你們兩個有人會選總統，你覺得會是誰？',"Si l'un de vous deux se présentait à la présidentielle, ce serait qui ?")],
-  [EA('被猜者的生日、交往紀念日、星座',"L'anniversaire, la date de mise en couple et le signe astrologique de la personne devinée",3),P2('被猜者起床第一件事是什麼？',"La première chose que fait la personne devinée au réveil ?"),P2('被猜者最常說的口頭禪？',"L'expression fétiche de la personne devinée ?"),P2('被猜者平常最喜歡吃的甜點？',"Le dessert préféré de la personne devinée ?"),EA('被猜者目前手機最常用的 3 個 App',"Les 3 applis que la personne devinée utilise le plus sur son téléphone",3),EA('寫出 5 樣被猜者包包裡的東西',"Cite 5 choses qui sont dans le sac de la personne devinée",5),EA('寫出被猜者討厭的食物、不能吃的食物',"Les aliments que la personne devinée déteste ou ne peut pas manger",5),P2('被猜者最喜歡的卡通人物或玩具是什麼？',"Le personnage de dessin animé ou le jouet préféré de la personne devinée ?"),P2('被猜者最喜歡看哪一類型的電影或影集？',"Le genre de films ou de séries préféré de la personne devinée ?")],
-  [P3('被猜者最喜歡、而且去過的約會地點',"Le lieu de rendez-vous préféré (déjà visité) de la personne devinée"),EA('被猜者的洗澡順序（對 1 個地方 1 分）',"L'ordre dans lequel la personne devinée se lave (1 pt par zone juste)",3),MU('被猜者最近想買、但還沒買的東西是什麼？',"Ce que la personne devinée veut acheter mais n'a pas encore acheté"),MU('被猜者明天放假一整天，會想怎麼過？',"Si la personne devinée avait toute la journée de demain de libre, que ferait-elle ?"),MU('被猜者心情好的時候會做什麼？',"Que fait la personne devinée quand elle est de bonne humeur ?"),P3('畫出第一次相遇時被猜者的髮型 ✏️',"Dessine la coiffure de la personne devinée lors de votre première rencontre ✏️"),P3('第一次牽手的地點',"Le lieu où vous vous êtes tenu la main pour la première fois"),P3('被猜者覺得，猜題者為他做過最感動的事是什麼？',"Selon la personne devinée, la chose la plus touchante que le devineur ait faite pour elle"),P3('第一次告白的地點',"Le lieu de la première déclaration d'amour")]
+  [E('誰的食量比較大？',"Qui mange le plus ?"),E('約會行程大多是誰規劃的？',"Qui organise le plus souvent les rendez-vous ?"),E('誰比較幼稚？',"Qui est le plus enfantin ?"),E('誰的笑點比較低？',"Qui rit le plus facilement ?"),E('誰比較節儉？',"Qui est le plus économe ?"),E('誰比較常說情話？',"Qui dit le plus de mots doux ?"),E('誰比較常大便？',"Qui fait caca le plus souvent ?"),
+   E('如果你們兩個有一個人會裸奔，你覺得是誰？',"Si l'un de vous deux devait courir tout nu, ce serait qui ?",ADV),E('如果你們兩個有人會選總統，你覺得會是誰？',"Si l'un de vous deux se présentait à la présidentielle, ce serait qui ?",ADV)],
+  [EA('被猜者的生日、交往紀念日、星座',"L'anniversaire, la date de mise en couple et le signe astrologique de la personne devinée",'我的生日、我們的交往紀念日、我的星座',"Mon anniversaire, notre date de mise en couple et mon signe astrologique",3),
+   P2('被猜者起床第一件事是什麼？',"La première chose que fait la personne devinée au réveil ?",'我起床第一件事是什麼？',"Quelle est la première chose que je fais au réveil ?"),
+   P2('被猜者最常說的口頭禪？',"L'expression fétiche de la personne devinée ?",'我最常說的口頭禪？',"Mon expression fétiche ?"),
+   P2('被猜者平常最喜歡吃的甜點？',"Le dessert préféré de la personne devinée ?",'我平常最喜歡吃的甜點？',"Mon dessert préféré ?"),
+   EA('被猜者目前手機最常用的 3 個 App',"Les 3 applis que la personne devinée utilise le plus sur son téléphone",'我目前手機最常用的 3 個 App',"Les 3 applis que j'utilise le plus sur mon téléphone",3),
+   EA('寫出 5 樣被猜者包包裡的東西',"Cite 5 choses qui sont dans le sac de la personne devinée",'寫出 5 樣我包包裡的東西',"Cite 5 choses qui sont dans mon sac",5),
+   EA('寫出被猜者討厭的食物、不能吃的食物',"Les aliments que la personne devinée déteste ou ne peut pas manger",'寫出我討厭的食物、不能吃的食物',"Les aliments que je déteste ou que je ne peux pas manger",5),
+   P2('被猜者最喜歡的卡通人物或玩具是什麼？',"Le personnage de dessin animé ou le jouet préféré de la personne devinée ?",'我最喜歡的卡通人物或玩具是什麼？',"Mon personnage de dessin animé ou mon jouet préféré ?"),
+   P2('被猜者最喜歡看哪一類型的電影或影集？',"Le genre de films ou de séries préféré de la personne devinée ?",'我最喜歡看哪一類型的電影或影集？',"Mon genre de films ou de séries préféré ?")],
+  [P3('被猜者最喜歡、而且去過的約會地點',"Le lieu de rendez-vous préféré (déjà visité) de la personne devinée",'我最喜歡、而且去過的約會地點',"Mon lieu de rendez-vous préféré (où nous sommes déjà allés)"),
+   EA('被猜者的洗澡順序（對 1 個地方 1 分）',"L'ordre dans lequel la personne devinée se lave (1 pt par zone juste)",'我的洗澡順序（對 1 個地方 1 分）',"Dans quel ordre je me lave (1 pt par zone juste)",3),
+   MU('被猜者最近想買、但還沒買的東西是什麼？',"Ce que la personne devinée veut acheter mais n'a pas encore acheté",'我最近想買、但還沒買的東西是什麼？',"Ce que je veux acheter mais n'ai pas encore acheté"),
+   MU('被猜者明天放假一整天，會想怎麼過？',"Si la personne devinée avait toute la journée de demain de libre, que ferait-elle ?",'如果我明天放假一整天，會想怎麼過？',"Si j'avais toute la journée de demain de libre, que ferais-je ?"),
+   MU('被猜者心情好的時候會做什麼？',"Que fait la personne devinée quand elle est de bonne humeur ?",'我心情好的時候會做什麼？',"Que fais-je quand je suis de bonne humeur ?"),
+   P3('畫出第一次相遇時被猜者的髮型 ✏️',"Dessine la coiffure de la personne devinée lors de votre première rencontre ✏️",'畫出我們第一次相遇時我的髮型 ✏️',"Dessine ma coiffure lors de notre première rencontre ✏️"),
+   P3('第一次牽手的地點',"Le lieu où vous vous êtes tenu la main pour la première fois",'我們第一次牽手的地點',"L'endroit où nous nous sommes tenu la main pour la première fois"),
+   P3('被猜者覺得，猜題者為他做過最感動的事是什麼？',"Selon la personne devinée, la chose la plus touchante que le devineur ait faite pour elle",'你為我做過最感動的事情是什麼？',"La chose la plus touchante que tu aies faite pour moi ?"),
+   P3('第一次告白的地點',"Le lieu de la première déclaration d'amour",'我們第一次告白的地點',"L'endroit de notre première déclaration d'amour")]
  ],
  friend:[
-  [E('誰比較容易遲到早退？',"Qui arrive le plus souvent en retard ou part le plus tôt ?"),E('誰比較唬爛（幹夠）？',"Qui raconte le plus de bobards ?"),E('如果你們兩個有一個會去成人產業，你覺得會是誰？',"Si l'un de vous deux travaillait dans l'industrie pour adultes, ce serait qui ?"),E('誰玩遊戲比較容易被針對？',"Qui se fait le plus souvent cibler dans les jeux ?"),E('如果你們兩個有一個會裸奔，你覺得是誰？',"Si l'un de vous deux devait courir tout nu, ce serait qui ?"),E('誰異性緣比較好？',"Qui a le plus de succès auprès de l'autre sexe ?"),E('如果你們兩個有人會選總統，你覺得會是誰？',"Si l'un de vous deux se présentait à la présidentielle, ce serait qui ?"),E('如果你們兩個有人會先退休，你覺得會是誰？',"Si l'un de vous deux prenait sa retraite en premier, ce serait qui ?"),E('誰比較節儉？',"Qui est le plus économe ?")],
-  [EA('被猜者的生日、血型、星座',"L'anniversaire, le groupe sanguin et le signe astrologique de la personne devinée",3),P2('你們認識多久？',"Depuis combien de temps vous connaissez-vous ?"),P2('被猜者最喜歡玩哪類的遊戲？',"Le type de jeux préféré de la personne devinée ?"),P2('被猜者最喜歡的休閒活動是什麼？',"Le loisir préféré de la personne devinée ?"),EA('被猜者目前手機最常用的 3 個 App',"Les 3 applis que la personne devinée utilise le plus sur son téléphone",3),P2('你們上次見面是什麼時候？',"Quand vous êtes-vous vus pour la dernière fois ?"),P2('被猜者喜歡咖哩味的大便，還是大便味的咖哩飯？',"La personne devinée préfère-t-elle du caca au goût de curry, ou du curry au goût de caca ?"),P2('你覺得被猜者有機會出櫃嗎？',"Penses-tu que la personne devinée pourrait faire son coming out ?")],
-  [P3('被猜者擇偶的時候，會最先考慮什麼？',"Qu'est-ce que la personne devinée regarde en premier chez un(e) partenaire ?"),P3('如果被猜者中了 1000 萬彩券，你覺得他會做什麼？',"Si la personne devinée gagnait 10 millions au loto, que ferait-elle ?"),P3('被猜者現在手機電量剩幾 %？',"Combien de % de batterie reste-t-il sur le téléphone de la personne devinée ?"),P3('被猜者的初吻是幾歲？',"À quel âge la personne devinée a-t-elle eu son premier baiser ?"),P3('你覺得被猜者最想要什麼超能力？',"Quel super-pouvoir la personne devinée voudrait-elle le plus ?"),P3('被猜者大學被當了幾科？',"Combien de matières la personne devinée a-t-elle ratées à la fac ?"),P3('被猜者上次大便是什麼時候？',"Quand la personne devinée a-t-elle fait caca pour la dernière fois ?"),P3('被猜者今天內褲的顏色是什麼？',"Quelle est la couleur des sous-vêtements de la personne devinée aujourd'hui ?"),P3('被猜者心情好的時候會做什麼？',"Que fait la personne devinée quand elle est de bonne humeur ?")]
+  [E('誰比較容易遲到早退？',"Qui arrive le plus souvent en retard ou part le plus tôt ?"),E('誰比較唬爛（幹夠）？',"Qui raconte le plus de bobards ?"),E('誰玩遊戲比較容易被針對？',"Qui se fait le plus souvent cibler dans les jeux ?"),E('誰異性緣比較好？',"Qui a le plus de succès auprès de l'autre sexe ?"),E('誰比較節儉？',"Qui est le plus économe ?"),
+   E('如果你們兩個有一個會去成人產業，你覺得會是誰？',"Si l'un de vous deux travaillait dans l'industrie pour adultes, ce serait qui ?",ADV),E('如果你們兩個有一個會裸奔，你覺得是誰？',"Si l'un de vous deux devait courir tout nu, ce serait qui ?",ADV),
+   E('如果你們兩個有人會選總統，你覺得會是誰？',"Si l'un de vous deux se présentait à la présidentielle, ce serait qui ?",ADV),E('如果你們兩個有人會先退休，你覺得會是誰？',"Si l'un de vous deux prenait sa retraite en premier, ce serait qui ?",ADV),E('你覺得你們兩個誰比較 M？',"Lequel de vous deux est le plus maso ?",ADV)],
+  [EA('被猜者的生日、血型、星座',"L'anniversaire, le groupe sanguin et le signe astrologique de la personne devinée",'我的生日、血型、星座',"Mon anniversaire, mon groupe sanguin et mon signe astrologique",3),
+   P2('你們認識多久？',"Depuis combien de temps vous connaissez-vous ?",'我們認識多久了？',"Depuis combien de temps nous connaissons-nous ?"),
+   P2('被猜者最喜歡玩哪類的遊戲？',"Le type de jeux préféré de la personne devinée ?",'我最喜歡玩哪一類的遊戲？',"Quel type de jeux je préfère ?"),
+   P2('被猜者最喜歡的休閒活動是什麼？',"Le loisir préféré de la personne devinée ?",'我最喜歡的休閒活動是什麼？',"Mon loisir préféré ?"),
+   EA('被猜者目前手機最常用的 3 個 App',"Les 3 applis que la personne devinée utilise le plus sur son téléphone",'我目前手機最常用的 3 個 App',"Les 3 applis que j'utilise le plus sur mon téléphone",3),
+   P2('你們上次見面是什麼時候？',"Quand vous êtes-vous vus pour la dernière fois ?",'我們上次見面是什麼時候？',"Quand nous sommes-nous vus pour la dernière fois ?"),
+   P2('被猜者今天是怎麼來這裡的？',"Comment la personne devinée est-elle venue ici aujourd'hui ?",'我今天是怎麼來這裡的？',"Comment suis-je venu(e) ici aujourd'hui ?"),
+   P2('被猜者喜歡咖哩味的大便，還是大便味的咖哩飯？',"La personne devinée préfère-t-elle du caca au goût de curry, ou du curry au goût de caca ?",'我喜歡咖哩味的大便，還是大便味的咖哩飯？',"Je préfère du caca au goût de curry, ou du curry au goût de caca ?",ADV),
+   P2('被猜者有機會出櫃嗎？',"La personne devinée pourrait-elle faire son coming out ?",'我有機會出櫃嗎？',"Pourrais-je faire mon coming out ?",ADV),
+   P2('假設被猜者今天在警局，你覺得他可能是什麼原因去警局？',"Si la personne devinée était au commissariat aujourd'hui, pour quelle raison à ton avis ?",'假設我今天在警局，可能是什麼原因？',"Si j'étais au commissariat aujourd'hui, pour quelle raison ?",ADV)],
+  [P3('被猜者擇偶時，會最先考慮什麼？',"Qu'est-ce que la personne devinée regarde en premier chez un(e) partenaire ?",'我擇偶時，會最先考慮什麼？',"Qu'est-ce que je regarde en premier chez un(e) partenaire ?"),
+   P3('如果被猜者中了 1000 萬彩券，你覺得他會做什麼？',"Si la personne devinée gagnait 10 millions au loto, que ferait-elle ?",'如果我中了 1000 萬彩券，我會做什麼？',"Si je gagnais 10 millions au loto, que ferais-je ?"),
+   P3('被猜者的初吻是幾歲？',"À quel âge la personne devinée a-t-elle eu son premier baiser ?",'我的初吻是幾歲？',"À quel âge ai-je eu mon premier baiser ?"),
+   P3('你覺得被猜者最想要什麼超能力？',"Quel super-pouvoir la personne devinée voudrait-elle le plus ?",'我最想要什麼超能力？',"Quel super-pouvoir voudrais-je le plus ?"),
+   P3('被猜者大學被當了幾科？',"Combien de matières la personne devinée a-t-elle ratées à la fac ?",'我大學被當了幾科？',"Combien de matières ai-je ratées à la fac ?"),
+   P3('被猜者心情好的時候會做什麼？',"Que fait la personne devinée quand elle est de bonne humeur ?",'我心情好的時候會做什麼？',"Que fais-je quand je suis de bonne humeur ?"),
+   P3('被猜者一年大約花多少台幣在遊戲上？',"Combien la personne devinée dépense-t-elle par an dans les jeux (en dollars taïwanais) ?",'我一年大約花多少台幣在遊戲上？',"Combien je dépense par an dans les jeux (en dollars taïwanais) ?"),
+   P3('什麼情況下，被猜者會驚聲尖叫？',"Dans quelle situation la personne devinée hurle-t-elle de peur ?",'什麼情況下，我會驚聲尖叫？',"Dans quelle situation est-ce que je hurle de peur ?"),
+   P3('被猜者現在手機電量剩幾 %？（誤差 ±3% 內算對）',"Combien de % de batterie reste-t-il sur le téléphone de la personne devinée ? (±3 % accepté)",'我現在手機電量剩幾 %？（誤差 ±3% 內算對）',"Combien de % de batterie reste-t-il sur mon téléphone ? (±3 % accepté)",ADV),
+   P3('被猜者上次大便是什麼時候？',"Quand la personne devinée a-t-elle fait caca pour la dernière fois ?",'我上次大便是什麼時候？',"Quand ai-je fait caca pour la dernière fois ?",ADV),
+   P3('被猜者今天內褲的顏色是什麼？',"Quelle est la couleur des sous-vêtements de la personne devinée aujourd'hui ?",'我今天內褲是什麼顏色？',"De quelle couleur sont mes sous-vêtements aujourd'hui ?",ADV)]
  ]
 };
 const STAGE_INFO=[
@@ -381,26 +431,26 @@ const STAGE_COL=[['#2ee59d','#0b9e63'],['#ffd34d','#e09a00'],['#d97bff','#8a2be2
 // when: pre=作答前彈窗, preAns=作答前或作答中, post=答對後；target: any=可選自己, other=只能選別隊
 const CARDS={
  swapQ:{icon:'🔄',n:2,when:'pre',stages:[0,1,2],zh:{n:'換題卡',d:'作答前使用，更換這一題（全場一起換）'},fr:{n:'Changement',d:"Avant de répondre : change la question (pour tout le monde)"}},
- swapP:{icon:'🔀',n:4,when:'pre',stages:[1,2],target:'any',zh:{n:'換人卡',d:'作答前使用，讓自己或別隊的猜題者與被猜者互換（普通、困難題）'},fr:{n:'Échange',d:"Avant de répondre : inverse devineur et deviné(e) de ton équipe ou d'une autre (Moyen, Difficile)"}},
+ swapP:{icon:'🔀',n:3,when:'pre',stages:[1,2],target:'any',zh:{n:'換人卡',d:'作答前使用，讓自己或別隊的猜題者與被猜者互換（普通、困難題）'},fr:{n:'Échange',d:"Avant de répondre : inverse devineur et deviné(e) de ton équipe ou d'une autre (Moyen, Difficile)"}},
+ storm:{icon:'🌪️',n:1,when:'pre',stages:[1,2],zh:{n:'大風吹卡',d:'作答前使用，所有隊伍的猜題者和被猜者一起互換（普通、困難題）'},fr:{n:'Grand chamboulement',d:"Avant de répondre : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles (Moyen, Difficile)"}},
  plus:{icon:'➕',n:2,when:'post',stages:[0,1,2],zh:{n:'加分卡',d:'答對時使用，分數再 +1'},fr:{n:'Bonus',d:"Après une bonne réponse : +1 point"}},
- double:{icon:'✨',n:1,when:'pre',stages:[0,1,2],zh:{n:'雙倍卡',d:'作答前使用，這題答對得分 ×2（每題每隊限用 1 張）'},fr:{n:'Double',d:"Avant de répondre : points ×2 sur cette question (1 par question et par équipe)"}},
+ double:{icon:'✨',n:1,when:'pre',stages:[0,1,2],zh:{n:'雙倍卡',d:'作答前使用，這題答對得分 ×2，最多多加 3 分（每題每隊限用 1 張）'},fr:{n:'Double',d:"Avant de répondre : points ×2 sur cette question, 3 points en plus au maximum (1 par question et par équipe)"}},
  intel:{icon:'🕵️',n:1,when:'preAns',stages:[1,2],zh:{n:'情報卡',d:'作答前或作答中使用，可以問被猜者答案的第一個字（普通、困難題，每題每隊限 1 張）'},fr:{n:'Indice',d:"Avant ou pendant la réponse : demande la première lettre de la réponse à la personne devinée (Moyen, Difficile ; 1 par question et par équipe)"}},
  mime:{icon:'🙌',n:1,when:'preAns',stages:[1,2],zh:{n:'比手劃腳卡',d:'作答前或作答中使用，被猜者可以比手畫腳提示猜題者，不能說話、不能比數字（普通、困難題，每題每隊限 1 張）'},fr:{n:'Mime',d:"Avant ou pendant la réponse : la personne devinée peut mimer des indices, sans parler ni montrer de chiffres (Moyen, Difficile ; 1 par question et par équipe)"}},
- discuss:{icon:'💬',n:1,when:'preAns',stages:[1,2],zh:{n:'討論卡',d:'作答前或作答中使用，猜題者可以跟別隊討論被猜者會寫什麼答案（普通、困難題，每題每隊限 1 張）'},fr:{n:'Discussion',d:"Avant ou pendant la réponse : le devineur peut discuter avec une autre équipe de ce que la personne devinée va écrire (Moyen, Difficile ; 1 par question et par équipe)"}},
  yesno:{icon:'🙆',n:1,when:'preAns',stages:[1,2],zh:{n:'對答卡',d:'作答前或作答中使用，可以問被猜者一次「是不是這個答案？」，被猜者只能點頭或搖頭（普通、困難題，每題每隊限 1 張）'},fr:{n:'Oui ou non',d:"Avant ou pendant la réponse : demande une fois à la personne devinée « c'est bien ça ? » ; elle ne peut que hocher ou secouer la tête (Moyen, Difficile ; 1 par question et par équipe)"}},
- king:{icon:'👑',n:1,when:'pre',stages:[0,1,2],zh:{n:'國王的新卡',d:'作答前使用，用手機輸入你們出的題目，直接取代這一題；計分方式照原本題目，之後不能再被換題卡換掉'},fr:{n:'Nouvelle carte du roi',d:"Avant de répondre : écrivez votre propre question sur le téléphone, elle remplace celle-ci ; même barème que la question d'origine, et la carte Changement ne peut plus la changer"}},
- nullify:{icon:'🎴',n:1,when:'post',stages:[0,1,2],zh:{n:'翻開覆蓋的卡',d:'自己答錯時才能使用，這一題所有隊伍得分都變 0，加分卡、雙倍卡也一起無效'},fr:{n:'Carte retournée',d:"Seulement si votre équipe s'est trompée : tous les points de cette question sont annulés pour tout le monde, Bonus et Double compris"}},
- mind:{icon:'🔮',n:1,when:'ans',stages:[1,2],zh:{n:'心靈交換卡',d:'作答中使用，被猜者寫完答案後，和自己隊的猜題者交換角色（普通、困難題）'},fr:{n:"Échange d'esprit",d:"Pendant la réponse : une fois que la personne devinée a écrit, elle échange son rôle avec le devineur de son équipe (Moyen, Difficile)"}},
- friend:{icon:'🤝',n:1,when:'pre',stages:[0,1,2],target:'other',zh:{n:'好友卡',d:'作答前使用，額外猜一隊的答案，猜對照該題計分給你們'},fr:{n:'Ami',d:"Avant de répondre : devinez aussi la réponse d'une autre équipe ; si c'est juste, vous marquez selon la question"}},
+ friend:{icon:'🤝',n:1,adv:true,when:'pre',stages:[0,1,2],target:'other',zh:{n:'好友卡',d:'作答前使用，額外猜一隊的答案，猜對照該題計分給你們'},fr:{n:'Ami',d:"Avant de répondre : devinez aussi la réponse d'une autre équipe ; si c'est juste, vous marquez selon la question"}},
+ nullify:{icon:'🎴',n:1,adv:true,when:'post',stages:[0,1,2],zh:{n:'翻開覆蓋的卡',d:'自己答錯時才能使用，這一題所有隊伍得分都變 0，加分卡、雙倍卡、好友卡也一起無效'},fr:{n:'Carte retournée',d:"Seulement si votre équipe s'est trompée : tous les points de cette question sont annulés pour tout le monde, Bonus, Double et Ami compris"}},
+ king:{icon:'👑',n:1,adv:true,when:'pre',stages:[0,1,2],zh:{n:'國王的新卡',d:'作答前使用，用手機輸入你們出的題目，直接取代這一題；計分方式照原本題目，之後不能再被換題卡換掉'},fr:{n:'Nouvelle carte du roi',d:"Avant de répondre : écrivez votre propre question sur le téléphone, elle remplace celle-ci ; même barème que la question d'origine, et la carte Changement ne peut plus la changer"}},
 };
-const CARD_COL={swapQ:'#1f8f8a',swapP:'#2f7fb3',plus:'#2f9a5c',double:'#b8860b',intel:'#7a4fc4',mime:'#c8641c',discuss:'#138a9c',yesno:'#c9433a',king:'#a0522d',nullify:'#2f3a8c',mind:'#8e3fae',friend:'#c2477a'};
-const buildDeck=(def)=>Object.keys(CARDS).flatMap(c=>Array(Math.max(0,(def||{})[c]|0)).fill(c));
-const defaultCardCfg=()=>({on:true,n:Object.fromEntries(Object.keys(CARDS).map(c=>[c,CARDS[c].n])),deal:3,refill:[{all:0,low:1},{all:1,low:1}]});
+const CARD_COL={storm:'#3d7a8c',swapQ:'#1f8f8a',swapP:'#2f7fb3',plus:'#2f9a5c',double:'#b8860b',intel:'#7a4fc4',mime:'#c8641c',discuss:'#138a9c',yesno:'#c9433a',king:'#a0522d',nullify:'#2f3a8c',mind:'#8e3fae',friend:'#c2477a'};
+const buildDeck=(def)=>Object.keys(CARDS).filter(c=>(def||{})[c]>0).flatMap(c=>Array(Math.max(0,def[c]|0)).fill(c));
+const defaultCardCfg=()=>({on:true,n:Object.fromEntries(Object.keys(CARDS).map(c=>[c,CARDS[c].n])),deal:3,advOn:true,refill:[{all:1,low:0},{all:1,low:1}]});
 const TC=['#ff6fa5','#5ec8ff','#ffc74d','#7dffb0'];
 const CLIENT_ACTS=['pause','resume','useCard','useAns','done','setField','swapRoles','joinSlot','leaveSlot','rename','reclaim','answer'];
 const TEAM_ACTS=['useCard','useAns','done','setField','swapRoles'];
-const NO_HIST=['cfgDealSet','pause','resume','undo','setField','joinSlot','leaveSlot','rename','reclaim','answer','cfgCards','cfgCardN','cfgCardSet','cfgCountSet','cfgDeal','cfgRefill','cfgTeams','cfgMode','cfgStage','cfgCount','cfgSel','cfgAll','cfgAdd','cfgDel'];
+const NO_HIST=['cfgCardsAdv','cfgReset','cfgDealSet','pause','resume','undo','setField','joinSlot','leaveSlot','rename','reclaim','answer','cfgCards','cfgCardN','cfgCardSet','cfgCountSet','cfgDeal','cfgRefill','cfgTeams','cfgMode','cfgStage','cfgCount','cfgSel','cfgAll','cfgAdd','cfgDel'];
 let raceRAF=0;
+const autoMe=s=>String(s||'').replace(/被猜者/g,'我');
 const sn=s=>STAGE_INFO[s][LANG].n, sr=s=>STAGE_INFO[s][LANG].r, qt=q=>(LANG==='fr'&&q.fr)?q.fr:q.zh;
 const cn=c=>CARDS[c][LANG].n, cd=c=>CARDS[c][LANG].d;
 
@@ -426,21 +476,41 @@ const ansOrder=()=>S.teams.flatMap(t=>[t.pa,t.pb]).filter(Boolean);
 
 const perQ=t=>Object.assign(t,{base:0,bonus:0,double:false,intelUsed:false,mimeUsed:false,discussUsed:false,yesnoUsed:false,mindUsed:false,friend:null,friendBase:0,trolledBy:null,gained:null});
 const mkTeam=()=>perQ({name:'',a:'',b:'',pa:null,pb:null,score:0,hand:[]});
+/* 設定存在這個瀏覽器裡，下次開房自動套用 */
+const CFG_KEY='cplq-cfg-v1';
 const defaultCfg=()=>({cards:defaultCardCfg(),teams:3,mode:'couple',st:[0,1,2].map(s=>({on:true,count:STAGE_INFO[s].count,sel:BANKS.couple[s].map(()=>true),custom:[]}))});
-function newState(){return{
- phase:'config',cfg:defaultCfg(),cardsOn:true,deckDef:null,dealN:3,refill:[{all:0,low:1},{all:1,low:1}],teams:[mkTeam(),mkTeam(),mkTeam()],deck:[],pool:[[],[],[]],order:[],si:0,counts:[6,5,5],
+function loadCfg(){
+ const d=defaultCfg();
+ try{const c=JSON.parse(localStorage.getItem(CFG_KEY));if(!c||!BANKS[c.mode])return d;
+  d.teams=Math.max(2,Math.min(4,c.teams|0||3));d.mode=c.mode;
+  [0,1,2].forEach(s=>{const o=c.st&&c.st[s];if(!o)return;const st=d.st[s],bank=BANKS[d.mode][s];
+   st.on=o.on!==false;st.sel=Array.isArray(o.sel)&&o.sel.length===bank.length?o.sel.map(Boolean):bank.map(()=>true);
+   st.custom=(Array.isArray(o.custom)?o.custom:[]).filter(q=>q&&typeof q.zh==='string'&&q.zh.trim()).slice(0,30).map(q=>({zh:q.zh.slice(0,120),fr:q.zh.slice(0,120),me:autoMe(q.zh.slice(0,120)),mefr:q.zh.slice(0,120),custom:true,...(q.each?{each:true,max:Math.max(1,Math.min(5,q.max|0||3))}:{pts:Math.max(1,Math.min(5,q.pts|0||1))})}));
+   st.count=Math.max(1,Math.min(40,o.count|0||st.count))});
+  const k=c.cards||{};d.cards.on=k.on!==false;d.cards.advOn=k.advOn!==false;
+  Object.keys(d.cards.n).forEach(x=>{if(k.n&&Number.isFinite(k.n[x]))d.cards.n[x]=Math.max(0,Math.min(5,k.n[x]|0))});
+  if(Number.isFinite(k.deal))d.cards.deal=Math.max(0,Math.min(10,k.deal|0));
+  if(Array.isArray(k.refill))[0,1].forEach(s=>{const r=k.refill[s];if(r){d.cards.refill[s].all=Math.max(0,Math.min(3,r.all|0));d.cards.refill[s].low=Math.max(0,Math.min(3,r.low|0))}});
+ }catch(e){}
+ return d;
+}
+function newState(){const cfg=loadCfg();return{
+ phase:'config',cfg,cardsOn:true,deckDef:null,dealN:3,refill:[{all:1,low:0},{all:1,low:1}],teams:Array.from({length:cfg.teams},mkTeam),deck:[],pool:[[],[],[]],order:[],si:0,counts:[6,5,5],
  stage:0,qNum:0,used:[[],[],[]],q:null,win:null,timer:{dur:0,left:0,running:false},paused:false,event:null,anim:null,draws:null,
  players:[],answers:{},revealed:[],ansFrom:[],qCards:[],hist:[]}}
 
 const tn=i=>S.teams[i].name||L('team'+i);
 const cnt=(i,c)=>S.teams[i].hand.filter(x=>x===c).length;
 const cntTag=(i,c)=>cnt(i,c)>1?` ×${cnt(i,c)}`:'';
-const curQ=()=>{if(S.q==null)return null;const q=(S.pool[S.stage]||[])[S.q];if(!q)return null;return S.qOv?{...q,zh:S.qOv.zh,fr:S.qOv.fr}:q};
+const curQ=()=>{if(S.q==null)return null;const q=(S.pool[S.stage]||[])[S.q];if(!q)return null;return S.qOv?{...q,zh:S.qOv.zh,fr:S.qOv.fr,me:autoMe(S.qOv.zh),mefr:S.qOv.fr}:q};
+/* 被猜者自己的手機看「我」版本；主持人、觀眾、猜題者看原本的題目 */
+function qtView(q){if(q&&role==='client'&&S&&S.stage>0&&isPlayer()&&mySlot()==='b'){const m=LANG==='fr'?(q.mefr||q.fr):q.me;if(m)return m}return qt(q)}
 const poolLeft=()=>(S.pool[S.stage]||[]).length-S.used[S.stage].length;
 function qNote(q=curQ()){if(!q)return'';if(S.stage===0)return L('noteEasy');if(q.each)return L('noteEach',{m:q.max});if(q.multi)return L('noteMulti');return L('noteRight',{v:q.pts})}
 function scoreOpts(){const q=curQ();if(!q)return[0,1];if(q.each)return Array.from({length:q.max+1},(_,i)=>i);return[0,q.pts||1]}
 const cfgAvail=s=>S.cfg.st[s].sel.filter(Boolean).length+S.cfg.st[s].custom.length;
-const deckTotal=()=>Object.values(S.cfg.cards.n).reduce((a,b)=>a+b,0);
+const deckOn=c=>CARDS[c]&&(!CARDS[c].adv||S.cfg.cards.advOn!==false);
+const deckTotal=()=>Object.keys(CARDS).filter(deckOn).reduce((a,c)=>a+(S.cfg.cards.n[c]|0),0);
 /* 起手防呆：牌庫要留夠之後每次補牌（最壞情況：每次最低分全部同分，每隊都補） */
 function dealPlan(){
  const c=S.cfg,k=c.cards,N=c.teams,tot=deckTotal();
@@ -504,7 +574,7 @@ function drawNewQ(k){
 function drawQuestion(){S.teams.forEach(perQ);S.qOv=null;S.nullify=null;S.answers={};S.revealed=[];S.ansFrom=[];S.qCards=[];drawNewQ('draw');S.phase='pre';openWindow('pre')}
 function applyScores(){
  const dbl=[];
- S.teams.forEach((t,i)=>{t.gained=S.nullify?0:t.base*(t.double?2:1)+t.bonus+t.friendBase;t.score+=t.gained;if(!S.nullify&&t.double&&t.base>0)dbl.push(i)});
+ S.teams.forEach((t,i)=>{t.gained=S.nullify?0:t.base+(t.double?Math.min(t.base,3):0)+t.bonus+t.friendBase;t.score+=t.gained;if(!S.nullify&&t.double&&t.base>0)dbl.push(i)});
  (S.hist=S.hist||[]).push({st:S.stage,s:S.teams.map(t=>t.score),c:(S.qCards||[]).slice(),ans:{...(S.answers||{})}});
  if(dbl.length)S.anim={id:newId(),k:'x2',teams:dbl};
  S.win=null;S.phase='result';
@@ -525,6 +595,7 @@ function cardEffect(team,card,target,text){
   case'mime':t.mimeUsed=true;S.anim={id:newId(),k:'mime',team};break;
   case'discuss':t.discussUsed=true;S.anim={id:newId(),k:'discuss',team};break;
   case'yesno':t.yesnoUsed=true;break;
+  case'storm':S.teams.forEach(x=>{[x.a,x.b]=[x.b,x.a];[x.pa,x.pb]=[x.pb,x.pa]});S.anim={id:newId(),k:'storm',team};break;
   case'king':{const o=curQ();S.anim={id:newId(),k:'king',team,ozh:o.zh,ofr:o.fr,txt:text};S.qOv={zh:text,fr:text,by:team};break}
   case'nullify':S.nullify={by:team};S.anim={id:newId(),k:'nullify',team};break;
   case'mind':t.mindUsed=true;[t.a,t.b]=[t.b,t.a];[t.pa,t.pb]=[t.pb,t.pa];S.anim={id:newId(),k:'mind',team};break;
@@ -552,9 +623,13 @@ function reduce(a){
  case'cfgStage':{if(S.phase!=='config')return false;S.cfg.st[a.stage].on=!S.cfg.st[a.stage].on;break}
  case'cfgCount':{if(S.phase!=='config')return false;const c=S.cfg.st[a.stage];c.count=Math.max(1,Math.min(cfgAvail(a.stage)||1,c.count+a.v));break}
  case'cfgSel':{if(S.phase!=='config')return false;const c=S.cfg.st[a.stage];c.sel[a.qi]=!c.sel[a.qi];c.count=Math.max(1,Math.min(c.count,cfgAvail(a.stage)||1));break}
- case'cfgAll':{if(S.phase!=='config')return false;const c=S.cfg.st[a.stage],all=c.sel.every(Boolean);c.sel=c.sel.map(()=>!all);c.count=Math.max(1,Math.min(all?c.count:STAGE_INFO[a.stage].count,cfgAvail(a.stage)||1));break}
+ case'cfgAll':{if(S.phase!=='config')return false;const c=S.cfg.st[a.stage],bank=BANKS[S.cfg.mode][a.stage],adv=a.mode==='a';
+  const idx=bank.map((q,i)=>i).filter(i=>!!bank[i].adv===adv);if(!idx.length)return false;const all=idx.every(i=>c.sel[i]);idx.forEach(i=>c.sel[i]=!all);
+  c.count=Math.max(1,Math.min(all?c.count:Math.max(c.count,STAGE_INFO[a.stage].count),cfgAvail(a.stage)||1));break}
+ case'cfgCardsAdv':if(S.phase!=='config')return false;S.cfg.cards.advOn=S.cfg.cards.advOn===false;break;
+ case'cfgReset':{if(S.phase!=='config')return false;S.cfg=defaultCfg();while(S.teams.length<S.cfg.teams)S.teams.push(mkTeam());S.teams.length=S.cfg.teams;break}
  case'cfgAdd':{if(S.phase!=='config')return false;const text=String(a.text||'').trim().slice(0,120);if(!text)return false;const s=a.stage;
-  const q=s===0?{pts:1}:a.ctype==='each'?{each:true,max:3}:{pts:s===1?2:3};S.cfg.st[s].custom.push({zh:text,fr:text,custom:true,...q});break}
+  const q=s===0?{pts:1}:a.ctype==='each'?{each:true,max:3}:{pts:s===1?2:3};S.cfg.st[s].custom.push({zh:text,fr:text,me:autoMe(text),mefr:text,custom:true,...q});break}
  case'cfgDel':{if(S.phase!=='config')return false;S.cfg.st[a.stage].custom.splice(a.qi,1);const c=S.cfg.st[a.stage];c.count=Math.max(1,Math.min(c.count,cfgAvail(a.stage)||1));break}
  case'cfgCards':if(S.phase!=='config')return false;S.cfg.cards.on=!S.cfg.cards.on;break;
  case'cfgCardN':if(S.phase!=='config'||!CARDS[a.card])return false;S.cfg.cards.n[a.card]=Math.max(0,Math.min(5,(S.cfg.cards.n[a.card]|0)+a.v));break;
@@ -570,7 +645,7 @@ function reduce(a){
   S.order=[0,1,2].filter(s=>S.cfg.st[s].on&&S.pool[s].length>0);
   if(!S.order.length)return false;
   S.counts=[0,1,2].map(s=>Math.max(1,Math.min(S.cfg.st[s].count,S.pool[s].length)));
-  const k=S.cfg.cards;S.cardsOn=k.on&&deckTotal()>0;S.deckDef={...k.n};S.dealN=k.deal;S.refill=k.refill.map(x=>({...x}));
+  const k=S.cfg.cards;S.cardsOn=k.on&&deckTotal()>0;S.deckDef=Object.fromEntries(Object.keys(CARDS).map(c=>[c,deckOn(c)?(k.n[c]|0):0]));S.dealN=k.deal;S.refill=k.refill.map(x=>({...x}));
   S.si=0;S.stage=S.order[0];S.phase='lobby';break}
  case'backCfg':if(S.phase!=='lobby')return false;S.phase='config';break;
  /* 大廳 */
@@ -636,7 +711,7 @@ function dispatch(a,fromClient){
  if(!NO_HIST.includes(a.type)&&a.type!=='reset'){undoStack.push(before);if(undoStack.length>60)undoStack.shift()}
  commit();
 }
-function commit(){save();broadcast();render();checkFx()}
+function commit(){save();if(role==='host'&&S.cfg&&S.phase==='config')try{localStorage.setItem(CFG_KEY,JSON.stringify(S.cfg))}catch(e){}broadcast();render();checkFx()}
 function save(){if(role==='host')try{localStorage.setItem('cplq-host2',JSON.stringify({code,S,undo:undoStack.slice(-25)}))}catch(e){}}
 
 /* ============ 收到的資料逐欄檢查，避免被塞入惡意內容 ============ */
@@ -645,7 +720,7 @@ const int=(v,lo,hi,d=0)=>{v=Math.floor(Number(v));return Number.isFinite(v)&&v>=
 const num=v=>{v=Number(v);return Number.isFinite(v)?Math.round(v):0};
 const str=(v,n=12)=>String(v??'').slice(0,n);
 const card=c=>typeof c==='string'&&Object.prototype.hasOwnProperty.call(CARDS,c)?c:null;
-const cleanQ=q=>{q=q&&typeof q==='object'?q:{};const o={zh:str(q.zh,150),fr:str(q.fr,250)};if(q.each){o.each=true;o.max=int(q.max,1,5,3)}else o.pts=int(q.pts,1,5,1);if(q.multi)o.multi=true;return o};
+const cleanQ=q=>{q=q&&typeof q==='object'?q:{};const o={zh:str(q.zh,150),fr:str(q.fr,250),me:str(q.me,150),mefr:str(q.mefr,250)};if(q.each){o.each=true;o.max=int(q.max,1,5,3)}else o.pts=int(q.pts,1,5,1);if(q.multi)o.multi=true;return o};
 function cleanState(s){
  if(!s||typeof s!=='object')return null;
  const n=int(Array.isArray(s.teams)?s.teams.length:0,2,4,3);
@@ -660,7 +735,7 @@ function cleanState(s){
  const w=s.win&&typeof s.win==='object'&&['pre','post'].includes(s.win.kind)?{kind:s.win.kind,done:teams.map((_,i)=>!!(s.win.done||[])[i]),used:teams.map((_,i)=>!!(s.win.used||[])[i])}:null;
  const e=s.event&&typeof s.event==='object'&&['card','undo'].includes(s.event.k)?{id:str(s.event.id,40),k:s.event.k,c:card(s.event.c)||'intel',team:int(s.event.team,0,n-1),target:ti(s.event.target)}:null;
  let an=null;
- if(s.anim&&typeof s.anim==='object'){const A=s.anim,k=['draw','swap','swapP','x2','intel','race','mime','discuss','king','nullify','mind'].includes(A.k)?A.k:null;
+ if(s.anim&&typeof s.anim==='object'){const A=s.anim,k=['draw','swap','swapP','x2','intel','race','mime','discuss','king','nullify','mind','storm'].includes(A.k)?A.k:null;
   if(k){const st=int(A.stage,0,2);an={id:str(A.id,40),k,stage:st,q:int(A.q,0,Math.max(0,pool[st].length-1)),team:int(A.team,0,n-1),teams:(Array.isArray(A.teams)?A.teams:[]).slice(0,4).map(x=>int(x,0,n-1)),ozh:str(A.ozh,150),ofr:str(A.ofr,250),txt:str(A.txt,120)}}}
  return{cardsOn:!!s.cardsOn,qOv:s.qOv&&typeof s.qOv==='object'?{zh:str(s.qOv.zh,120),fr:str(s.qOv.fr,120),by:int(s.qOv.by,0,n-1)}:null,nullify:s.nullify&&typeof s.nullify==='object'?{by:int(s.nullify.by,0,n-1)}:null,phase,teams,deck:[],pool,order:(Array.isArray(s.order)?s.order:[]).slice(0,3).map(x=>int(x,0,2)),si:int(s.si,0,2),counts:[0,1,2].map(k=>int((s.counts||[])[k],0,40)),
   stage,qNum:int(s.qNum,0,40),used:[[],[],[]],q,win:w,timer:{dur:0,left:Math.max(0,num(s.timer&&s.timer.left)),running:false},paused:!!s.paused,event:e,anim:an,
@@ -796,7 +871,7 @@ function playAnim(a){
   const q=(S.pool[a.stage]||[])[a.q];if(!q)return;const[k1,k2]=STAGE_COL[a.stage];
   html=`<div class="draw-ov" style="--k:${k1};--k2:${k2};animation-delay:2.65s"><div class="draw-title">${L(a.k==='swap'?'swapping':'drawing')}</div>
    <div class="flip"><div class="flip-in"><div class="face back"><div class="qm">?</div><small>${sn(a.stage)}</small></div>
-   <div class="face front"><span class="badge">${sn(a.stage)}</span><div>${esc(qt(q))}</div></div></div></div></div>`;
+   <div class="face front"><span class="badge">${sn(a.stage)}</span><div>${esc(qtView(q))}</div></div></div></div></div>`;
   if(role==='host'){for(let k=0;k<6;k++)setTimeout(()=>beep(440+k*70,.07),450+k*130);setTimeout(()=>beep(1046,.35),1500)}
  }else if(a.k==='swapP'){
   const t=S.teams[a.team];if(!t)return;dur=2.6;
@@ -826,6 +901,10 @@ function playAnim(a){
  }else if(a.k==='nullify'){
   dur=5;html=ov(dur,`<div class="fx-title">${L('an_nullify')}</div><div class="nullcard"><div class="pcard">${cardFace('nullify')}</div></div><div class="fx-sub">${L('an_nullifySub')}</div><div class="flash"></div>`);
   if(role==='host'){for(let k=0;k<10;k++)setTimeout(()=>beep(200+k*90,.12),k*300);setTimeout(()=>beep(1500,.8),3300)}
+ }else if(a.k==='storm'){
+  if(!S.teams[a.team])return;
+  html=ov(dur,`<div class="fx-title">${L('an_storm')}</div><div class="stormbox"><div class="tornado">🌪️</div><div class="stormteams">${S.teams.map((t,i)=>`<div class="spill" style="--c:${TC[i]};animation-delay:${(1.2+i*.15).toFixed(2)}s"><b>${esc(tn(i))}</b> 🎯 ${esc(t.a||'—')} ・ 💭 ${esc(t.b||'—')}</div>`).join('')}</div></div><div class="fx-sub">${L('an_stormSub',{t:esc(tn(a.team))})}</div>`);
+  if(role==='host'){for(let k=0;k<8;k++)setTimeout(()=>beep(300+(k%4)*80,.08),k*140);setTimeout(()=>beep(880,.3),1250)}
  }else if(a.k==='mind'){
   if(!S.teams[a.team])return;dur=5;
   html=ov(dur,`<div class="fx-title">${L('an_mind')}</div><div class="mindbox"><div class="mfig"><span class="mshadow">🧍</span><span class="mself">🧍</span><i class="glow"></i></div></div><div class="fx-sub">${L('an_mindSub',{t:esc(tn(a.team))})}</div>`);
@@ -1021,13 +1100,16 @@ function pauseOverlay(){
 function configHTML(){
  const c=S.cfg,bank=BANKS[c.mode];
  return `<div class="cfg"><h1 class="title" style="text-align:center">${L('cfgTitle')}</h1>
+  <div class="cfgrow" style="justify-content:space-between"><span class="muted small">💾 ${L('cfgSavedNote')}</span><button class="sm ghost" data-act="cfgReset">${L('cfgResetBtn')}</button></div>
   <div class="cfgrow"><b>${L('cfgTeams')}</b>${[2,3,4].map(v=>`<button class="seg ${c.teams===v?'on':''}" data-act="cfgTeams" data-v="${v}">${v}</button>`).join('')}</div>
   <div class="cfgrow"><b>${L('cfgMode')}</b><button class="seg ${c.mode==='couple'?'on':''}" data-act="cfgMode" data-mode="couple">${L('modeCouple')}</button><button class="seg ${c.mode==='friend'?'on':''}" data-act="cfgMode" data-mode="friend">${L('modeFriend')}</button></div>
   ${[0,1,2].map(s=>{const st=c.st[s],av=cfgAvail(s);return `<div class="cfgstage ${st.on?'':'off'}" style="--k:${STAGE_COL[s][0]}">
    <div class="cfghead"><button class="seg ${st.on?'on':''}" data-act="cfgStage" data-stage="${s}">${st.on?'☑':'☐'}</button><span class="sname">${sn(s)}</span>
     <button class="sm ghost" data-act="cfgAll" data-stage="${s}">${L('cfgAll')}</button>
     <div class="stepper"><button class="sm ghost" data-act="cfgCount" data-stage="${s}" data-v="-1">−</button><b>${L('cfgCount',{n:Math.min(st.count,av)})}</b><button class="sm ghost" data-act="cfgCount" data-stage="${s}" data-v="1">＋</button><span class="muted small">${L('cfgAvail',{m:av})}</span></div></div>
-   <div class="qlist">${bank[s].map((q,i)=>`<button class="qrow ${st.sel[i]?'on':''}" data-act="cfgSel" data-stage="${s}" data-qi="${i}"><span class="ck">${st.sel[i]?'☑':'☐'}</span><span>${esc(qt(q))}<small>${noteFor(s,q)}</small></span></button>`).join('')}
+   <div class="qlist">${(()=>{const row=i=>{const q=bank[s][i];return `<button class="qrow ${st.sel[i]?'on':''}" data-act="cfgSel" data-stage="${s}" data-qi="${i}"><span class="ck">${st.sel[i]?'☑':'☐'}</span><span>${esc(qt(q))}<small>${noteFor(s,q)}</small></span></button>`};
+     const bi=bank[s].map((q,i)=>i).filter(i=>!bank[s][i].adv),ai=bank[s].map((q,i)=>i).filter(i=>bank[s][i].adv);
+     return bi.map(row).join('')+(ai.length?`<div class="advhead"><b>${L('advQ')}</b><button class="sm ghost" data-act="cfgAll" data-stage="${s}" data-mode="a">${L('cfgAll')}</button></div>`+ai.map(row).join(''):'')})()}
     ${st.custom.map((q,i)=>`<div class="qrow on"><span class="ck">★</span><span>${esc(q.zh)}<small>${L('customTag')} · ${noteFor(s,q)}</small></span><button class="sm ghost del" data-act="cfgDel" data-stage="${s}" data-qi="${i}">✕</button></div>`).join('')}</div>
    ${(()=>{const w=swapIssue(s);if(!w)return'';return `<div class="warn">${L('warnSwap',{k:w.k,m:w.av,n:w.n})}<div class="proxy">${w.av-w.k>=1?`<button class="sm" data-act="cfgCountSet" data-stage="${s}" data-v="${w.av-w.k}">${L('fixCount',{v:w.av-w.k})}</button>`:''}<button class="sm" data-act="cfgCardSet" data-card="swapQ" data-v="${w.av-w.n}">${L('fixSwap',{v:w.av-w.n})}</button></div></div>`})()}
    <div class="custrow"><input id="cust-${s}" maxlength="120" placeholder="${L('cfgCustomPh')}">${s>0?`<select class="ct" id="ctype-${s}"><option value="pts">${L('typePts',{v:s===1?2:3})}</option><option value="each">${L('typeEach')}</option></select>`:''}<button class="sm" data-act="cfgAdd" data-stage="${s}">${L('cfgAdd')}</button></div>
@@ -1041,7 +1123,10 @@ function cardCfgHTML(){
  const unit=v=>LANG==='fr'?String(v):v+' 張';
  return `<div class="cfgstage ${k.on?'':'off'}" style="--k:#ff6fa5">
   <div class="cfghead"><button class="seg ${k.on?'on':''}" data-act="cfgCards">${k.on?'☑':'☐'}</button><span class="sname">${L('cfgCards')}</span><span class="muted small" style="margin-left:auto">${L('deckTotal',{n:tot})}</span></div>
-  <div class="qlist">${Object.keys(CARDS).map(c=>`<div class="qrow on"><span class="ck">${CARDS[c].icon}</span><span style="flex:1">${cn(c)}<small>${cd(c)}</small></span>${stepper('cfgCardN',`data-card="${c}"`,k.n[c],unit)}</div>`).join('')}</div>
+  ${(()=>{const row=c=>`<div class="qrow on"><span class="ck">${CARDS[c].icon}</span><span style="flex:1">${cn(c)}<small>${cd(c)}</small></span>${stepper('cfgCardN',`data-card="${c}"`,k.n[c],unit)}</div>`;
+   const adv=k.advOn!==false;
+   return `<div class="qlist"><div class="advhead"><b>${L('basicCards')}</b></div>${Object.keys(CARDS).filter(c=>!CARDS[c].adv).map(row).join('')}</div>
+   <div class="qlist ${adv?'':'advoff'}"><div class="advhead"><button class="seg ${adv?'on':''}" data-act="cfgCardsAdv">${adv?'☑':'☐'}</button><b>${L('advCards')}</b></div>${Object.keys(CARDS).filter(c=>CARDS[c].adv).map(row).join('')}</div>`})()}
   <div class="qlist">
    <div class="qrow on"><span style="flex:1"><b>${L('cfgDealL')}</b></span>${stepper('cfgDeal','',k.deal,unit)}</div>
    ${[0,1].map(s=>`<div class="qrow on" style="flex-wrap:wrap"><span style="flex:1;min-width:8em"><b>${L('cfgRefill',{s:sn(s)})}</b></span><span class="muted small">${L('refillAll')}</span>${stepper('cfgRefill',`data-stage="${s}" data-mode="all"`,k.refill[s].all,unit)}<span class="muted small">${L('refillLow')}</span>${stepper('cfgRefill',`data-stage="${s}" data-mode="low"`,k.refill[s].low,unit)}</div>`).join('')}
@@ -1127,7 +1212,7 @@ function cardModal(){
  if(!S.win||!isPlayer()||S.win.done[me])return'';
  const list=usable(me,S.win.kind),pre=S.win.kind==='pre';
  const body=ui.pick&&ui.pick.team===me?targetChooser(me,ui.pick.card,false):`<p class="mq tapnote">${L('tapToUse')}</p>${handHTML(S.teams[me])}`;
- return `<div class="modal"><div class="sheet"><h2>${L(pre?'useCardQ':'plusQ')}</h2>${pre&&curQ()?`<p class="mq">${L('qLabel')}${esc(qt(curQ()))}</p>`:''}${body}<button class="ghost big full" data-act="done" data-team="${me}">${L(pre?'noThanks':'no')}</button></div></div>`;
+ return `<div class="modal"><div class="sheet"><h2>${L(pre?'useCardQ':'plusQ')}</h2>${pre&&curQ()?`<p class="mq">${L('qLabel')}${esc(qtView(curQ()))}</p>`:''}${body}<button class="ghost big full" data-act="done" data-team="${me}">${L(pre?'noThanks':'no')}</button></div></div>`;
 }
 function zoomOverlay(){
  if(!ui.zoom)return'';const n=[...ui.zoom].length;
@@ -1190,7 +1275,7 @@ function renderClient(){
  case'pre':case'answering':case'reveal':case'post':{
   const ph={pre:L('phasePre'),answering:L(st===0?'phaseAnsEasy':'phaseAns'),reveal:L('phaseRev'),post:L('phasePost')}[S.phase];
   const roleL=st>0?`<div class="rolemini">${t.a&&t.b?L('roleMini',{a:esc(t.a),b:esc(t.b)}):L('roleMiniG')}</div>`:'';
-  mid=`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${sn(st)} · ${L('qof',{n:S.qNum+1,m:S.counts[st]})}</div><div class="cqtext">${esc(qt(q))}</div><div class="note">${qNote()}</div>${S.qOv?`<div class="note">👑 ${L('kingBy',{t:esc(tn(S.qOv.by))})}</div>`:''}${roleL}${S.phase==='answering'?'<div class="timer"></div>':''}<div class="phase">${ph}</div><div>${teamTags(me)}</div>${answerHTML()}`;break}
+  mid=`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${sn(st)} · ${L('qof',{n:S.qNum+1,m:S.counts[st]})}</div><div class="cqtext">${esc(qtView(q))}</div><div class="note">${qNote()}</div>${S.qOv?`<div class="note">👑 ${L('kingBy',{t:esc(tn(S.qOv.by))})}</div>`:''}${roleL}${S.phase==='answering'?'<div class="timer"></div>':''}<div class="phase">${ph}</div><div>${teamTags(me)}</div>${answerHTML()}`;break}
  case'result':mid=`<p>${L('thisQ')}</p><div class="gv" style="--c:${TC[me]}">+${t.gained||0}</div>${S.nullify?`<p class="hint">${L('nullHint',{t:esc(tn(S.nullify.by))})}</p>`:''}${answerHTML()}`;break;
  case'stageEnd':{const mine=(S.draws||[]).filter(d=>d.team===me);mid=`<p>${L('stageOver',{s:sn(st)})}</p>${mine.length?`<p>${L('youDrew')} <b>${mine.map(d=>d.card?CARDS[d.card].icon+' '+cn(d.card):L('deckEmpty')).join('、')}</b></p>`:''}`;break}
  case'final':mid=finalHTML();break;
