@@ -249,6 +249,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 .avopt.on{background:#ffc74d33;box-shadow:0 0 0 3px #ffc74d}
 .mem{display:flex;align-items:center;gap:6px;margin:3px 0}
 .qr-ov{position:fixed;inset:0;z-index:85;background:rgba(10,4,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;text-align:center}
+.qrbtn{display:inline-flex;vertical-align:middle;width:30px;height:30px;padding:2px;margin:0 4px;background:#fff;border-radius:6px;border:none;cursor:pointer;box-shadow:0 0 0 2px #ffc74d}.qrbtn svg{width:100%;height:100%;display:block}
 .qr-ov .qr{width:min(70vw,60vh);height:min(70vw,60vh)}
 .roomcode{cursor:pointer;text-decoration:underline dotted}
 .rdbox{display:flex;flex-direction:column;align-items:center;gap:2vh;width:min(92vw,700px)}
@@ -276,6 +277,13 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 .awaytag{display:inline-block;background:#ff4d4d;color:#fff;border-radius:8px;padding:0 6px;font-size:.8em;font-weight:900;margin-left:4px}
 .jctrl{display:flex;flex-direction:column;gap:8px;border:2px solid #ffc74d}.jctrl h3{margin:0;color:#ffc74d}.jscore .srow{flex-wrap:wrap}
 .qtools{display:flex;justify-content:flex-end;margin:6px 0}.fold{white-space:nowrap}
+.alist{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;margin-top:8px}
+.alist-row{border-left:6px solid var(--c,#ff6fa5);padding-left:10px}
+.alabel{font-size:.9em;color:#d9c6e6;margin-bottom:4px}
+.aline{display:flex;align-items:center;gap:8px;background:#fff8ee;color:#2a1033;border-radius:12px;padding:8px 8px 8px 14px}
+.atx{flex:1;font-size:1.25em;font-weight:900;word-break:break-word}
+.zbtn{flex:none;width:44px;height:44px;padding:0;border-radius:10px;font-size:1.3em;background:#ff5c93}
+.alist-row .sopts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.alist-row .sopts .opt{flex:1;min-width:4.5em}
 .privbox{background:rgba(255,199,77,.12);border:2px dashed #ffc74d;border-radius:14px;padding:10px 12px;margin-top:10px;text-align:center}
 .privch{font-size:2.4em;font-weight:900;color:#ffc74d;line-height:1.2}.privch.sm{font-size:1.4em}
 .ynbtns{display:flex;gap:10px;justify-content:center;margin-top:8px}.ynbtns button{flex:1;font-size:1.2em}
@@ -344,7 +352,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 <script>
 /* ============ 語言 ============ */
 const I18N={
-zh:{title:'默契大挑戰',jAnsLabel:'👑 先寫下你自己的答案',jDoneBtn:'✅ 寫好了，開始讓大家猜',jEmpty:'先寫答案喔',jLocked:'🔒 已送出，大家開始猜了',phaseJW:'⏳ 等本題主持人寫答案（還沒開始倒數）',jResult:'👑 這題你是主持人，不計分',thisQme:'本題你得到',myCardsMe:'我的卡片（{n}）',cfgSoloN:'玩家人數',soloJoinHost:'🙋 我也要玩（用這台加入）',lobbyHintSolo:'📱 每個人用手機掃 QR → 輸入名字 → 加入遊戲；開房間這台也可以按「我也要玩」一起玩',playerN:'玩家 {n}',qShow:'展開題目（已選 {k} 題）',qHide:'收起題目',an_away:'離開畫面警報！',awaySub:'{n} 剛剛離開遊戲畫面 {s} 秒',awayTag:'離開 {s} 秒',playMe:'🙋 我也要玩',hostView:'🖥 主持畫面',judgeCtl:'你是本題主持人，由你控制流程',soloRuleN:'本題主持人先在手機寫下自己的答案，按「寫好了」後才開始倒數 {t}，其他人這時才能寫猜的答案、用情報卡和對答卡；最後公布、依題目計分',youJudgeW:'👑 你是本題主持人！先寫下你自己的答案，按「寫好了」後才開始倒數，大家才能猜',guessJudgeW:'猜猜 {n} 的答案是什麼',soloWaitJ:'⏳ 等 {n} 先寫好答案，你才能作答或用卡',soloJWait:'⏳ 等 {n} 先在手機寫好答案…',soloJDone:'✅ {n} 寫好了！其他人作答中（{k}/{m}）',soloAnsOrder:'先一個一個公布大家猜的（可以說說為什麼這樣猜），最後才公布本題主持人的答案',privIntel:'答案的第一個字（只有你看得到）',ynAsked:'你問：',ynWait:'等主持人回答…',ynYes:'⭕ 是！',ynNo:'❌ 不是',ynJudgeQ:'{n} 問你：答案是',ynY:'是',ynN:'不是',ynTitle:'對答卡',ynHint:'輸入你猜的答案，{n} 會在手機回答是或不是，結果只有你看得到',ynGo:'送出問題',ev_intelP:'，答案的第一個字已經傳到手機了！',ev_yesnoP:'，正在偷偷問主持人…',an_intelP:'答案的第一個字已經偷偷傳到 {t} 的手機',ev_skipJ:'，跳過本題主持人，換下一位！',modeSolo:'🙋 單人',soloRule:'單人模式：不分隊，每題輪流一位玩家當「本題主持人」。簡單題猜他會選誰，選得一樣就 +1 分；普通、困難題主持人先在手機寫答案，其他人再猜。主持人本人也要用手機加入一起玩。',soloNeed2:'至少要 2 位玩家',playersTonight:'今晚的玩家',soloJoin:'🙋 加入遊戲',soloJoined:'✅ 已加入，等主持人開始',judgeIs:'👑 本題主持人：{n}',judgeShort:'本題主持人',youJudge:'👑 你是本題主持人！選出你心中的答案，大家要猜你選誰',guessJudge:'猜猜 {n} 會選誰',judgePicked:'👑 {n} 選了',noteSolo:'從所有玩家（含主持人）中選一位，和本題主持人選的一樣就 +1 分',an_skip:'🔀 換下一位主持人！',ev_skip:'',ev_redraw:'，讓 {o} 的手牌全部重抽！',ev_steal:'，要搶 {o} 的一張牌！',an_redraw:'♻️ 重抽卡！',an_redrawSub:'{t} 的手牌洗回牌堆，重新抽 {n} 張',an_steal:'🦹 搶奪卡！',an_stealSub:'{t} 跟 {o} 交換了一張牌',stealWait:'🦹 等 {o} 選一張牌給 {t}…',stealQ:'🦹 {t} 對你們用了搶奪卡！',stealSub:'選一張手牌給他們（他們也會給你們一張）',stealGiveQ:'先選一張你們要給對方的牌',stealTakeQ:'你們目前最低分！可以直接挑 {o} 的一張牌',redrawWhich:'要讓哪一隊重抽手牌？',stealWhich:'要跟哪一隊搶牌？',avPick:'選一個大頭貼',avUpload:'上傳照片',avBad:'這張圖片沒辦法用，換一張試試',cfgCardTimeL:'⏳ 選卡倒數',pickTitle2:'👉 選出你的答案',pickWho:'{n} 選了',pickMatch:'✅ 一樣！+1',pickMiss:'❌ 不一樣',pickWait:'（還沒選）',meLabel:'我',wroteBtn:'✍️ 我寫好了（寫在白板上）',wroteDone:'✅ 已告訴大家你寫好了',advQ:'🔥 進階題',basicCards:'普通卡',advCards:'🔥 進階卡',cfgSavedNote:'設定會自動記在這個瀏覽器，下次開房直接沿用',cfgResetBtn:'↺ 恢復預設',an_storm:'🌪️ 大風吹！',an_stormSub:'{t} 吹起大風：所有隊伍的猜題者和被猜者互換',ev_storm:'，所有隊伍的猜題者和被猜者互換！',usedTitle:'📝 本題用過的卡',usedNone:'你們這題還沒用卡',usedOthers:'別隊用了：',usedShort:'本題已用：',dealWarn:'⚠️ 起手 {d} 張太多：牌庫共 {t} 張，之後補牌最多要留 {r} 張（假設每次最低分都同分），{n} 隊起手最多 {m} 張，不然後面可能抽不到牌',dealFix:'起手改成 {m} 張',ev_discuss:'，猜題者可以跟別隊討論答案！',ev_yesno:'，可以問被猜者一次「是不是這個答案？」（只能點頭或搖頭）',ev_king:'，把題目換成他們出的題目！',ev_nullify:'，本題所有人得分無效！',ev_mind:'，被猜者寫完後要和猜題者交換角色！',
+zh:{title:'默契大挑戰',whoAns:'{n} 的答案',notShown:'（還沒公布）',zoomReveals:'按 🔍 會放大，同時公布給大家看；給完分按「確認得分」',jAnsLabel:'👑 先寫下你自己的答案',jDoneBtn:'✅ 寫好了，開始讓大家猜',jEmpty:'先寫答案喔',jLocked:'🔒 已送出，大家開始猜了',phaseJW:'⏳ 等本題主持人寫答案（還沒開始倒數）',jResult:'👑 這題你是主持人，不計分',thisQme:'本題你得到',myCardsMe:'我的卡片（{n}）',cfgSoloN:'玩家人數',soloJoinHost:'🙋 我也要玩（用這台加入）',lobbyHintSolo:'📱 每個人用手機掃 QR → 輸入名字 → 加入遊戲；開房間這台也可以按「我也要玩」一起玩',playerN:'玩家 {n}',qShow:'展開題目（已選 {k} 題）',qHide:'收起題目',an_away:'離開畫面警報！',awaySub:'{n} 剛剛離開遊戲畫面 {s} 秒',awayTag:'離開 {s} 秒',playMe:'🙋 我也要玩',hostView:'🖥 主持畫面',judgeCtl:'你是本題主持人，由你控制流程',soloRuleN:'本題主持人先在手機寫下自己的答案，按「寫好了」後才開始倒數 {t}，其他人這時才能寫猜的答案、用情報卡和對答卡；最後公布、依題目計分',youJudgeW:'👑 你是本題主持人！先寫下你自己的答案，按「寫好了」後才開始倒數，大家才能猜',guessJudgeW:'猜猜 {n} 的答案是什麼',soloWaitJ:'⏳ 等 {n} 先寫好答案，你才能作答或用卡',soloJWait:'⏳ 等 {n} 先在手機寫好答案…',soloJDone:'✅ {n} 寫好了！其他人作答中（{k}/{m}）',soloAnsOrder:'先一個一個公布大家猜的（可以說說為什麼這樣猜），最後才公布本題主持人的答案',privIntel:'答案的第一個字（只有你看得到）',ynAsked:'你問：',ynWait:'等主持人回答…',ynYes:'⭕ 是！',ynNo:'❌ 不是',ynJudgeQ:'{n} 問你：答案是',ynY:'是',ynN:'不是',ynTitle:'對答卡',ynHint:'輸入你猜的答案，{n} 會在手機回答是或不是，結果只有你看得到',ynGo:'送出問題',ev_intelP:'，答案的第一個字已經傳到手機了！',ev_yesnoP:'，正在偷偷問主持人…',an_intelP:'答案的第一個字已經偷偷傳到 {t} 的手機',ev_skipJ:'，跳過本題主持人，換下一位！',modeSolo:'🙋 單人',soloRule:'單人模式：不分隊，每題輪流一位玩家當「本題主持人」。簡單題猜他會選誰，選得一樣就 +1 分；普通、困難題主持人先在手機寫答案，其他人再猜。主持人本人也要用手機加入一起玩。',soloNeed2:'至少要 2 位玩家',playersTonight:'今晚的玩家',soloJoin:'🙋 加入遊戲',soloJoined:'✅ 已加入，等主持人開始',judgeIs:'👑 本題主持人：{n}',judgeShort:'本題主持人',youJudge:'👑 你是本題主持人！選出你心中的答案，大家要猜你選誰',guessJudge:'猜猜 {n} 會選誰',judgePicked:'👑 {n} 選了',noteSolo:'從所有玩家（含主持人）中選一位，和本題主持人選的一樣就 +1 分',an_skip:'🔀 換下一位主持人！',ev_skip:'',ev_redraw:'，讓 {o} 的手牌全部重抽！',ev_steal:'，要搶 {o} 的一張牌！',an_redraw:'♻️ 重抽卡！',an_redrawSub:'{t} 的手牌洗回牌堆，重新抽 {n} 張',an_steal:'🦹 搶奪卡！',an_stealSub:'{t} 跟 {o} 交換了一張牌',stealWait:'🦹 等 {o} 選一張牌給 {t}…',stealQ:'🦹 {t} 對你們用了搶奪卡！',stealSub:'選一張手牌給他們（他們也會給你們一張）',stealGiveQ:'先選一張你們要給對方的牌',stealTakeQ:'你們目前最低分！可以直接挑 {o} 的一張牌',redrawWhich:'要讓哪一隊重抽手牌？',stealWhich:'要跟哪一隊搶牌？',avPick:'選一個大頭貼',avUpload:'上傳照片',avBad:'這張圖片沒辦法用，換一張試試',cfgCardTimeL:'⏳ 選卡倒數',pickTitle2:'👉 選出你的答案',pickWho:'{n} 選了',pickMatch:'✅ 一樣！+1',pickMiss:'❌ 不一樣',pickWait:'（還沒選）',meLabel:'我',wroteBtn:'✍️ 我寫好了（寫在白板上）',wroteDone:'✅ 已告訴大家你寫好了',advQ:'🔥 進階題',basicCards:'普通卡',advCards:'🔥 進階卡',cfgSavedNote:'設定會自動記在這個瀏覽器，下次開房直接沿用',cfgResetBtn:'↺ 恢復預設',an_storm:'🌪️ 大風吹！',an_stormSub:'{t} 吹起大風：所有隊伍的猜題者和被猜者互換',ev_storm:'，所有隊伍的猜題者和被猜者互換！',usedTitle:'📝 本題用過的卡',usedNone:'你們這題還沒用卡',usedOthers:'別隊用了：',usedShort:'本題已用：',dealWarn:'⚠️ 起手 {d} 張太多：牌庫共 {t} 張，之後補牌最多要留 {r} 張（假設每次最低分都同分），{n} 隊起手最多 {m} 張，不然後面可能抽不到牌',dealFix:'起手改成 {m} 張',ev_discuss:'，猜題者可以跟別隊討論答案！',ev_yesno:'，可以問被猜者一次「是不是這個答案？」（只能點頭或搖頭）',ev_king:'，把題目換成他們出的題目！',ev_nullify:'，本題所有人得分無效！',ev_mind:'，被猜者寫完後要和猜題者交換角色！',
  kingQ:'輸入你們出的題目',kingHint:'計分方式照原本這題：{note}',kingPh:'例如：被猜者最怕什麼動物？',kingGo:'👑 確定出題',kingEmpty:'請先輸入題目',kingBy:'這題是 {t} 出的題目',nullHint:'🎴 {t} 翻開覆蓋的卡：本題所有人得分無效',
  an_mime:'🙌 比手劃腳！',an_mimeSub:'{t} 的被猜者用比手畫腳提示（不能說話、不能比數字）',an_discuss:'💬 討論時間！',an_discussSub:'{t} 的猜題者可以跟別隊討論答案',an_king:'👑 國王的新卡！',an_kingSub:'{t} 出了新題目',an_nullify:'🎴 翻開覆蓋的卡！',an_nullifySub:'本題所有人得分無效',an_mind:'🔮 心靈交換！',an_mindSub:'{t} 的被猜者寫完後，和猜題者交換角色',namePrompt:'先輸入你的名字',namePh:'你的名字',nameNext:'下一步 ▶',hiName:'嗨，{n}',editName:'改名字',pickSlot:'選擇隊伍和位置',slotEmpty:'空位',leaveSlot:'離開位置',
  started:'遊戲已經開始了，不能再換隊',reclaimHint:'換了手機或重新整理的話，選回你自己：',reclaimBtn:'我是 {n}',youAre:'你是',
@@ -378,7 +386,7 @@ zh:{title:'默契大挑戰',jAnsLabel:'👑 先寫下你自己的答案',jDoneBt
  ev_mime:'，被猜者可以比手畫腳提示（不能說話、不能比數字）！',ev_friend:'，要額外猜 {o} 的答案！',ev_troll:'，這題由他們幫 {o} 作答！',ev_undo:'↩ 已復原上一步',
  noteEasy:'答案相同 +1 分',noteRight:'答對 +{v} 分',noteEach:'答對 1 個 1 分，最多 {m} 分',noteMulti:'可寫多個答案，對一個就得 3 分',
  oath:'我宣誓，<br>今晚所有答案都是遊戲，<br>答錯不是不愛，<br>是題目出得太爛。<br>如果因此吵架，<br>罰請全場喝飲料！'},
-fr:{title:"Le Grand Défi",jAnsLabel:"👑 Écris d'abord ta propre réponse",jDoneBtn:"✅ C'est écrit, les autres peuvent deviner",jEmpty:"Écris d'abord ta réponse",jLocked:"🔒 Envoyé, les autres devinent",phaseJW:"⏳ Le juge écrit sa réponse (chrono pas encore lancé)",jResult:"👑 Tu étais juge : pas de points sur cette question",thisQme:"Tes points sur cette question",myCardsMe:"Mes cartes ({n})",cfgSoloN:"Joueurs",soloJoinHost:"🙋 Je joue aussi (avec cet appareil)",lobbyHintSolo:"📱 Chacun scanne le QR → entre son prénom → rejoint ; cet appareil peut aussi jouer avec « Je joue aussi »",playerN:"Joueur {n}",qShow:"Voir les questions ({k} choisies)",qHide:"Masquer les questions",an_away:"Alerte : écran quitté !",awaySub:"{n} a quitté le jeu pendant {s} s",awayTag:"parti {s} s",playMe:"🙋 Je joue aussi",hostView:"🖥 Écran animateur",judgeCtl:"Tu es le juge : c'est toi qui fais avancer le jeu",soloRuleN:"Le juge écrit d'abord sa réponse sur son téléphone ; ensuite seulement les autres peuvent écrire et utiliser Indice / Oui-Non. Temps {t}, puis le juge révèle et on compte les points",youJudgeW:"👑 Tu es le juge ! Écris d'abord ta réponse, les autres devineront ensuite",guessJudgeW:"Devine la réponse de {n}",soloWaitJ:"⏳ Attends que {n} ait écrit sa réponse",soloJWait:"⏳ On attend la réponse de {n}…",soloJDone:"✅ {n} a répondu ! Les autres écrivent ({k}/{m})",soloAnsOrder:"D'abord les propositions une par une (chacun explique son choix), la réponse du juge en dernier",privIntel:"Première lettre de la réponse (toi seul la vois)",ynAsked:"Ta question :",ynWait:"En attente du juge…",ynYes:"⭕ Oui !",ynNo:"❌ Non",ynJudgeQ:"{n} demande : la réponse est",ynY:"Oui",ynN:"Non",ynTitle:"Oui-Non",ynHint:"Écris ta proposition ; {n} répond oui ou non sur son téléphone, toi seul vois la réponse",ynGo:"Envoyer",ev_intelP:" : la première lettre a été envoyée sur son téléphone !",ev_yesnoP:" : question secrète au juge…",an_intelP:"La première lettre a été envoyée en secret sur le téléphone de {t}",ev_skipJ:" : on passe au juge suivant !",modeSolo:"🙋 Solo",soloRule:"Mode solo : pas d'équipes. À chaque question, un joueur devient « juge » à tour de rôle ; les autres devinent qui il va choisir. Même choix = +1 pt. L'animateur rejoint aussi avec son téléphone.",soloNeed2:"Il faut au moins 2 joueurs",playersTonight:"Les joueurs de ce soir",soloJoin:"🙋 Rejoindre",soloJoined:"✅ Inscrit, en attente du lancement",judgeIs:"👑 Juge de cette question : {n}",judgeShort:"Juge",youJudge:"👑 Tu es le juge ! Choisis ta réponse, les autres doivent deviner",guessJudge:"Devine qui {n} va choisir",judgePicked:"👑 {n} a choisi",noteSolo:"Choisis un joueur (animateur compris) : même choix que le juge = +1 pt",an_skip:"🔀 Juge suivant !",ev_skip:"",ev_redraw:" : toute la main de {o} est repiochée !",ev_steal:" : ils volent une carte à {o} !",an_redraw:"♻️ Repioche !",an_redrawSub:"La main de {t} retourne dans la pioche : {n} nouvelles cartes",an_steal:"🦹 Vol !",an_stealSub:"{t} a échangé une carte avec {o}",stealWait:"🦹 {o} choisit une carte à donner à {t}…",stealQ:"🦹 {t} vous vole une carte !",stealSub:"Choisissez une carte à leur donner (ils vous en donnent une aussi)",stealGiveQ:"Choisissez d'abord la carte que vous donnez",stealTakeQ:"Vous êtes derniers ! Choisissez directement une carte de {o}",redrawWhich:"Quelle équipe repioche sa main ?",stealWhich:"Voler une carte à quelle équipe ?",avPick:"Choisis un avatar",avUpload:"Ta photo",avBad:"Image inutilisable, essaie une autre",cfgCardTimeL:"⏳ Temps pour les cartes",pickTitle2:"👉 Choisis ta réponse",pickWho:"{n} a choisi",pickMatch:"✅ Pareil ! +1",pickMiss:"❌ Différent",pickWait:"(pas encore choisi)",meLabel:"Moi",wroteBtn:"✍️ J'ai fini d'écrire (sur l'ardoise)",wroteDone:"✅ Tout le monde sait que tu as fini",advQ:"🔥 Questions avancées",basicCards:"Cartes de base",advCards:"🔥 Cartes avancées",cfgSavedNote:"Les réglages sont mémorisés dans ce navigateur pour la prochaine partie",cfgResetBtn:"↺ Par défaut",an_storm:"🌪️ Grand chamboulement !",an_stormSub:"{t} fait souffler le vent : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles",ev_storm:" : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles !",usedTitle:"📝 Cartes jouées sur cette question",usedNone:"Votre équipe n'a encore rien joué",usedOthers:"Les autres équipes :",usedShort:"Déjà joué :",dealWarn:"⚠️ {d} cartes de départ, c'est trop : {t} cartes au total, il faut en garder {r} pour les pioches suivantes (en cas d'égalité), donc {m} max pour {n} équipes",dealFix:"Mettre {m} cartes",ev_discuss:" : le devineur peut discuter avec une autre équipe !",ev_yesno:" : une question « c'est bien ça ? » à la personne devinée (oui ou non de la tête)",ev_king:" : la question est remplacée par la leur !",ev_nullify:" : tous les points de cette question sont annulés !",ev_mind:" : après avoir écrit, la personne devinée échange son rôle avec le devineur !",
+fr:{title:"Le Grand Défi",whoAns:"Réponse de {n}",notShown:"(pas encore révélée)",zoomReveals:"🔍 agrandit la réponse et la révèle à tous ; une fois les points donnés, « Valider »",jAnsLabel:"👑 Écris d'abord ta propre réponse",jDoneBtn:"✅ C'est écrit, les autres peuvent deviner",jEmpty:"Écris d'abord ta réponse",jLocked:"🔒 Envoyé, les autres devinent",phaseJW:"⏳ Le juge écrit sa réponse (chrono pas encore lancé)",jResult:"👑 Tu étais juge : pas de points sur cette question",thisQme:"Tes points sur cette question",myCardsMe:"Mes cartes ({n})",cfgSoloN:"Joueurs",soloJoinHost:"🙋 Je joue aussi (avec cet appareil)",lobbyHintSolo:"📱 Chacun scanne le QR → entre son prénom → rejoint ; cet appareil peut aussi jouer avec « Je joue aussi »",playerN:"Joueur {n}",qShow:"Voir les questions ({k} choisies)",qHide:"Masquer les questions",an_away:"Alerte : écran quitté !",awaySub:"{n} a quitté le jeu pendant {s} s",awayTag:"parti {s} s",playMe:"🙋 Je joue aussi",hostView:"🖥 Écran animateur",judgeCtl:"Tu es le juge : c'est toi qui fais avancer le jeu",soloRuleN:"Le juge écrit d'abord sa réponse sur son téléphone ; ensuite seulement les autres peuvent écrire et utiliser Indice / Oui-Non. Temps {t}, puis le juge révèle et on compte les points",youJudgeW:"👑 Tu es le juge ! Écris d'abord ta réponse, les autres devineront ensuite",guessJudgeW:"Devine la réponse de {n}",soloWaitJ:"⏳ Attends que {n} ait écrit sa réponse",soloJWait:"⏳ On attend la réponse de {n}…",soloJDone:"✅ {n} a répondu ! Les autres écrivent ({k}/{m})",soloAnsOrder:"D'abord les propositions une par une (chacun explique son choix), la réponse du juge en dernier",privIntel:"Première lettre de la réponse (toi seul la vois)",ynAsked:"Ta question :",ynWait:"En attente du juge…",ynYes:"⭕ Oui !",ynNo:"❌ Non",ynJudgeQ:"{n} demande : la réponse est",ynY:"Oui",ynN:"Non",ynTitle:"Oui-Non",ynHint:"Écris ta proposition ; {n} répond oui ou non sur son téléphone, toi seul vois la réponse",ynGo:"Envoyer",ev_intelP:" : la première lettre a été envoyée sur son téléphone !",ev_yesnoP:" : question secrète au juge…",an_intelP:"La première lettre a été envoyée en secret sur le téléphone de {t}",ev_skipJ:" : on passe au juge suivant !",modeSolo:"🙋 Solo",soloRule:"Mode solo : pas d'équipes. À chaque question, un joueur devient « juge » à tour de rôle ; les autres devinent qui il va choisir. Même choix = +1 pt. L'animateur rejoint aussi avec son téléphone.",soloNeed2:"Il faut au moins 2 joueurs",playersTonight:"Les joueurs de ce soir",soloJoin:"🙋 Rejoindre",soloJoined:"✅ Inscrit, en attente du lancement",judgeIs:"👑 Juge de cette question : {n}",judgeShort:"Juge",youJudge:"👑 Tu es le juge ! Choisis ta réponse, les autres doivent deviner",guessJudge:"Devine qui {n} va choisir",judgePicked:"👑 {n} a choisi",noteSolo:"Choisis un joueur (animateur compris) : même choix que le juge = +1 pt",an_skip:"🔀 Juge suivant !",ev_skip:"",ev_redraw:" : toute la main de {o} est repiochée !",ev_steal:" : ils volent une carte à {o} !",an_redraw:"♻️ Repioche !",an_redrawSub:"La main de {t} retourne dans la pioche : {n} nouvelles cartes",an_steal:"🦹 Vol !",an_stealSub:"{t} a échangé une carte avec {o}",stealWait:"🦹 {o} choisit une carte à donner à {t}…",stealQ:"🦹 {t} vous vole une carte !",stealSub:"Choisissez une carte à leur donner (ils vous en donnent une aussi)",stealGiveQ:"Choisissez d'abord la carte que vous donnez",stealTakeQ:"Vous êtes derniers ! Choisissez directement une carte de {o}",redrawWhich:"Quelle équipe repioche sa main ?",stealWhich:"Voler une carte à quelle équipe ?",avPick:"Choisis un avatar",avUpload:"Ta photo",avBad:"Image inutilisable, essaie une autre",cfgCardTimeL:"⏳ Temps pour les cartes",pickTitle2:"👉 Choisis ta réponse",pickWho:"{n} a choisi",pickMatch:"✅ Pareil ! +1",pickMiss:"❌ Différent",pickWait:"(pas encore choisi)",meLabel:"Moi",wroteBtn:"✍️ J'ai fini d'écrire (sur l'ardoise)",wroteDone:"✅ Tout le monde sait que tu as fini",advQ:"🔥 Questions avancées",basicCards:"Cartes de base",advCards:"🔥 Cartes avancées",cfgSavedNote:"Les réglages sont mémorisés dans ce navigateur pour la prochaine partie",cfgResetBtn:"↺ Par défaut",an_storm:"🌪️ Grand chamboulement !",an_stormSub:"{t} fait souffler le vent : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles",ev_storm:" : dans toutes les équipes, devineur et deviné(e) échangent leurs rôles !",usedTitle:"📝 Cartes jouées sur cette question",usedNone:"Votre équipe n'a encore rien joué",usedOthers:"Les autres équipes :",usedShort:"Déjà joué :",dealWarn:"⚠️ {d} cartes de départ, c'est trop : {t} cartes au total, il faut en garder {r} pour les pioches suivantes (en cas d'égalité), donc {m} max pour {n} équipes",dealFix:"Mettre {m} cartes",ev_discuss:" : le devineur peut discuter avec une autre équipe !",ev_yesno:" : une question « c'est bien ça ? » à la personne devinée (oui ou non de la tête)",ev_king:" : la question est remplacée par la leur !",ev_nullify:" : tous les points de cette question sont annulés !",ev_mind:" : après avoir écrit, la personne devinée échange son rôle avec le devineur !",
  kingQ:"Écrivez votre question",kingHint:"Même barème que la question d'origine : {note}",kingPh:"Ex. : de quel animal la personne devinée a-t-elle le plus peur ?",kingGo:"👑 Valider la question",kingEmpty:"Écris d'abord la question",kingBy:"Question posée par {t}",nullHint:"🎴 {t} retourne sa carte : tous les points de cette question sont annulés",
  an_mime:"🙌 Mime !",an_mimeSub:"La personne devinée de {t} mime (sans parler ni chiffres)",an_discuss:"💬 Discussion !",an_discussSub:"Le devineur de {t} peut discuter avec une autre équipe",an_king:"👑 Nouvelle carte du roi !",an_kingSub:"{t} a posé une nouvelle question",an_nullify:"🎴 Carte retournée !",an_nullifySub:"Tous les points de cette question sont annulés",an_mind:"🔮 Échange d'esprit !",an_mindSub:"Après avoir écrit, la personne devinée de {t} échange son rôle avec le devineur",namePrompt:"Entre d'abord ton prénom",namePh:"Ton prénom",nameNext:"Suivant ▶",hiName:"Salut {n}",editName:"Changer de prénom",pickSlot:"Choisis ton équipe et ta place",slotEmpty:"libre",leaveSlot:"Quitter la place",
  started:"La partie a commencé, on ne change plus d'équipe",reclaimHint:"Si tu as changé de téléphone ou rechargé la page, choisis-toi :",reclaimBtn:"Je suis {n}",youAre:"Tu es",
@@ -809,7 +817,7 @@ function reduce(a){
  case'written':{if(S.phase!=='answering'||!slotOf(a.pid))return false;S.written=S.written||[];if(S.written.includes(a.pid))return false;S.written.push(a.pid);break}
  case'answer':{if(S.phase!=='answering'||S.stage===0||!slotOf(a.pid))return false;if(S.solo){const jp=(S.teams[S.judge]||{}).pa;if(a.pid!==jp&&!jReady())return false;if(a.pid===jp&&jReady())return false}const tx=String(a.text??'').slice(0,80);
   if(tx.trim()){S.answers[a.pid]=tx;if(!S.ansFrom.includes(a.pid))S.ansFrom.push(a.pid)}else{delete S.answers[a.pid];S.ansFrom=S.ansFrom.filter(x=>x!==a.pid)}break}
- case'revealAns':{if(!['reveal','post','result'].includes(S.phase)||!S.answers||!(a.pid in S.answers)||S.revealed.includes(a.pid))return false;S.revealed.push(a.pid);break}
+ case'revealAns':{const id=a.who||a.pid;if(!['reveal','post','result'].includes(S.phase)||!S.answers||!(id in S.answers)||S.revealed.includes(id))return false;S.revealed.push(id);break}
  case'revealNext':{if(!['reveal','post','result'].includes(S.phase))return false;const nx=ansOrder().find(id=>S.answers&&id in S.answers&&!S.revealed.includes(id));if(!nx)return false;S.revealed.push(nx);break}
  case'setField':{if(S.solo||!['config','lobby'].includes(S.phase)||a.field!=='name')return false;S.teams[a.team].name=String(a.value??'').slice(0,12);break}
  case'swapRoles':{if(S.solo||S.phase!=='lobby')return false;const t=S.teams[a.team];[t.pa,t.pb]=[t.pb,t.pa];syncNames();break}
@@ -856,7 +864,7 @@ function reduce(a){
  }
 }
 /* 單人模式：本題主持人的手機可以直接按下一步、計分、上一步 */
-const SOLO_CTRL=['start','oath','deal','stageIntro','draw','startAnswer','endAnswer','revealNext','setBase','confirmScore','apply','next','nextStage','undo'];
+const SOLO_CTRL=['revealAns','start','oath','deal','stageIntro','draw','startAnswer','endAnswer','revealNext','setBase','confirmScore','apply','next','nextStage','undo'];
 function soloCtlOK(a){if(!S||!S.solo||!SOLO_CTRL.includes(a.type)||!slotOf(a.pid))return false;if(S.phase==='lobby')return a.type==='start';const J=S.teams[S.judge];return !!J&&J.pa===a.pid}
 let asPlayer=false;const cli=()=>role==='client'||asPlayer;
 function dispatch(a,fromClient,sys){
@@ -914,7 +922,7 @@ function cleanState(s){
 
 /* ============ 連線（PeerJS） ============ */
 /* 每支手機只收到自己的答案和已揭曉的答案，避免隊友從手機偷看 */
-function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={};for(const k in A)if(rv.includes(k)||k===pid)a[k]=A[k];
+function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.solo&&pid&&S.teams[S.judge]&&S.teams[S.judge].pa===pid&&['reveal','post','result'].includes(S.phase));for(const k in A)if(seeAll||rv.includes(k)||k===pid)a[k]=A[k];
  const pk={},P=S.picks||{};for(const k in P)if(S.picksShown||k===pid)pk[k]=P[k];
  const jp=S.solo&&S.teams[S.judge]?S.teams[S.judge].pa:null,pr={};if(S.priv&&S.priv[pid])pr[pid]=S.priv[pid];
  const yn=(S.yn||[]).filter(y=>pid&&(pid===jp||(S.teams[y.by]&&S.teams[y.by].pa===pid)));
@@ -941,7 +949,7 @@ function hostNet(){
    if(!d||d.t!=='act'||!d.a||typeof d.a!=='object'||typeof d.a.type!=='string')return;
    const x=d.a,N=NT(),pid=validPid(x.pid);if(pid)c.pid=pid;
    dispatch({type:x.type,team:x.team===undefined?undefined:int(x.team,0,N-1,-1),card:card(x.card)||undefined,target:x.target===undefined?undefined:int(x.target,0,N-1,-1),field:typeof x.field==='string'?x.field:undefined,value:typeof x.value==='string'?x.value:undefined,
-    pid,name:typeof x.name==='string'?x.name.slice(0,12):undefined,slot:x.slot==='a'||x.slot==='b'?x.slot:undefined,old:validPid(x.old),av:validAv(x.av),give:card(x.give)||undefined,take:card(x.take)||undefined,text:typeof x.text==='string'?x.text.slice(0,120):undefined,v:typeof x.v==='string'&&validPick(x.v)?x.v:(typeof x.v==='number'||typeof x.v==='boolean'?x.v:undefined),id:typeof x.id==='number'?int(x.id,0,99,-1):undefined,sec:typeof x.sec==='number'?int(x.sec,0,3600,0):undefined},true);
+    pid,name:typeof x.name==='string'?x.name.slice(0,12):undefined,slot:x.slot==='a'||x.slot==='b'?x.slot:undefined,old:validPid(x.old),av:validAv(x.av),give:card(x.give)||undefined,take:card(x.take)||undefined,text:typeof x.text==='string'?x.text.slice(0,120):undefined,v:typeof x.v==='string'&&validPick(x.v)?x.v:(typeof x.v==='number'||typeof x.v==='boolean'?x.v:undefined),id:typeof x.id==='number'?int(x.id,0,99,-1):undefined,sec:typeof x.sec==='number'?int(x.sec,0,3600,0):undefined,who:validPid(x.who)},true);
   });
   c.on('close',()=>{conns=conns.filter(x=>x!==c);updateNet()});
   c.on('error',()=>{});
@@ -989,7 +997,8 @@ function connectHost(){
 }
 function netBadge(){
  const extra=netMsg?' · '+esc(L(netMsg.k,netMsg.p)):'';
- if(role==='host')return `${peerOk?'🟢':'🟡'} ${L('room')} <b class="roomcode" data-act="showQR" title="QR">${code} 🔳</b> · 📱 ${L('phones',{n:conns.length})}${extra}`;
+ if(role==='host'&&asPlayer)return `${peerOk?'🟢':'🟡'} <b class="roomcode" data-act="showQR">${code}</b> ${qrBtn()}${extra}`;
+ if(role==='host')return `${peerOk?'🟢':'🟡'} ${L('room')} <b class="roomcode" data-act="showQR">${code}</b> ${qrBtn()} · 📱 ${L('phones',{n:conns.length})}${extra}`;
  return conn&&conn.open?'🟢':'🔴 '+esc(netMsg?L(netMsg.k,netMsg.p):L('notConn'));
 }
 function roomStat(){
@@ -999,6 +1008,9 @@ function roomStat(){
 }
 function updateNet(){const el=$('#net');if(el)el.innerHTML=netBadge();const r=$('#roomstat');if(r)r.innerHTML=roomStat()}
 const joinURL=()=>location.origin+location.pathname+'?join='+code;
+let qrMemo={};const qrMini=()=>{const u=joinURL();return qrMemo[u]||(qrMemo={[u]:qrSVG(u)})[u]};
+const qrBtn=()=>`<button class="qrbtn" data-act="showQR" title="QR" aria-label="QR">${qrMini()}</button>`;
+function qrOverlay(){return ui.qr&&role==='host'?`<div class="qr-ov" data-act="hideQR"><div class="qr">${qrSVG(joinURL())}</div><div class="code">${code}</div>${asPlayer?`<button class="big" data-act="hostView">${L('hostView')}</button>`:''}<div class="muted">${L('zoomClose')}</div></div>`:''}
 function qrSVG(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:1,scalable:true})}catch(e){return'<div style="color:#000;padding:40px 10px">QR</div>'}}
 
 /* ============ 計時、音效、螢幕常亮 ============ */
@@ -1388,7 +1400,7 @@ function renderStage(ro){
   <main class="stage-main">${main}</main>
   ${scores?`<div class="scores" style="--n:${Math.min(NT(),S.solo?5:4)}">${S.teams.map((_,i)=>teamCardHTML(i,ro)).join('')}</div>`:''}
   ${ro||!ctrl?'':`<footer class="ctrl">${ctrl}</footer>`}
- </div>${pauseOverlay()}${!ro&&ui.qr?`<div class="qr-ov" data-act="hideQR"><div class="qr">${qrSVG(joinURL())}</div><div class="code">${code}</div><div class="muted">${L('zoomClose')}</div></div>`:''}`;
+ </div>${pauseOverlay()}${!ro?qrOverlay():''}`;
 }
 /* 玩家目前能用哪些卡：卡片時間的彈窗，或作答中（情報卡、比手劃腳卡） */
 function liveCards(){
@@ -1487,6 +1499,17 @@ function pickPanelHTML(){
   <div class="atile"><span class="who">🎯 ${L('guesser')}・${esc(t.a||'—')}${awayTag(t.pa)}</span><span class="txt">👉 ${who(t,a)}</span></div>
   <div class="atile"><span class="who">💭 ${L('guessed')}・${esc(t.b||'—')}${awayTag(t.pb)}</span><span class="txt">👉 ${who(t,b)}</span>${a&&b?`<span class="${a===b?'okc':'badc'}">${L(a===b?'pickMatch':'pickMiss')}</span>`:''}</div></div>`}).join('')}</div>`;
 }
+/* 單人：公布時的答案清單。主持人看得到全部並在每個人下面給分；其他人看到自己和已公布的 */
+function soloAnsListHTML(){
+ if(!S.solo||S.stage===0||!isPlayer())return'';
+ const A=S.answers||{},rv=S.revealed||[],J=S.teams[S.judge],isJ=!!J&&J.pa===myPid,scoring=isJ&&S.phase==='reveal';
+ const opts=scoreOpts(),q=curQ(),bin=!(q&&q.each),lab=v=>bin?(v?L('right',{v}):L('wrong')):L('pts',{v});
+ const line=i=>{const t=S.teams[i],id=t.pa,tx=A[id],has=typeof tx==='string'&&tx.trim()!=='';
+  const label=i===me?L('myAns'):(i===S.judge?'👑 ':'')+L('whoAns',{n:esc(tn(i))})+(rv.includes(id)||i===me?'':` <span class="muted small">${L('notShown')}</span>`)+awayTag(id);
+  return `<div class="alist-row" style="--c:${TC[i]}"><div class="alabel">${label}</div><div class="aline"><span class="atx">${has?esc(tx):`<span class="muted">${L('noAns')}</span>`}</span>${has?`<button class="zbtn" data-act="zoomAns" data-id="${i}" aria-label="zoom">🔍</button>`:''}</div>${scoring&&i!==S.judge?`<div class="sopts">${opts.map(v=>`<button class="opt ${t.base===v?'on':''}" data-act="setBase" data-team="${i}" data-v="${v}">${lab(v)}</button>`).join('')}</div>`:''}</div>`};
+ const ord=[...S.teams.map((_,i)=>i).filter(i=>i!==S.judge),S.judge].filter(i=>i!==me&&(isJ||rv.includes(S.teams[i].pa)));
+ return `<div class="alist">${line(me)}${ord.map(line).join('')}</div>${isJ&&S.phase==='reveal'?`<p class="muted small">${L('zoomReveals')}</p>`:''}`;
+}
 function answerHTML(){
  if(!isPlayer()||S.stage===0||!mySlot())return'';
  const mine=(S.answers||{})[myPid];
@@ -1500,7 +1523,8 @@ function answerHTML(){
    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button data-act="sendAns">${L('ansSend')}</button>${mine?`<span class="small" style="color:#7dffb0">${L('ansSent')}</span>`:''}</div>
    ${mySlot()==='b'&&!mine?((S.written||[]).includes(myPid)?`<div class="small" style="color:#7dffb0">${L('wroteDone')}</div>`:`<button class="ghost" data-act="written">${L('wroteBtn')}</button>`):''}</div>`;
  }
- if(['reveal','post','result'].includes(S.phase)&&mine)return `<div class="ansbox"><div class="muted small">${L('myAns')}</div><div class="myans">${esc(mine)}</div><button class="full" data-act="zoomMine">${L('zoomBtn')}</button></div>`;
+ if(S.solo&&['reveal','post','result'].includes(S.phase))return soloAnsListHTML();
+ if(['reveal','post','result'].includes(S.phase)&&mine)return `<div class="alist"><div class="alist-row"><div class="alabel">${L('myAns')}</div><div class="aline"><span class="atx">${esc(mine)}</span><button class="zbtn" data-act="zoomMine" aria-label="zoom">🔍</button></div></div></div>`;
  return'';
 }
 const hvBtn=()=>role==='host'&&asPlayer?`<button class="ghost sm" data-act="hostView">${L('hostView')}</button>`:'';
@@ -1520,7 +1544,7 @@ function judgeCtrlHTML(){
   case'pre':{const all=!S.win||S.win.done.every(Boolean);x=b(L(all?'startTimer':'startTimerSkip',{n:stageTime(st)}),'startAnswer');break}
   case'answering':x=b(L('endEarly'),'endAnswer',1);break;
   case'reveal':{const nx=st>0&&ansOrder().find(id=>(S.ansFrom||[]).includes(id)&&!(S.revealed||[]).includes(id));
-   x=(nx?b(L('revealNext'),'revealNext',1):'')+`<div class="jscore">${scoringHTML(false)}</div>`+b(L('confirm'),'confirmScore');break}
+   x=(st===0?`<div class="jscore">${scoringHTML(false)}</div>`:'')+b(L('confirm'),'confirmScore');break}
   case'post':x=b(L('applyNow'),'apply',1);break;
   case'result':x=b(L(S.qNum+1<cnt?'next':'stageDone'),'next');break;
   case'stageEnd':x=b(L('gotoStage',{s:sn(S.order[S.si+1])}),'nextStage');break;
@@ -1529,13 +1553,13 @@ function judgeCtrlHTML(){
 }
 /* 只有自己手機看得到的卡片結果：情報卡第一個字、對答卡的猜測與回覆 */
 function privHTML(){
- if(!isPlayer()||!S||S.stage===0||!['answering','reveal','post','result'].includes(S.phase))return'';
+ if(!isPlayer()||!S||S.stage===0||S.phase!=='answering')return'';
  let o='';const mine=(S.priv||{})[myPid]||[];
  mine.forEach(x=>{if(x.k==='intel')o+=`<div class="privbox">🕵️ ${L('privIntel')}<div class="privch">${esc(x.ch)}</div></div>`});
  const jp=S.solo&&S.teams[S.judge]?S.teams[S.judge].pa:null;
  (S.yn||[]).forEach(y=>{const by=S.teams[y.by];if(!by)return;
   if(by.pa===myPid)o+=`<div class="privbox">🙆 ${L('ynAsked')}「<b>${esc(y.guess)}</b>」<div class="privch sm">${y.res==null?`<span class="muted">${L('ynWait')}</span>`:y.res?L('ynYes'):L('ynNo')}</div></div>`;
-  else if(jp===myPid)o+=`<div class="privbox">🙆 ${L('ynJudgeQ',{n:esc(tn(y.by))})}「<b>${esc(y.guess)}</b>」${y.res==null?`<div class="ynbtns"><button data-act="ynRes" data-mode="1">⭕ ${L('ynY')}</button><button class="ghost" data-act="ynRes" data-mode="0" data-id="${y.id}">❌ ${L('ynN')}</button></div>`.replace('data-mode="1"',`data-mode="1" data-id="${y.id}"`):`<div class="privch sm">${y.res?L('ynYes'):L('ynNo')}</div>`}</div>`});
+  else if(jp===myPid&&y.res==null)o+=`<div class="privbox">🙆 ${L('ynJudgeQ',{n:esc(tn(y.by))})}「<b>${esc(y.guess)}</b>」${y.res==null?`<div class="ynbtns"><button data-act="ynRes" data-mode="1">⭕ ${L('ynY')}</button><button class="ghost" data-act="ynRes" data-mode="0" data-id="${y.id}">❌ ${L('ynN')}</button></div>`.replace('data-mode="1"',`data-mode="1" data-id="${y.id}"`):`<div class="privch sm">${y.res?L('ynYes'):L('ynNo')}</div>`}</div>`});
  return o;
 }
 function ynModal(){
@@ -1547,7 +1571,7 @@ function ynModal(){
 }
 /* 還沒坐進隊伍的手機：先取名字，再選隊伍和位置；開始後只能認回自己或當觀眾 */
 function pickerHTML(){
- const head=extra=>`<header class="cbar"><b>${extra}</b><span id="net" class="small">${netBadge()}</span>${hvBtn()}${langSel()}</header>`;
+ const head=extra=>`<header class="cbar"><b>${extra}</b><span id="net" class="small">${netBadge()}</span>${langSel()}</header>`;
  if(!myName||ui.nameEdit)return `<div class="client">${head(L('title'))}
   <div class="namebox"><h2 style="text-align:center;margin:0">${L('namePrompt')}</h2><input id="pname" maxlength="12" value="${esc(myName)}" placeholder="${L('namePh')}">
    <h3 style="margin:6px 0 0">${L('avPick')}</h3>
@@ -1574,12 +1598,12 @@ function pickerHTML(){
 function renderClient(){
  refreshMe();
  if(S&&S.phase!=='answering')ui.draft=null;
- if(ui.zoom&&!(S&&(S.answers||{})[myPid]))ui.zoom=null;
+ if(ui.zoom&&!(S&&['reveal','post','result'].includes(S.phase)))ui.zoom=null;
  const ae=document.activeElement;
  if(S&&isPlayer()&&ae&&ae.dataset&&((ae.dataset.tf!==undefined&&['config','lobby'].includes(S.phase))||(ae.id==='ansIn'&&S.phase==='answering')||(ae.id==='kingIn'&&ui.king)||(ae.id==='ynIn'&&ui.yn))){updateNet();return}
  if(!S){app.innerHTML=`<div class="toplang">${langSel()}</div><div class="center"><div style="font-size:4em">💞</div><p id="net">${netBadge()}</p></div>`;return}
  if(me==='spec'){renderStage(true);return}
- if(!isPlayer()){app.innerHTML=pickerHTML();return}
+ if(!isPlayer()){app.innerHTML=pickerHTML()+qrOverlay();return}
  const t=S.teams[me],st=S.stage,q=curQ(),open=['config','lobby'].includes(S.phase),sl=mySlot();let mid='';
  const teamSetup=`<h3 style="margin:0">${L('setupTeam')}</h3><div style="width:100%">
   <label>${L('teamName')}<input data-tf="name" value="${esc(t.name)}" placeholder="${esc(L('team'+me))}" maxlength="12"></label>
@@ -1603,7 +1627,7 @@ function renderClient(){
  case'final':mid=finalHTML();break;
  }
  app.innerHTML=`<div class="client" style="--c:${TC[me]}">
-  <header class="cbar"><span class="rolebadge">${avatarHTML(pav(myPid)||myAv,22)} ${esc(myName||pname(myPid))}</span><b>${esc(tn(me))}</b><span class="cscore">${t.score} ${L('ptsUnit')}</span><span id="net" class="small">${netBadge()}</span>${hvBtn()}${open?`<button class="ghost sm" data-act="leaveSlot">${L('switchBtn')}</button>`:''}${langSel()}</header>
+  <header class="cbar"><span class="rolebadge">${avatarHTML(pav(myPid)||myAv,22)} ${esc(myName||pname(myPid))}</span>${S.solo?'':`<b>${esc(tn(me))}</b>`}<span class="cscore">${t.score} ${L('ptsUnit')}</span><span id="net" class="small">${netBadge()}</span>${open?`<button class="ghost sm" data-act="leaveSlot">${L('switchBtn')}</button>`:''}${langSel()}</header>
   <section class="panel center-t">${mid}</section>
   ${judgeCtrlHTML()}
   ${S.solo?(S.teams[S.judge]&&!['lobby','config','intro','oath','deal','final'].includes(S.phase)?`<section class="panel"><div class="roles" style="line-height:1.9">${L('youAre')} <span class="youare">${me===S.judge?'👑 '+L('judgeShort'):'🎯 '+L('guesser')}</span> <b>${esc(tn(me))}</b>${me===S.judge?'':`<br>👑 ${L('judgeShort')} <b>${esc(tn(S.judge))}</b>`}</div>${['pre','answering'].includes(S.phase)?'':'<!--'}<div class="muted small" style="margin-top:4px">${me===S.judge?L(S.stage>0?'youJudgeW':'youJudge'):L(S.stage>0?'guessJudgeW':'guessJudge',{n:esc(tn(S.judge))})}</div>${['pre','answering'].includes(S.phase)?'':'-->'}</section>`:''):`<section class="panel"><div class="roles" style="line-height:1.9">${L('youAre')} <span class="youare">${sl==='a'?'🎯 '+L('guesser'):'💭 '+L('guessed')}</span> <b>${esc(sl==='a'?t.a:t.b)||'—'}</b><br>${sl==='a'?'💭 '+L('guessed'):'🎯 '+L('guesser')} <b>${esc(sl==='a'?t.b:t.a)||'—'}</b></div></section>`}
@@ -1611,7 +1635,7 @@ function renderClient(){
   ${S.cardsOn?usedLogHTML():''}
   <section class="panel"><h3>${L('scoreTitle')}</h3>${S.teams.map((x,i)=>`<div class="mini" style="--c:${TC[i]}"><span>${esc(tn(i))}</span><b>${x.score}</b></div>`).join('')}</section>
   <button class="pausebig" data-act="pause">${L('pause')}</button>
- </div>${cardModal()}${confirmModal()}${kingModal()}${ynModal()}${stealModal()}${pauseOverlay()}${zoomOverlay()}`;
+ </div>${cardModal()}${confirmModal()}${kingModal()}${ynModal()}${stealModal()}${pauseOverlay()}${zoomOverlay()}${qrOverlay()}`;
 }
 
 /* ============ 操作 ============ */
@@ -1633,7 +1657,7 @@ function handleLocal(a){
  case'editName':ui.nameEdit=true;render();return true;
  case'playMe':if(role!=='host')return true;if(!validPid(myPid)){myPid=localStorage.getItem('cplq-hpid');if(!validPid(myPid)){myPid='h'+Math.random().toString(36).slice(2,12);localStorage.setItem('cplq-hpid',myPid)}}asPlayer=true;ui.qr=false;render();return true;
  case'cfgFold':ui.qopen=ui.qopen||{};ui.qopen[a.stage]=!ui.qopen[a.stage];render();return true;
- case'hostView':asPlayer=false;me=null;render();return true;
+ case'hostView':asPlayer=false;me=null;ui.qr=false;render();return true;
  case'pickSlot':dispatch({type:'joinSlot',team:a.team,slot:a.mode,name:myName,av:myAv});return true;
  case'joinSoloBtn':dispatch({type:'joinSolo',name:myName,av:myAv});return true;
  case'pickAv':myAv=a.mode;render();return true;
@@ -1646,6 +1670,8 @@ function handleLocal(a){
  case'reclaim':dispatch({type:'reclaim',old:a.pid});return true;
  case'sendAns':{const el=$('#ansIn'),v=el?el.value:(ui.draft||'');ui.draft=v;clearTimeout(ansT);dispatch({type:'answer',text:v});return true}
  case'zoomMine':ui.zoom=(S.answers||{})[myPid]||null;render();return true;
+ case'zoomAns':{const t=S.teams[a.id];if(!t)return true;const id=t.pa,tx=(S.answers||{})[id];if(!tx)return true;ui.zoom=tx;render();
+  const J=S.teams[S.judge];if(S.solo&&J&&J.pa===myPid&&!(S.revealed||[]).includes(id))dispatch({type:'revealAns',who:id});return true}
  case'zoomClose':ui.zoom=null;render();return true;
  case'skipFx':stopFx();return true;
  case'pickCancel':ui.pick=null;render();return true;
