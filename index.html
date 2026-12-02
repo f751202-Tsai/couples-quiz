@@ -1128,7 +1128,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const F=S.fans||{},fa={};for(const k in F)if(k===pid||rv.includes(k)||['reveal','post','result'].includes(S.phase)&&!pid)fa[k]=F[k];
  return{...S,fpicks:fpk,fans:fa,priv:pr,yn,cfg:undefined,steal:S.steal?{by:S.steal.by,to:S.steal.to}:null,answers:a,picks:pk,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='2026-12-02m';let verBad=false;
+const APP_VER='2026-12-02n';let verBad=false;
 let stVer=0;
 function sendState(c){try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -1457,6 +1457,7 @@ function checkFx(){
 /* ============ 畫面 ============ */
 const btn=(label,act)=>`<button class="big" data-act="${act}">${label}</button>`;
 function render(){
+ if(role==='host'&&asPlayer&&S&&S.phase==='config'){asPlayer=false;botView=null;myPid=hostPid()}
  if(S&&S.phase!==lastPhase){lastPhase=S.phase;lastPhaseAt=Date.now()}
  document.documentElement.lang=LANG==='fr'?'fr':'zh-Hant';
  if(!role){app.innerHTML=landingHTML();return}
@@ -1690,7 +1691,7 @@ function renderStage(ro){
  if(ro)scores=!['config','lobby','final'].includes(S.phase);
  const tools=ro
   ?`<span class="rolebadge">${L('roleSpec')}</span><button class="ghost" data-act="pause">${L('pause')}</button><button class="ghost" data-act="leaveSpec">${L('switchBtn')}</button>`
-  :`<span class="rolebadge">${L('roleHost')}</span>${S.solo&&(S.phase==='config'?!slotOf(hostPid()):!['lobby'].includes(S.phase)&&slotOf(hostPid()))?`<button class="ghost" data-act="playMe">${L(S.phase==='config'?'playMe':'myView')}</button>`:''}${['config','lobby','final'].includes(S.phase)?'':`<button class="ghost" data-act="pause">${L('pause')}</button>`}${undoStack.length&&!['config','lobby'].includes(S.phase)?`<button class="ghost" data-act="undo">${L('undo')}</button>`:''}${['config','lobby'].includes(S.phase)?`<button class="ghost" data-act="goHome">${L('homeShort')}</button>`:''}`;
+  :`<span class="rolebadge">${L('roleHost')}</span>${S.solo&&S.phase!=='config'&&slotOf(hostPid())?`<button class="ghost" data-act="playMe">${L('myView')}</button>`:''}${['config','lobby','final'].includes(S.phase)?'':`<button class="ghost" data-act="pause">${L('pause')}</button>`}${undoStack.length&&!['config','lobby'].includes(S.phase)?`<button class="ghost" data-act="undo">${L('undo')}</button>`:''}${['config','lobby'].includes(S.phase)?`<button class="ghost" data-act="goHome">${L('homeShort')}</button>`:''}`;
  app.innerHTML=`<div class="host">
   <header class="bar"><div class="brand">💞 ${L('title')}</div><div id="net">${netBadge()}</div><div class="tools">${(S.log||[]).length&&!['config','lobby'].includes(S.phase)?'<button class="ghost" data-act="toggleLog" title="log">📜</button>':''}${tools}${langSel()}</div></header>
   <main class="stage-main">${main}</main>
@@ -1925,7 +1926,7 @@ function addBot(){if(role!=='host'||!S||!['config','lobby'].includes(S.phase))re
  if(slotOf(pid))bots.push(pid);render()}
 function renderTestBar(){let el=document.getElementById('testbar');if(role!=='host'||!testMode||!S){if(el)try{el.parentNode.removeChild(el)}catch(e){el.innerHTML=''}return}
  if(!el){el=document.createElement('div');el.id='testbar';document.body.appendChild(el)}
- const hp=hostPid(),opts=[['',L('tbHost')],[hp,'🙋 '+(slotOf(hp)?L('tbMe'):L('tbMeJoin'))],...bots.filter(b=>slotOf(b)).map(b=>[b,pname(b)||b])];
+ const hp=hostPid(),cfg=S.phase==='config',opts=[['',L('tbHost')],...(!cfg&&(slotOf(hp)||S.phase==='lobby')?[[hp,'🙋 '+(slotOf(hp)?L('tbMe'):L('tbMeJoin'))]]:[]),...(cfg?[]:bots.filter(b=>slotOf(b)).map(b=>[b,pname(b)||b]))];
  const cur=asPlayer?myPid:'';
  el.innerHTML=`<b>🧪</b><select id="botView">${opts.map(([v,n])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(n)}</option>`).join('')}</select>${['config','lobby'].includes(S.phase)?` <button class="sm" data-act="delBot" ${bots.some(b=>slotOf(b))?'':'disabled'}>－🤖</button><button class="sm" data-act="addBot">＋🤖</button>`:''}`}
 document.addEventListener('change',e=>{if(e.target.id!=='botView')return;const v=e.target.value;
@@ -2072,7 +2073,7 @@ function handleLocal(a){
  case'saveName':{const el=$('#pname'),v=((el&&el.value)||'').trim().slice(0,12);if(!v){toast(L('namePrompt'));return true}
   myName=v;localStorage.setItem('cplq-name',v);try{localStorage.setItem('cplq-av',myAv)}catch(e){}ui.nameEdit=false;if(S&&(S.players||[]).some(p=>p.id===myPid))dispatch({type:'rename',name:v,av:myAv});render();return true}
  case'editName':ui.nameEdit=true;render();return true;
- case'playMe':if(role!=='host')return true;myPid=hostPid();hostSelf=myPid;botView=null;asPlayer=true;ui.qr=false;render();return true;
+ case'playMe':if(role!=='host'||!S||S.phase==='config'||(S.phase!=='lobby'&&!slotOf(hostPid())))return true;myPid=hostPid();hostSelf=myPid;botView=null;asPlayer=true;ui.qr=false;render();return true;
  case'cfgFold':ui.qopen=ui.qopen||{};ui.qopen[a.stage]=!ui.qopen[a.stage];render();return true;
  case'hostView':asPlayer=false;me=null;ui.qr=false;render();return true;
  case'pickSlot':dispatch({type:'joinSlot',team:a.team,slot:a.mode,name:myName,av:myAv});return true;
