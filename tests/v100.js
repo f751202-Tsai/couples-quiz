@@ -1,0 +1,29 @@
+AUTOACK=true;LANG='zh';AUTOJ=true;global.confirm=()=>true;testMode=true;
+// v100：2026-12-16 新題目、組隊題目換名字、對答卡關卡、我的玩法最多 10 組
+const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
+const has=(b,s,re)=>BANKS[b][s].some(q=>re.test(q.zh));
+// 1 新題目在題庫最後面
+ok('簡單題三套都有訴苦題',['couple','friend','solo'].every(b=>has(b,3,/訴苦/)));
+ok('各自為營簡單題寫主持人、有我版本',BANKS.solo[3].some(q=>/主持人.*演唱會/.test(q.zh)&&/^我/.test(q.me)));
+ok('唬爛題拿掉（幹夠）',!['friend','solo'].some(b=>has(b,0,/幹夠/))&&has('friend',0,/^誰比較唬爛？$/)&&has('solo',0,/^誰最會唬爛？$/));
+ok('普通題音樂、遊戲花錢',has('friend',0,/喜歡音樂/)&&has('solo',0,/誰在遊戲上花最多錢/));
+ok('困難題：情侶桌布、朋友偶像',has('couple',1,/手機桌布/)&&has('friend',1,/偶像/)&&has('solo',1,/主持人最怕什麼生物/));
+ok('專家題：異世界是歡樂題',BANKS.friend[2].some(q=>/異世界/.test(q.zh)&&q.adv)&&has('solo',2,/主持人元旦凌晨/));
+ok('新題都有法文',[0,1,2,3].every(s=>['couple','friend','solo'].every(b=>BANKS[b][s].every(q=>q.fr&&q.fr.trim()))));
+ok('組隊簡單題都有我版本',[BANKS.couple[3],BANKS.friend[3]].every(b=>b.every(q=>q.me&&!/被猜者/.test(q.me))));
+// 2 組隊題目換名字
+{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgDone'});for(let k=0;k<6;k++)addBot();bots=[];
+ const t=S.teams[0],q={zh:'被猜者最怕什麼生物？',fr:"De quelle créature la personne devinée a-t-elle le plus peur ?",me:'我最怕什麼生物？',pts:2};S.stage=1;
+ const host=qHTML(q,1);ok('房主畫面照寫被猜者（黃色）',host.includes('<span class="qj">被猜者</span>'),host);
+ role='client';myPid=t.pa;me=0;const ga=qHTML(q);ok('猜題者看到自己這隊被猜者名字',ga.includes(pname(t.pb))&&!ga.includes('被猜者')&&ga.includes('class="qj"'),ga);
+ myPid=t.pb;const gb=qHTML(q);ok('被猜者看我版本',gb==='我最怕什麼生物？',gb);
+ LANG='fr';const fb=qHTML(q);ok('法文沒有我版本：換成自己名字',fb.includes(pname(t.pb))&&!/personne devinée/.test(fb),fb);
+ myPid=t.pa;const fa=qHTML(q);ok('法文猜題者換名字',fa.includes(pname(t.pb)),fa);LANG='zh';
+ myPid=S.teams[1].pa;me=1;ok('別隊看到他們自己的被猜者',qHTML(q).includes(pname(S.teams[1].pb)));
+ role='host';me=null;}
+// 3 對答卡：各自為營普通題可用、簡單題不行；組隊普通題不行
+{const sv=S;S={solo:true,phase:'play'};const so=cStages('yesno').join();S={solo:false,phase:'play'};const tm=cStages('yesno').join();S=sv;
+ ok('對答卡：各自為營普通、困難、專家；組隊困難、專家',so==='0,1,2'&&tm==='1,2',[so,tm]);}
+ok('沒有獨家卡、轉場卡在陷阱卡前面',!CARDS.excl&&Object.keys(CARDS).indexOf('trans')===Object.keys(CARDS).indexOf('trap')-1&&CARDS.trans.adv);
+// 4 我的玩法最多 10 組
+ok('玩法上限 10',PLAY_MAX===10);

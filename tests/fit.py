@@ -19,7 +19,7 @@ with sync_playwright() as p:
                     pg.evaluate("(w)=>{clearTimeout(animT);const f=document.getElementById('fx');if(f)f.innerHTML='';const j=S.judge;const t=w==='judge'?j:(j+1)%S.teams.length;const pid=S.teams[t].pa;botView=pid;asPlayer=true;myPid=pid;ui.sheet=null;render()}",who)
                     pg.wait_for_timeout(150);o,h=pg.evaluate(MEAS)
                     if o>4 or h:
-                        tag=f'{n}人_{stn}_{ph}{shown}_{who}';res.append(f'{tag}: 多 {o}px，被擋：{h}');pg.screenshot(path=fstr(OUT)+'/fit_{tag}.png')
+                        tag=f'{n}人_{stn}_{ph}{shown}_{who}';res.append(f'{tag}: 多 {o}px，被擋：{h}');pg.screenshot(path=str(OUT)+f'/fit_{tag}.png')
                     pg.close()
     b.close()
 print('\n'.join(res) or 'OK');print(len(res))
