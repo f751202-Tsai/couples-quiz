@@ -1,0 +1,2 @@
+for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<3;k++)addBot();D({type:'start'});['oath','deal'].forEach(t=>D({type:t}));
+const pid=S.teams[0].pa,c=cleanState(JSON.parse(JSON.stringify(stateFor(pid))));console.log('手機看得到牌堆剩幾張',c.deckN===S.deck.length&&c.deck.length===0?'✓ '+c.deckN:'✗',S.deck.length,c.deckN);

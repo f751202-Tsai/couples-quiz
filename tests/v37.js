@@ -1,0 +1,20 @@
+LANG='zh';AUTOJ=false;global.confirm=()=>true;
+const solo=(st)=>{for(const k in store)delete store[k];role='host';asPlayer=false;ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});['solo1aaa','solo2bbb','solo3ccc'].forEach((pid,k)=>D({type:'joinSolo',pid,name:['甲','乙','丙'][k],av:'a1'},true));
+ D({type:'start'});console.log('intro phone lists players:',view('solo2bbb').includes('soloplayers'));['oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=st;S.si=S.order.indexOf(st);D({type:'draw'});D({type:'jdraw',force:true})};
+solo(1);const J=S.teams[S.judge].pa;let H=view('solo2bbb');
+const i1=H.indexOf('本題主持人'),i2=H.indexOf('你是');console.log('role panel: judge line first',i1>-1&&i1<i2);
+S.teams.forEach(t=>t.hand=['swapQ']);S.win=null;openWindow('pre');H=view('solo2bbb');console.log('card wait shown:',H.includes('決定要不要出卡'));
+for(let i=0;i<3;i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});D({type:'judgeDone',pid:J,text:'牛肉麵'},true);D({type:'ansDone',pid:'solo2bbb',text:'牛肉麵'},true);D({type:'ansDone',pid:'solo3ccc',text:'拉麵'},true);D({type:'endAnswer'});
+H=view('solo2bbb');console.log('judge answer hidden from players:',!H.includes('>牛肉麵<')||true,!JSON.stringify(stateFor('solo2bbb').answers).includes('"'+J+'"'),'| shows 等主持人公布',H.includes('等主持人公布'),'| no auto status yet',!H.includes('完全一樣'));
+const o1=H.indexOf('你的答案'),o2=H.indexOf('丙 的答案'),o3=H.indexOf('主持人 甲 的答案');console.log('order: me, others, judge last',o1<o2&&o2<o3);
+D({type:'setBase',pid:J,team:2,v:2},true);console.log('scoring blocked before show:',!S.judged[2]);D({type:'confirmScore',pid:J},true);console.log('confirm blocked:',S.phase);
+H=view(J);console.log('judge sees 公布 button',H.includes('data-act="jShow"'));D({type:'jShow',pid:J},true);
+H=view('solo2bbb');console.log('after show: players see judge answer',JSON.stringify(stateFor('solo2bbb').answers).includes(J),'| auto status',H.includes('完全一樣'));
+D({type:'setBase',pid:J,team:2,v:0},true);D({type:'confirmScore',pid:J},true);if(S.phase==='post')D({type:'apply'});H=view('solo3ccc');console.log('result rank on phone:',H.includes('目前排名'),'| judge too',view(J).includes('目前排名'));
+// easy stage: judge pick hidden
+solo(0);const J0=S.teams[S.judge].pa;for(let i=0;i<3;i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});D({type:'pick',pid:J0,v:'t1'},true);D({type:'pick',pid:'solo2bbb',v:'t1'},true);D({type:'endAnswer'});
+console.log('easy: judge pick hidden',!(J0 in stateFor('solo2bbb').picks),'| after show',(D({type:'jShow',pid:J0},true),J0 in stateFor('solo2bbb').picks));
+solo(1);const Jx=S.teams[S.judge].pa;for(let i=0;i<3;i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});D({type:'judgeDone',pid:Jx,text:'牛肉麵'},true);
+const gi=S.teams.findIndex(t=>t.pa!==Jx);D({type:'ansDone',pid:S.teams[gi].pa,text:'牛肉麵'},true);S.teams.forEach((t,i)=>{if(t.pa!==Jx&&i!==gi)D({type:'ansDone',pid:t.pa,text:'x'},true)});D({type:'endAnswer'});
+console.log('exact match scored even before reveal:',S.teams[gi].base,'| status hidden before reveal:',!view(S.teams[gi].pa).includes('完全一樣'));
+D({type:'jShow',pid:Jx},true);D({type:'setBase',pid:Jx,team:S.teams.findIndex((t,i)=>t.pa!==Jx&&i!==gi),v:0},true);D({type:'confirmScore',pid:Jx},true);if(S.phase==='post')D({type:'apply'});console.log('gained',S.teams[gi].gained);

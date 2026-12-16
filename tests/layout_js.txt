@@ -1,0 +1,12 @@
+()=>{const out=[];const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'};
+ document.querySelectorAll('.badge,button,.opt,.stpill,.jtag,.rolebadge,.gainchip').forEach(e=>{if(!vis(e)||e.closest('#fx,.testbar')||!e.textContent.trim())return;const cs=getComputedStyle(e);
+  const rg=document.createRange();rg.selectNodeContents(e);const rs=[...rg.getClientRects()].filter(r=>r.width>1&&r.height>1);if(!rs.length)return;
+  const top=Math.min(...rs.map(r=>r.top)),bot=Math.max(...rs.map(r=>r.bottom));const r=e.getBoundingClientRect();
+  const pt=parseFloat(cs.paddingTop)+parseFloat(cs.borderTopWidth),pb=parseFloat(cs.paddingBottom)+parseFloat(cs.borderBottomWidth);
+  const off=((top+bot)/2)-((r.top+pt+r.bottom-pb)/2),free=r.height-pt-pb-(bot-top),blk=!/flex|grid/.test(cs.display);if(Math.abs(off)>4||(blk&&free>3&&Math.abs(off)>1.5))out.push('文字沒有垂直置中 '+off.toFixed(0)+'px：'+e.textContent.trim().slice(0,24))});
+ document.querySelectorAll('.scoring,.morelist,.alist,.ynbtns').forEach(c=>{const xs=[...c.children].filter(vis).map(row=>{const b=row.matches('button')?null:row.querySelector('button,.opt');return b?Math.round(b.getBoundingClientRect().left):null}).filter(x=>x!=null);if(xs.length>1&&Math.max(...xs)-Math.min(...xs)>2)out.push('按鈕沒有對齊：'+c.className+' '+xs.join('/'))});
+ /* 一排高度不同的東西沒有設定垂直置中：在某些字型下文字會偏上（例如題號徽章旁邊有按鈕） */
+ document.querySelectorAll('.badge,.stpill,.jtag,.chip').forEach(e=>{if(!vis(e))return;const P=e.parentElement,pc=getComputedStyle(P);if(!/flex/.test(pc.display)||/column/.test(pc.flexDirection))return;
+  const ai=getComputedStyle(e).alignSelf==='auto'?pc.alignItems:getComputedStyle(e).alignSelf;if(!/normal|stretch/.test(ai)||/flex|grid/.test(getComputedStyle(e).display))return;
+  const hs=[...P.children].filter(vis).map(x=>x.getBoundingClientRect().height);if(hs.length>1)out.push('同一排沒有垂直置中（字型不同時文字會偏）：'+e.textContent.trim().slice(0,20))});
+ return out}

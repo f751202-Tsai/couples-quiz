@@ -1,0 +1,22 @@
+for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
+LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'friend'});
+handleLocal({type:'cfgFold',stage:2});render();let H=appEl.innerHTML;console.log('add-image button shown:',H.includes('data-act="upQImg" data-stage="2"'),'| old single image row gone:',!H.includes('data-act="delQImg"'));
+D({type:'cfgDone'});console.log('built-in image q retired:',!S.pool[2].some(q=>q.img));
+for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'friend'});
+const IMG='data:image/jpeg;base64,'+'A'.repeat(400);ui.pendImg={2:IMG};appEl.innerHTML='';render();const inp=document.getElementById('cust-2');if(inp)inp.value='被猜者覺得這張圖是什麼？';
+qImgs['itest1']=IMG;saveQImgs();D({type:'cfgAdd',stage:2,text:'被猜者覺得這張圖是什麼？',ctype:'each',img:'itest1'});
+const cq0=S.cfg.st[2].custom.slice(-1)[0];console.log('custom image q bound:',!!cq0&&QID(cq0.img)&&qImgs[cq0.img]===IMG);
+D({type:'cfgDone'});console.log('with image → included:',S.pool[2].some(q=>q.img===cq0.img));
+hostNet();const c={open:true,hs:{},sent:[],on(e,f){this.hs[e]=f},send(m){this.sent.push(m)}};peer.h.connection(c);c.hs.open();c.hs.data({t:'hello',pid:'pid0ax'});
+console.log('no image before its question:',!c.sent.some(m=>m.t==='img'),'| not in state:',!JSON.stringify(c.sent.find(m=>m.t==='state')).includes('AAAA'));
+for(let i=0;i<3;i++)for(const sl of['a','b'])D({type:'joinSlot',pid:'pid'+i+sl+'x',name:'N'+i+sl,team:i,slot:sl},true);
+['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=2;S.si=S.order.indexOf(2);D({type:'draw'});
+S.q=S.pool[2].findIndex(q=>q.img);console.log('curQ image:',!!curQ().img);sendState(c);console.log('image sent with its question:',c.sent.filter(m=>m.t==='img'&&m.d===IMG).length===1);sendState(c);console.log('sent once:',c.sent.filter(m=>m.t==='img').length===1);
+render();H=appEl.innerHTML;console.log('host shows image:',H.includes('class="qimg"'));
+H=view('pid0bx');console.log('phone shows image:',H.includes('class="qimg"'));
+S.pool[2].push({zh:'測試：每個 2 分',fr:'t',each:true,max:6,unit:2});S.q=S.pool[2].findIndex(q=>q.unit);console.log('童話 score options:',scoreOpts().join(','),'| note',qNote());
+const cq=cleanState(JSON.parse(JSON.stringify(stateFor('pid0ax'))));console.log('client keeps unit/img flags:',cq.pool[2].some(q=>q.unit===2),cq.pool[2].some(q=>QID(q.img)));
+// saved selections survive the bank growth
+for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgSel',stage:0,qi:1});
+const saved=JSON.parse(store['cplq-cfg-v1']||localStorage.getItem('cplq-cfg-v1'));saved.st[0].sel=saved.st[0].sel.slice(0,13);localStorage.setItem('cplq-cfg-v1',JSON.stringify(saved));
+const L2=loadCfg();console.log('old shorter selection kept:',L2.st[0].sel[1]===false,'| new ones on:',L2.st[0].sel.slice(13).every(Boolean),L2.st[0].sel.length);

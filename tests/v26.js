@@ -1,0 +1,12 @@
+LANG='zh';for(const k in store)delete store[k];role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgDone'});
+for(let i=0;i<3;i++)for(const sl of['a','b'])D({type:'joinSlot',pid:'pid'+i+sl+'x',name:'N'+i+sl,team:i,slot:sl},true);
+['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});console.log('stage',S.stage);
+S.teams[0].hand=['friend'];S.win=null;openWindow('pre');D({type:'useCard',team:0,card:'friend',target:1});
+for(let i=0;i<3;i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});
+let H=view('pid0ax');console.log('friend pick row on guesser:',H.includes('data-act="fpick"'),'| teammate has none:',!view('pid0bx').includes('fpick'));
+D({type:'fpick',pid:'pid0ax',v:'b'},true);D({type:'fpick',pid:'pid0bx',v:'a'},true);console.log('only guesser can',JSON.stringify(S.fpicks));
+console.log('hidden from team1 before reveal:',JSON.stringify(stateFor('pid1ax').fpicks));
+D({type:'pick',pid:'pid1bx',v:'b'},true);D({type:'pick',pid:'pid1ax',v:'b'},true);D({type:'pick',pid:'pid0ax',v:'a'},true);D({type:'pick',pid:'pid0bx',v:'a'},true);
+D({type:'endAnswer'});console.log('team0 base',S.teams[0].base,'friendBase',S.teams[0].friendBase,'(team1 guessed picked b → match)');
+render();console.log('host panel friend line:',appEl.innerHTML.includes('猜 第二隊 的被猜者選了'));H=view('pid0ax');console.log('phone result friend line:',H.includes('猜 第二隊 的被猜者選了'));
+D({type:'confirmScore'});for(let i=0;i<3;i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});console.log('gained team0',S.teams[0].gained,'(1 + friend 1)');

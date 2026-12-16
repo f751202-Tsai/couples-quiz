@@ -1,0 +1,11 @@
+for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};global.confirm=()=>true;
+LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgSoloN',v:2});render();
+console.log('cfg 2 players: punish greyed',/懲罰卡<small>[\s\S]*?2 人各自為營不能用/.test(appEl.innerHTML));D({type:'cfgSoloN',v:3});render();console.log('3 players: punish normal',!appEl.innerHTML.includes('2 人各自為營不能用'));D({type:'cfgSoloN',v:2});
+D({type:'cfgDone'});hostNet();const c={open:true,hs:{},sent:[],on(e,f){this.hs[e]=f},send(m){this.sent.push(m)}};peer.h.connection(c);c.hs.open();c.hs.data({t:'hello',pid:'solo1aaa'});
+const act=a=>c.hs.data({t:'act',a:{...a,pid:'solo1aaa'}});act({type:'joinSolo',name:'B',av:'a1'});handleLocal({type:'playMe'});myName='A';handleLocal({type:'joinSoloBtn'});
+act({type:'start'});console.log('deck punish',S.deckDef.punish);S.teams[1].hand=['punish'];asPlayer=false;['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});S.teams.forEach(t=>t.hand=['punish','plus']);S.win=null;openWindow('pre');
+console.log('punish usable with 2 players:',usable(0,'pre').includes('punish')||usable(1,'pre').includes('punish'));
+S.phase='final';S.anim=null;asPlayer=true;render();let H=appEl.innerHTML;console.log('host-player final buttons:',H.includes('data-act="again"'),H.includes('回首頁（結束這個房間）'));
+H=view('solo1aaa');console.log('remote final buttons:',H.includes('data-act="again"'),H.includes('data-act="goHome"'));
+const sc=S.teams.map(t=>t.pa).join();act({type:'again'});console.log('again → phase',S.phase,'| same players',S.teams.map(t=>t.pa).join()===sc,'| scores',S.teams.map(t=>t.score).join());
+act({type:'start'});console.log('start again →',S.phase);

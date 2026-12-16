@@ -1,0 +1,17 @@
+for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
+LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);
+D({type:'cfgMode',mode:'solo'});render();let H=appEl.innerHTML;
+console.log('questions folded:',!H.includes('data-act="cfgSel"'),'| fold btn',(H.match(/data-act="cfgFold"/g)||[]).length,'| player count segs',(H.match(/data-act="cfgSoloN"/g)||[]).length);
+handleLocal({type:'cfgFold',stage:1});render();H=appEl.innerHTML;console.log('stage1 opened:',H.includes('data-stage="1" data-qi="0"'),'stage0 still closed:',!H.includes('data-stage="0" data-qi="0"'));
+D({type:'cfgSoloN',v:6});console.log('soloN',S.cfg.soloN,dealPlan().N);
+D({type:'cfgDone'});D({type:'joinSolo',pid:'solo1aaa',name:'炸雞',av:'a2'},true);render();H=appEl.innerHTML;
+console.log('lobby 1 player → button:',H.includes('data-act="playMe"'),'| hint',H.includes('我也要玩」一起玩'));
+handleLocal({type:'playMe'});myName='泉';handleLocal({type:'joinSoloBtn'});render();H=appEl.innerHTML;
+console.log('host player view has start:',H.includes('data-act="start"'));
+handleLocal({type:'hostView'});render();console.log('projector start enabled:',appEl.innerHTML.includes('data-act="start"'),'| team-style cards',appEl.innerHTML.includes('玩家 2'));
+D({type:'start'});render();console.log('intro icard',appEl.innerHTML.includes('icard'));
+['oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=1;S.si=S.order.indexOf(1);D({type:'draw'});S.judge=1;
+for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});
+D({type:'judgeDone',pid:S.teams[1].pa,text:'賴'},true);D({type:'answer',pid:'solo1aaa',text:'賴'},true);D({type:'endAnswer'});
+console.log('reveal order:',ansOrder().map(pname).join(' → '));render();H=appEl.innerHTML;console.log('panel left is 炸雞:',H.indexOf('炸雞</span>')<H.indexOf('本題主持人・'));
+H=view('solo1aaa');console.log('phone role line:',/你是.*猜題者/.test(H)&&H.includes('👑 本題主持人 <b>泉'));

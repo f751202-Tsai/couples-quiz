@@ -1,0 +1,24 @@
+for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
+LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});
+hostNet();const C={};['solo1aaa','solo2bbb','solo3ccc'].forEach(pid=>{const c={open:true,hs:{},on(e,f){this.hs[e]=f},send(m){this.last=m}};peer.h.connection(c);c.hs.open();c.hs.data({t:'hello',pid});C[pid]=c});
+const act=(pid,a)=>C[pid].hs.data({t:'act',a:{...a,pid}});
+['炸雞','泉','阿明'].forEach((n,k)=>act(Object.keys(C)[k],{type:'joinSolo',name:n,av:'a1'}));
+act('solo1aaa',{type:'start'});['oath','deal','stageIntro'].forEach(t=>act('solo1aaa',{type:t}));S.stage=1;S.si=S.order.indexOf(1);act('solo1aaa',{type:'draw'});
+S.teams.forEach(t=>t.hand=['intel','yesno']);for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});act('solo1aaa',{type:'startAnswer'});
+const t0=S.timer.left;tickFor(10000);console.log('clock frozen while judge writes:',S.timer.left===t0,'| host shows waiting',(render(),appEl.innerHTML.includes('等 炸雞 先在手機寫好答案')));
+let H=view('solo1aaa');console.log('judge phone: textarea + 寫好了 button',H.includes('id="ansIn"')&&H.includes('judgeDoneBtn'),'| no timer',!H.includes('class="timer"'));
+H=view('solo2bbb');console.log('player waits:',H.includes('等 炸雞 先寫好答案'),'| cards usable',usable(1,'ans').join()||'(none)');
+act('solo1aaa',{type:'answer',text:'兩萬'});console.log('judge draft saved, still not ready:',S.answers.solo1aaa,S.jready);
+act('solo1aaa',{type:'judgeDone',text:'兩萬元'});console.log('ready:',S.jready,'answer',S.answers.solo1aaa,'timer full',S.timer.left===stageTime(1)*1000);
+act('solo1aaa',{type:'answer',text:'改答案'});console.log('judge cannot change after ready:',S.answers.solo1aaa);
+tickFor(3000);console.log('clock runs now:',S.timer.left<stageTime(1)*1000,'| usable',usable(1,'ans').join());
+act('solo2bbb',{type:'useAns',team:1,card:'yesno',text:'是兩萬嗎'});
+// simulate the real button click on judge phone
+const sv=[role,S,me,myPid];role='client';myPid='solo1aaa';S=cleanState(JSON.parse(JSON.stringify(stateFor('solo1aaa'))));render();
+const sent=[];const oc=conn;conn={open:true,send:m=>sent.push(m)};
+const btnEl={disabled:false,dataset:{act:'ynRes',mode:'1',id:'0'},closest(sel){return sel==='[data-act]'?this:null}};
+clickH({target:{closest:s=>s==='[data-act]'?btnEl:null}});conn=oc;[role,S,me,myPid]=sv;
+console.log('click sends id:',JSON.stringify(sent[0]&&sent[0].a));act('solo1aaa',sent[0].a);console.log('yn result',JSON.stringify(S.yn));
+act('solo2bbb',{type:'answer',text:'兩萬'});act('solo1aaa',{type:'endAnswer'});act('solo1aaa',{type:'confirmScore'});act('solo1aaa',{type:'apply'});
+console.log('phase',S.phase);H=view('solo1aaa');console.log('judge result: no +0/answer/zoom',!H.includes('class="gv"')&&!H.includes('zoomMine')&&H.includes('不計分'),'| ctrl box',H.includes('jctrl'),'| single ↩',!H.includes('↩ ↩'));
+H=view('solo2bbb');console.log('player result:',H.includes('本題你得到'),H.includes('我的卡片'));

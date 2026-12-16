@@ -1,0 +1,10 @@
+for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
+LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});
+render();let H=appEl.innerHTML;console.log('host header mini QR:',H.includes('class="qrbtn"'),'| no 🔳',!H.includes('🔳'));
+D({type:'joinSolo',pid:'solo1aaa',name:'炸雞',av:'a1'},true);handleLocal({type:'playMe'});myName='GG';render();H=appEl.innerHTML;
+console.log('picker: no hostView btn in header',!H.includes('data-act="hostView"'),'| qr btn',H.includes('qrbtn'));
+handleLocal({type:'joinSoloBtn'});D({type:'start'});render();H=appEl.innerHTML;
+console.log('GG appears once in header:',(H.match(/<header[\s\S]*?<\/header>/)[0].match(/GG/g)||[]).length,'| header:',H.match(/<header[\s\S]*?<\/header>/)[0].replace(/<svg[\s\S]*?<\/svg>/g,'[QR]').replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
+handleLocal({type:'showQR'});render();H=appEl.innerHTML;console.log('overlay with 主持畫面 button:',H.includes('qr-ov')&&H.includes('data-act="hostView"'));
+handleLocal({type:'hostView'});render();console.log('back to projector:',appEl.innerHTML.includes('class="host"'),'overlay closed',!ui.qr);
+H=view('solo1aaa');console.log('other phone header no team name dup:',(H.match(/<header[\s\S]*?<\/header>/)[0].match(/炸雞/g)||[]).length);
