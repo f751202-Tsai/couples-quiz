@@ -27,3 +27,9 @@ ok('組隊簡單題都有我版本',[BANKS.couple[3],BANKS.friend[3]].every(b=>b
 ok('沒有獨家卡、轉場卡在陷阱卡前面',!CARDS.excl&&Object.keys(CARDS).indexOf('trans')===Object.keys(CARDS).indexOf('trap')-1&&CARDS.trans.adv);
 // 4 我的玩法最多 10 組
 ok('玩法上限 10',PLAY_MAX===10);
+// 5 牌庫不夠：房間設置提醒、按設定完成跳提醒框擋下；大廳那句也指到我的自訂
+{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgTeams',v:2});D({type:'modeUse',mode:'normal'});
+ ok('桌遊 2 隊牌庫剛好夠',!deckShort(),[deckTotal(),deckNeed(2)]);
+ S.cfg.cards.n.plus-=1;S.cfg.cards.manual=true;const d=deckShort();ok('少 1 張就不夠',d&&d.n===13&&d.m===12,d);
+ ui={};const r=handleLocal({type:'cfgDone'});ok('設定完成被擋下、跳提醒框',r===true&&S.phase==='config'&&ui.ask&&ui.ask.info&&/牌庫至少要 13 張（現在 12 張）/.test(ui.ask.msg),ui.ask);
+ ok('提醒指到我的自訂',/我的自訂/.test(L('needDeck',d)));ui={};}
