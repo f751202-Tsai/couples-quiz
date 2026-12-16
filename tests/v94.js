@@ -9,13 +9,14 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 const hview=()=>{role='host';asPlayer=false;render();return appEl.innerHTML};
 const client=pid=>cleanState(JSON.parse(JSON.stringify(stateFor(pid))));
 // 1. 連線卡：文字一模一樣自動加分（不管自己有沒有猜對），不會出現「還沒判」
-// 1. 預設牌組：張數 ≥ 人數（隊伍）×5+3；比例
-for(const [mode,ns] of [['solo',[3,4,5,6,7,8]],['friend',[2,3,4]]])for(const n of ns){for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode});if(mode==='solo')D({type:'cfgSoloN',v:n});else D({type:'cfgTeams',v:n});
- const k=S.cfg.cards.n,tot=deckTotal(),need=deckNeed(n);const top=mode==='solo'?['swapQ','swapP','judgeC']:['swapQ','swapP'],sec=['plus','nullify','punish'];
- const others=Object.keys(CARDS).filter(c=>deckOn(c)&&!top.includes(c)&&!sec.includes(c));
- ok(mode+' '+n+'：預設 '+tot+' 張 ≥ '+need,tot>=need);
- ok(mode+' '+n+'：最多的是換題、換人'+(mode==='solo'?'、主持人卡':''),top.every(c=>k[c]===k.swapQ)&&sec.every(c=>k[c]===k.plus&&k[c]<k.swapQ));
- ok(mode+' '+n+'：其他卡 1 張'+(mode==='solo'?'':'、組隊沒有對答卡'),others.every(c=>k[c]===(mode!=='solo'&&c==='yesno'?0:1)),others.map(c=>c+k[c]).join())}
+// 1. 預設牌組（12-16 改成固定表）：桌遊、派對照人數查表，總數＝人數（隊伍）×5+3；起始手牌 各自為營 3～5 人 4 張、6～8 人 3 張，組隊 4 張
+for(const [mode,ns] of [['solo',[3,4,5,6,7,8]],['friend',[2,3,4]],['couple',[2,3,4]]])for(const n of ns)for(const pre of ['normal','adv']){globalThis.__NOFIELDS=false;for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode});if(mode==='solo')D({type:'cfgSoloN',v:n});else D({type:'cfgTeams',v:n});D({type:'cfgPreset',mode:pre});
+ const k=S.cfg.cards.n,T=DECKS[mode==='solo'?'solo':'team'][pre],i=mode==='solo'?n-3:n-2,tot=deckTotal(),need=deckNeed(n);
+ const bad=Object.keys(CARDS).filter(c=>(k[c]|0)!==((T[c]||[])[i]|0));
+ ok(mode+' '+n+' '+pre+'：照固定表',!bad.length,bad.map(c=>c+k[c]+'≠'+((T[c]||[])[i]|0)).join());
+ ok(mode+' '+n+' '+pre+'：共 '+tot+' 張＝'+need,tot===need);
+ ok(mode+' '+n+' '+pre+'：起始手牌',S.cfg.cards.deal===(mode==='solo'?(n<=5?4:3):4),S.cfg.cards.deal);
+ ok(mode+' '+n+' '+pre+'：沒有獨家卡',!('excl' in CARDS))}
 // 2. 一定要用手機玩：組隊空位不能開始；牌庫不夠不能開始
 {globalThis.__ALLOWEMPTY=false;for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgDone'});
  D({type:'start'});ok('組隊有空位不能開始',S.phase==='lobby');

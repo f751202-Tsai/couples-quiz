@@ -7,8 +7,8 @@ for(const [mode,n] of [['couple',3],['friend',2],['solo',2],['solo',4]])for(let 
   if(S.phase==='pre'||S.phase==='post'||S.phase==='answering'){S.teams.forEach((t,i)=>{const kind=S.win&&!S.win.done[i]?S.win.kind:S.phase==='answering'?'ans':null;if(!kind)return;const u=usable(i,kind);t.hand.forEach(c=>{checks++;if(!u.includes(c)&&!guardWhy(i,c)){const k=mode+' '+sn(S.stage)+' '+S.phase+' '+c;miss.set(k,(miss.get(k)||0)+1)}})})}
  }}
 console.log('card-state checks:',checks,'| greyed without reason:',miss.size);[...miss.entries()].slice(0,20).forEach(x=>console.log('  ',x[0],'×',x[1]));
-// 2. 獨家卡 2 人
-for(const k in store)delete store[k];bots=[];startHost(false);D({type:'cfgMode',mode:'solo'});S.cfg.soloN=2;console.log('excl greyed in config for 2 players:',cardOffWhy('excl'));
+// 2. 連線卡 2 人（獨家卡 12-16 拿掉）
+for(const k in store)delete store[k];bots=[];startHost(false);D({type:'cfgMode',mode:'solo'});S.cfg.soloN=2;console.log('link greyed in config for 2 players:',cardOffWhy('link'));
 // 3. 換人卡確認
 AUTOJ=false;for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});const P=['s1aaaaa','s2bbbbb','s3ccccc','s4ddddd'];P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));D({type:'start'});
 S.ack=ackNeed();D({type:'oath',pid:ctrlPid()},true);D({type:'deal',pid:ctrlPid()},true);S.ack=ackNeed();D({type:'stageIntro',pid:ctrlPid()},true);D({type:'draw',pid:ctrlPid()},true);D({type:'jdraw',force:true});

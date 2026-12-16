@@ -1,7 +1,7 @@
 AUTOACK=true;LANG='zh';AUTOJ=true;testMode=false;
 // 壓力模擬：8 人、牌庫全是會衝突的卡，跑很多題；檢查不卡住、卡片總數不變、每次退回／沒有作用都有紀錄
 const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
-const HEAVY=['swapQ','swapP','king','judgeC','double','link','excl','trap','steal','drawC','punish'];
+const HEAVY=['swapQ','swapP','king','judgeC','double','link','trap','steal','drawC','punish'];
 let issues=[],games=0,qs=0,backs=0,noeffs=0;
 const total=()=>S.teams.reduce((a,t)=>a+t.hand.length,0)+(S.deck||[]).length+(S.discard||[]).length;
 for(let g=0;g<40;g++){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:g%4===3?'friend':'solo'});D({type:'cfgDone'});const n=g%4===3?8:8;for(let k=0;k<n;k++)addBot();bots=[];D({type:'start'});

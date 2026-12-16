@@ -54,7 +54,7 @@ function gachaCase(right,nul){newGame('friend',6,{only:['sushi','rev','bid','mar
  g=gachaCase([0]);ok('只有一隊答對：不抽',g.every(x=>x===0),JSON.stringify(g));
  g=gachaCase([0,2],true);ok('翻開覆蓋也照抽',g.filter(x=>x===1).length===1,JSON.stringify(g))}
 // 6. 手牌上限：每關結束超過 5 張先丟到剩 5 張，再抽這關結束的牌
-{newGame('friend',6,{only:['rev','bid','market','bet','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','link','excl','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','link','excl','mind'];
+{newGame('friend',6,{only:['rev','bid','market','bet','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','link','plus','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','link','plus','mind'];/* 原本第 5 張是獨家卡（12-16 拿掉），換成加分卡 */
  S.qNum=S.counts[S.stage]-1;S.phase='result';const h2=S.teams[1].hand.length;D({type:'next'});
  ok('關卡結束：超過 5 張要丟牌',S.phase==='stageEnd'&&S.win&&S.win.kind==='trim',S.phase+' '+JSON.stringify(S.win));
  ok('沒超過的不用丟',S.win.done[1]===true&&S.win.done[0]===false&&S.win.done[2]===false);

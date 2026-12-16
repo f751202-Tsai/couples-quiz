@@ -13,12 +13,12 @@ function fresh(mode){for(const k in store)delete store[k];bots=[];role='host';as
  D({type:'cfgSoloN',v:3});ok('已坐 5 人，人數不能改成 3',S.cfg.soloN===5,S.cfg.soloN);globalThis.__ALLOWEMPTY=true}
 // 3. 手動改過張數：改人數不會蓋掉；沒改過就跟著重算；換模式回預設
 {fresh('solo');D({type:'cfgSoloN',v:6});const a6=S.cfg.cards.n.swapQ;D({type:'cfgSoloN',v:8});ok('沒改過：8 人重算',S.cfg.cards.n.swapQ>a6,[a6,S.cfg.cards.n.swapQ]);
- D({type:'custNew',mode:'adv'});D({type:'cfgCardSet',card:'swapQ',v:9});D({type:'cfgSoloN',v:4});ok('改過：換人數不蓋掉',S.cfg.cards.n.swapQ===9&&S.cfg.cards.manual);
+ D({type:'custNew',mode:'adv',v:'solo'});D({type:'cfgCardSet',card:'swapQ',v:9});D({type:'cfgSoloN',v:4});ok('改過：換人數不蓋掉',S.cfg.cards.n.swapQ===9&&S.cfg.cards.manual);
  const adv=Object.keys(CARDS).filter(c=>!deckOn(c));D({type:'cfgCardsAdv'});const off=Object.keys(CARDS).filter(c=>!deckOn(c));
  ok('改過：進階卡開關只動進階卡',S.cfg.cards.n.swapQ===(deckOn('swapQ')?9:0)&&off.every(c=>S.cfg.cards.n[c]===0),off.join());
- D({type:'cfgMode',mode:'friend'});ok('自訂換玩法：手動調過的牌組保留',S.cfg.cards.manual&&S.cfg.cards.n.swapQ===9);D({type:'modeUse',mode:'adv'});ok('換模式回預設',!S.cfg.cards.manual&&S.cfg.cards.n.swapQ!==9)}
+ D({type:'cfgMode',mode:'friend'});ok('（12-16 起玩法固定類型）換成別的類型：回到它複製的模式',S.cfg.cust==null&&S.cfg.preset==='adv'&&!S.cfg.cards.manual);D({type:'modeUse',mode:'adv'});ok('換模式回預設',!S.cfg.cards.manual&&S.cfg.cards.n.swapQ!==9)}
 // 4. 存檔保留「手動改過」
-{fresh('solo');D({type:'custNew',mode:'adv'});D({type:'cfgCardSet',card:'plus',v:7});D({type:'cfgDone'});const d=loadCfg();ok('存檔記得手動改過',d.cards.manual&&d.cards.n.plus===7,JSON.stringify(d.cards).slice(0,80))}
+{fresh('solo');D({type:'custNew',mode:'adv',v:'solo'});D({type:'cfgCardSet',card:'plus',v:7});D({type:'cfgDone'});const d=loadCfg();ok('存檔記得手動改過',d.cards.manual&&d.cards.n.plus===7,JSON.stringify(d.cards).slice(0,80))}
 // 5. App 內確認框（沒有原生 confirm/prompt）
 {fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});ui.ask=null;
  handleLocal({type:'goHome'});ok('回首頁先跳 App 確認框',!!ui.ask&&hview().includes('data-act="askYes"'));
@@ -72,9 +72,9 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  ok('普通設定：不改玩法和人數',S.cfg.mode==='solo'&&S.cfg.soloN===6);ok('桌遊：不用進階卡、不用場地',k.advOn===false&&!S.cfg.fields.on);ok('普通設定：張數回預設',k.n.plus!==9&&!k.manual);
  ok('困難、專家各 30 秒',S.cfg.times[1]===30&&S.cfg.times[2]===30);ok('每關題數＝人數',[0,1,2,3].every(s=>S.cfg.st[s].count===Math.min(6,cfgAvail(s))));
  D({type:'cfgPreset',mode:'basic'});ok('基本設定：沒有專家題',!S.cfg.st[2].on);const adv=Object.keys(CARDS).filter(c=>CARDS[c].adv);ok('基本設定：沒有進階卡',adv.every(c=>!(k.n[c]>0)||!deckOn(c)),adv.map(c=>c+k.n[c]).join());
- const g=['plus','intel','yesno','double'].map(c=>k.n[c]);ok('基本設定：加分、情報、對答一樣多，雙倍最多少 1',g[0]===g[1]&&g[1]===g[2]&&(g[3]===g[0]||g[3]===g[0]-1),g.join());ok('基本設定：總數夠',deckTotal()>=deckNeed(6),deckTotal());
+ {const T=DECKS.solo.normal,bad=Object.keys(CARDS).filter(c=>(k.n[c]|0)!==((T[c]||[])[3]|0));ok('（12-16 起固定表）基本設定的牌組＝桌遊表',!bad.length,bad.join());ok('基本設定：總數夠',deckTotal()>=deckNeed(6),deckTotal())}
  D({type:'cfgPreset',mode:'adv'});ok('進階設定：場地打開',S.cfg.fields.on||globalThis.__NOFIELDS)}
-{fresh('friend');D({type:'cfgTeams',v:3});ok('組隊 3 隊每關 6 題',S.cfg.st[3].count===Math.min(6,cfgAvail(3)));D({type:'cfgPreset',mode:'basic'});const k=S.cfg.cards,g=['plus','intel','mime','double'].map(c=>k.n[c]);ok('組隊基本設定：加分、情報、比手畫腳一樣多',g[0]===g[1]&&g[1]===g[2]&&(g[3]===g[0]||g[3]===g[0]-1),g.join())}
+{fresh('friend');D({type:'cfgTeams',v:3});ok('組隊 3 隊每關 6 題',S.cfg.st[3].count===Math.min(6,cfgAvail(3)));D({type:'cfgPreset',mode:'basic'});const k=S.cfg.cards,T=DECKS.team.normal,bad=Object.keys(CARDS).filter(c=>(k.n[c]|0)!==((T[c]||[])[1]|0));ok('（12-16 起固定表）組隊基本設定的牌組＝桌遊表',!bad.length,bad.join())}
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有 bloodTop、.bl',!/bloodTop|\.bl\b/.test(src));S.solo=false;ok('組隊困難題寫時間',sr(1).includes('也是'))}
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
 {fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';

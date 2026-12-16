@@ -57,7 +57,7 @@ with sync_playwright() as p:
             pg.evaluate("()=>{asPlayer=false;render()}")
         pg.evaluate("()=>{S.teams.forEach((t,i)=>{if(S.win&&!S.win.done[i])dispatch({type:'sushiPick',team:i,card:t.hand[0]})});dispatch({type:'draw'});if(S.phase==='jintro')dispatch({type:'jdraw',force:true});S.fieldOf[S.si]='temple';S.anim=null;S.win=null;openWindow('pre');render()}")
         chk(pg,mode+' 廟宇 pre host')
-        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','drawC','punish','link','excl','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();ui.proxy=0;render()}")
+        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','drawC','punish','link','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();ui.proxy=0;render()}")
         chk(pg,mode+' 丟牌 host 代按')
         pg.evaluate("()=>{ui.trimSel={0:[0,1]};render()}");chk(pg,mode+' 丟牌 host 選好')
         if nb:

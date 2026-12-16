@@ -1,5 +1,5 @@
 AUTOACK=true;LANG='zh';AUTOJ=true;global.confirm=()=>true;testMode=true;
-for(const c of ['link','excl']){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
+for(const c of ['link']){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
  ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;S.q=0;const i=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[i].hand=[c,c];S.win=null;openWindow('pre');
  const u1=usable(i,'pre').includes(c);if(!u1)console.log('why',JSON.stringify(guardWhy(i,c)),S.teams[i].pa,S.stage);D({type:'useCard',team:i,card:c});const u2=usable(i,'pre').includes(c),gw=guardWhy(i,c);
  console.log(c,'第一張可用',u1?'✓':'✗','第二張不能用',!u2?'✓':'✗','原因',gw&&gw[0]==='gwUsedQ'?'✓ 這題已經用過了':'✗')}
@@ -70,12 +70,7 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  const vo=view(S.teams[o].pa);console.log('被搶的人看到「正在挑」',/正在挑/.test(vo)?'✓':'✗');
  D({type:'stealTake',team:i,card:'king',pid:S.teams[i].pa},true);console.log('挑到指定的牌',S.teams[i].hand.includes('king')&&!S.teams[o].hand.includes('king')&&!S.steal?'✓':'✗');
  console.log('一回合只能用一次搶奪卡',!usable(i,'pre').includes('steal')&&guardWhy(i,'steal')[0]==='gwUsedQ'?'✓':'✗');
- setup();const a=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[a].hand=['drawC','drawC'];S.deck=['plus','plus','plus'];S.win=null;openWindow('pre');D({type:'useCard',team:a,card:'drawC'});console.log('一回合只能用一次抽牌卡',!usable(a,'pre').includes('drawC')?'✓':'✗');
-setup();const e=S.teams.findIndex((t,j)=>j!==S.judge),f=S.teams.findIndex((t,j)=>j!==S.judge&&j!==e);S.teams.forEach((t,j)=>{t.score=j===e?0:5;t.base=0;t.link=false});S.teams[e].hand=['excl'];S.teams[f].hand=['excl'];
- const tryP=()=>{S.win=null;S.phase='post';openWindow('post');return usable(e,'post').includes('excl')};
- console.log('獨家卡：最低分但沒猜對不能用',!tryP()&&guardWhy(e,'excl')[0]==='gwExclRight'?'✓':'✗');
- S.teams[e].base=2;S.teams[f].base=2;console.log('獨家卡：最低分猜對但不只他對不能用',!tryP()&&guardWhy(e,'excl')[0]==='gwExclOnly'?'✓':'✗');
- S.teams[f].base=0;console.log('獨家卡：最低分且只有他猜對可用',tryP()?'✓':'✗','不是最低分不行',!usable(f,'post').includes('excl')&&guardWhy(f,'excl')[0]==='gwExclLow'?'✓':'✗')}
+ setup();const a=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[a].hand=['drawC','drawC'];S.deck=['plus','plus','plus'];S.win=null;openWindow('pre');D({type:'useCard',team:a,card:'drawC'});console.log('一回合只能用一次抽牌卡',!usable(a,'pre').includes('drawC')?'✓':'✗');}/* 12-16：獨家卡拿掉，獨家卡的測試刪除 */
 // v73：挑戰清單
 {global.AUTOMAP=false;AUTOACK=false;for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});const P=['m1aaaa','m2bbbb','m3cccc'];P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));D({type:'start'});
  const by=S.ordBy;D({type:'ordDone',pid:by},true);P.forEach(p=>D({type:'ack',pid:p},true));D({type:'oath',pid:by},true);const C=()=>ctrlPid();

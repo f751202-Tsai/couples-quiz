@@ -41,38 +41,33 @@ ok('比手畫腳只有一種寫法',!require('fs').readFileSync(process.env.HTML
 {fresh('friend');LANG='fr';ok('法文組隊壽司店寫每隊',fds('sushi').includes('chaque équipe'));fresh('solo');ok('法文各自為營偵訊室寫 juge',fds('intg').includes('le juge'));LANG='zh'}
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];const p=S.teams[(S.judge+1)%8].pa;S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.jready=true;S.pick3={[p]:'t3'};S.bet2={[p]:true};S.pick2={[p]:'t2'};D({type:'betMode',pid:p,v:1});ok('切回單押：第 3 個也清掉',!(S.pick3||{})[p]);
  S.phase='reveal';const r=dispatch({type:'away',pid:p,sec:5},true);ok('公布答案時不算離開畫面',!(S.away||{})[p])}
-// 12-09c：翻開覆蓋之後才出的獨家卡照樣有效；之前出的作廢
-for(const after of [true,false]){fresh('solo');D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];S.stage=1;S.order[S.si]=0;S.q=0;S.phase='post';
- const j=S.judge,x=(j+1)%5,y=(j+2)%5;S.teams.forEach((t,i)=>{perQ(t);t.score=i===x?0:5});S.teams[x].base=2;
- if(!after)S.teams[x].excl=true;S.nullify={by:y,was:{}};if(after){S.teams[x].excl=true;S.teams[x].exA=true}
- ok(after?'翻開覆蓋後還能出獨家卡':'(略)',!after||guardWhy(x,'excl')===null,JSON.stringify(guardWhy(x,'excl')));
- applyScores();const it=(S.settle&&S.settle.it||[])[x]||[];const ex=it.filter(e=>e.c==='excl');
- ok(after?'翻開覆蓋後出的獨家卡有加分、不標無效':'翻開覆蓋前出的獨家卡作廢',after?S.teams[x].exG>0&&ex.length===1&&!ex[0].x:S.teams[x].exG===0&&ex.every(e=>e.x),JSON.stringify(it))}
-// 12-09d：第二張翻開覆蓋的卡作廢第一張之後出的加分卡、獨家卡
+// 12-16：獨家卡拿掉了（原本 12-09c 的獨家卡測試刪除）
+ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.test(x.d+x.dS)));
+// 12-09d：第二張翻開覆蓋的卡作廢第一張之後出的加分卡
 {fresh('solo');D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];S.stage=1;S.order[S.si]=0;S.q=0;S.phase='post';
  const j=S.judge,x=(j+1)%5,y=(j+2)%5,z=(j+3)%5;S.teams.forEach((t,i)=>{perQ(t);t.score=i===x?0:5});S.teams[x].base=2;
- S.nullify={by:y,bys:[y],was:{}};S.teams[x].excl=true;S.teams[x].exA=true;S.teams[x].bonus=1;
+ S.nullify={by:y,bys:[y],was:{}};S.teams[x].bonus=1;
  ok('第一張之後有加分，可以再出翻開覆蓋',guardWhy(z,'nullify')===null,JSON.stringify(guardWhy(z,'nullify')));
  S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.teams[z].hand=['nullify'];D({type:'useCard',team:z,card:'nullify',pid:S.teams[z].pa});
  ok('第二張翻開覆蓋生效',S.nullify&&S.nullify.by===z&&S.nullify.bys.length===2&&S.teams[x].bonus===0,JSON.stringify(S.nullify));
- applyScores();const it=S.settle.it[x];ok('第二張之後：加分卡、獨家卡都作廢',S.teams[x].gained===0&&it.filter(e=>e.c==='excl'||e.c==='plus').every(e=>e.x),JSON.stringify(it))
- ok('沒有新的加分就不能再出',(()=>{S.settle=null;S.phase='post';S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.nullify={by:z,bys:[y,z],was:{}};S.teams.forEach(t=>{t.bonus=0;t.exA=false});S.teams[z].hand=['nullify'];return guardWhy(z,'nullify')!==null})())}
+ applyScores();const it=S.settle.it[x];ok('第二張之後：加分卡作廢',S.teams[x].gained===0&&it.filter(e=>e.c==='plus').every(e=>e.x),JSON.stringify(it))
+ ok('沒有新的加分就不能再出',(()=>{S.settle=null;S.phase='post';S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.nullify={by:z,bys:[y,z],was:{}};S.teams.forEach(t=>{t.bonus=0});S.teams[z].hand=['nullify'];return guardWhy(z,'nullify')!==null})())}
 {fresh('solo');D({type:'cfgAdd',stage:2,text:'測試專家',ctype:'each'});const q=S.cfg.st[2].custom.slice(-1)[0];ok('自訂專家題 1 個 2 分、最多 6 分',q.each&&q.unit===2&&q.max===6,JSON.stringify(q));
  D({type:'cfgAdd',stage:1,text:'測試困難',ctype:'each'});const q2=S.cfg.st[1].custom.slice(-1)[0];ok('自訂困難題 1 個 1 分、最多 3 分',q2.max===3&&(q2.unit|0)<=1);
  ui.qopen={2:true};ui.wzSub='bank';render();ok('專家題選項寫 1 個 2 分',appEl.innerHTML.includes('答對 1 個 2 分（最多 6 分）'))}
-// 12-09e
-{fresh('solo');S.cfg.st[3].count=3;D({type:'cfgStar',stage:3,qi:0});D({type:'cfgStar',stage:3,qi:2});D({type:'cfgSel',stage:3,qi:5});D({type:'cfgStar',stage:3,qi:5});
+// 12-09e（12-16 改）：⭐ 只在我的玩法設；最多＝勾的題數；房間題數不能比 ⭐ 少；☆ 在勾選右邊；自己寫的題目用 id 記 ⭐
+{fresh('solo');D({type:'custNew',mode:'normal',v:'solo'});S.cfg.st[3].count=3;D({type:'cfgStar',stage:3,qi:0});D({type:'cfgStar',stage:3,qi:2});D({type:'cfgSel',stage:3,qi:5});D({type:'cfgStar',stage:3,qi:5});
  ok('星星可以打，自動勾選',S.cfg.st[3].star.join()==='0,2,5'&&S.cfg.st[3].sel[5]===true,JSON.stringify(S.cfg.st[3].star));
- D({type:'cfgStar',stage:3,qi:7});ok('星星滿了（＝題數）不能再打',S.cfg.st[3].star.length===3);
- D({type:'cfgCount',stage:3,v:-1});ok('星星數＝題數時不能減題數',S.cfg.st[3].count===3);
- ui.qopen={3:true};ui.wzSub='qs';render();ok('滿了的 ☆ 變灰',/data-act="cfgStar" data-stage="3" data-qi="7"\s+disabled/.test(appEl.innerHTML));
- ok('題目有編號',/<span class="muted">1\.<\/span>/.test(appEl.innerHTML));
- D({type:'cfgSel',stage:3,qi:2});ok('取消勾選會拿掉星星',S.cfg.st[3].star.join()==='0,5');
- D({type:'cfgAdd',stage:3,text:'自訂星星題'});const ci=S.cfg.st[3].custom.length-1;D({type:'cfgStar',stage:3,qi:ci,mode:'c'});ok('自訂題也能打星',S.cfg.st[3].custom[ci].star===true&&starN(3)===3);
- const sv=JSON.stringify(S.cfg);store[CFG_KEY]=sv;const c2=loadCfg();ok('星星會存起來',c2.st[3].star.join()==='0,5'&&c2.st[3].custom[ci].star===true);
+ D({type:'cfgStar',stage:3,qi:7});ok('（12-16 起）星星最多＝勾的題數：比題數多也能打',S.cfg.st[3].star.length===4);
+ D({type:'cfgCount',stage:3,v:-1});ok('題數不能比星星少',S.cfg.st[3].count>=starN(3),S.cfg.st[3].count);
+ ui.qst=3;ui.wzSub='qst';role='bank';render();role='host';ok('☆ 在勾選右邊',/data-act="cfgSel" data-stage="3" data-qi="7"[^]*?<\/button><button class="sm ghost" data-act="cfgStar" data-stage="3" data-qi="7"/.test(appEl.innerHTML));
+ D({type:'cfgSel',stage:3,qi:2});ok('取消勾選會拿掉星星',S.cfg.st[3].star.join()==='0,5,7');
+ D({type:'cfgAdd',stage:3,text:'自訂星星題'});const ci=S.cfg.st[3].custom.length-1,cid=S.cfg.st[3].custom[ci].id;D({type:'cfgStar',stage:3,qi:ci,mode:'c'});ok('自訂題也能打星（用 id 記）',!!cid&&S.cfg.st[3].cstar.includes(cid)&&starN(3)===4);
+ modeStash();const sl=modeStore().c[S.cfg.cust];ok('星星存在玩法裡',sl.cfg.st[3].star.join()==='0,5,7'&&sl.cfg.st[3].cstar.includes(cid));
+ S.cfg.st[3].count=3;
  // 開局：星星題先出，換題卡不換成星星題
  D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
- const stz=S.stars[3];ok('開局記住星星題',stz.length===3,JSON.stringify(stz));
+ const stz=S.stars[3];ok('開局記住星星題',stz.length===4,JSON.stringify(stz));
  S.stage=3;S.used[3]=[];const got=[];for(let k=0;k<3;k++){drawNewQ('draw');got.push(S.q)}ok('前三題都是星星題',got.every(q=>stz.includes(q)),JSON.stringify(got));
  S.used[3]=[stz[0]];S.q=stz[0];let bad=0;for(let k=0;k<30;k++){S.used[3]=[stz[0]];drawNewQ('swap');if(stz.includes(S.q))bad++}ok('換題卡不會換到星星題',bad===0);
  const ph=cleanState(stateFor(S.teams[1].pa));ok('手機收到星星題資料',JSON.stringify(ph.stars[3])===JSON.stringify(stz))}

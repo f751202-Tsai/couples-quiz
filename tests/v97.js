@@ -67,7 +67,7 @@ const td=(a,f)=>{const r=D(a,f);if(S.phase==='post'&&S.win)applyScores();return 
  const ans=S.log.filter(e=>e.k==='ans').pop();const row=ans.d.l.find(r=>r[0]===tn(o[2]));ok('紀錄寫全部押的人',row&&row[1].includes('、')&&row[1].includes('押 2 人'),row);
  const sc=S.log.filter(e=>e.k==='score').pop().d.l.find(r=>r[0]===tn(o[2]));ok('得分寫押幾人',sc&&sc[3].includes('押 2 人'),sc&&sc[3]);}
 // 17 卡片上限 30
-{for(const k in store)delete store[k];startHost(false);D({type:'custNew',mode:'adv'});D({type:'cfgCardSet',card:'plus',v:40});ok('卡片最多 30',S.cfg.cards.n.plus===30,S.cfg.cards.n.plus);}
+{for(const k in store)delete store[k];startHost(false);D({type:'custNew',mode:'adv',v:S.cfg.mode});D({type:'cfgCardSet',card:'plus',v:40});ok('卡片最多 30',S.cfg.cards.n.plus===30,S.cfg.cards.n.plus);}
 // 18 沒有卡片：規則頁不列卡片、同分不寫手牌
 {for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'friend'});S.cfg.cards.on=false;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=false);D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();bots=[];D({type:'start'});
  const r=rulesHTML();const tx=r.replace(/<[^>]+>/g,' ');ok('沒卡沒場地：規則頁照樣列出各段，寫沒有開放',tx.includes(L('rOff',{x:L('rCards')}))&&tx.includes(L('rOff',{x:L('rFields')}))&&!/每人抽牌|翻開這關的場地/.test(tx));}

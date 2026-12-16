@@ -18,12 +18,6 @@ team(0);S.teams[0].hand=['link'];console.log('G 簡單題不能用:',!usable(0,'
 // solo
 const solo=(n,st=1)=>{for(const k in store)delete store[k];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});const P=['s1aaaaa','s2bbbbb','s3ccccc','s4ddddd','s5eeeee','s6fffff','s7ggggg'].slice(0,n);P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=st;S.si=S.order.indexOf(st);D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});S.q=S.pool[S.stage].findIndex(q=>!q.each&&!q.multi);S.teams.forEach(t=>{t.score=5;t.hand=[]});S.win=null;openWindow('pre');return P};
 const playS=(ans,post)=>{allDone();D({type:'startAnswer'});const J=S.teams[S.judge].pa;D({type:'judgeDone',pid:J,text:ans[S.judge]},true);S.teams.forEach((t,i)=>{if(i!==S.judge)D({type:'answer',pid:t.pa,text:ans[i]},true)});if(S.phase==='answering')D({type:'endAnswer'});D({type:'jShow'});D({type:'confirmScore'});if(post)post();allDone();return S.teams.map(t=>t.gained).join()};
-for(const n of[2,3,4,6,7]){solo(n);const mi=(S.judge+1)%n;S.teams[mi].hand=['excl'];D({type:'useCard',team:mi,card:'excl'});const ans=S.teams.map((_,i)=>i===S.judge||i===mi?'炸雞':'錯'+i);console.log(`H 獨家 ${n}人 只有我對 → mi+`,playS(ans).split(',')[mi],'(含答對2分)')}
-solo(4);let mx=(S.judge+1)%4;S.teams[mx].hand=['excl'];D({type:'useCard',team:mx,card:'excl'});console.log('I 獨家 兩人都對 →',playS(S.teams.map((_,i)=>i===(S.judge+3)%4||i===S.judge||i===mx?'炸雞':'錯')).split(',')[mx],'(expect 2)');
-solo(4);mx=(S.judge+1)%4;const o=(S.judge+2)%4;S.teams[mx].hand=['excl'];S.teams[o].hand=['link'];D({type:'useCard',team:mx,card:'excl'});D({type:'useCard',team:o,card:'link'});
-console.log('J 獨家 vs 別人用連線也對 →',playS(S.teams.map((_,i)=>i===S.judge||i===mx?'炸雞':i===o?'牛排':(S.judge+3)%4===i?'牛排':'x')).split(',')[mx],'(對方連線算答對 → 我不是唯一，expect 2)');
-solo(4);console.log('K 主持人不能用獨家/連線:',(S.teams[S.judge].hand=['excl','link'],usable(S.judge,'pre').length===0));
+solo(4);console.log('K 主持人不能用連線:',(S.teams[S.judge].hand=['link'],usable(S.judge,'pre').length===0));
 solo(2);mx=(S.judge+1)%2;S.teams[mx].hand=['link'];console.log('L 2人不能用連線:',!usable(mx,'pre').includes('link'),guardWhy(mx,'link'));
-for(const k in store)delete store[k];startHost(false);render();console.log('M 組隊設定沒有被猜者秒數:',!appEl.innerHTML.includes('cfgGTime'),'| 獨家卡在組隊變灰:',cardOffWhy('excl'));
-solo(4);mx=(S.judge+1)%4;S.teams[mx].hand=['excl'];D({type:'useCard',team:mx,card:'excl'});const sk=(S.judge+3)%4;S.teams[sk].hand=['swapP'];D({type:'useCard',team:sk,card:'swapP'});
-console.log('N 換人卡把我變主持人 → 獨家:',S.judge===mx?playS(S.teams.map(()=>'炸雞')).split(',')[mx]:'(judge not mi)');
+for(const k in store)delete store[k];startHost(false);render();console.log('M 組隊設定沒有被猜者秒數:',!appEl.innerHTML.includes('cfgGTime'));

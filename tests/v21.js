@@ -6,7 +6,7 @@ for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'fr
 const IMG='data:image/jpeg;base64,'+'A'.repeat(400);ui.pendImg={2:IMG};appEl.innerHTML='';render();const inp=document.getElementById('cust-2');if(inp)inp.value='被猜者覺得這張圖是什麼？';
 qImgs['itest1']=IMG;saveQImgs();D({type:'cfgAdd',stage:2,text:'被猜者覺得這張圖是什麼？',ctype:'each',img:'itest1'});
 const cq0=S.cfg.st[2].custom.slice(-1)[0];console.log('custom image q bound:',!!cq0&&QID(cq0.img)&&qImgs[cq0.img]===IMG);
-D({type:'cfgDone'});console.log('with image → included:',S.pool[2].some(q=>q.img===cq0.img));
+D({type:'custNew',mode:'normal',v:'friend'})/* 12-16 起自己寫的題目只在我的玩法裡出 */;D({type:'cfgDone'});console.log('with image → included:',S.pool[2].some(q=>q.img===cq0.img));
 hostNet();const c={open:true,hs:{},sent:[],on(e,f){this.hs[e]=f},send(m){this.sent.push(m)}};peer.h.connection(c);c.hs.open();c.hs.data({t:'hello',pid:'pid0ax'});
 console.log('no image before its question:',!c.sent.some(m=>m.t==='img'),'| not in state:',!JSON.stringify(c.sent.find(m=>m.t==='state')).includes('AAAA'));
 for(let i=0;i<3;i++)for(const sl of['a','b'])D({type:'joinSlot',pid:'pid'+i+sl+'x',name:'N'+i+sl,team:i,slot:sl},true);

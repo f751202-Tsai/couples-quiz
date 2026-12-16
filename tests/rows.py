@@ -15,11 +15,19 @@ with sync_playwright() as p:
         pg.goto(HTMLU+'');pg.evaluate("()=>localStorage.clear()");pg.goto(HTMLU+'');pg.wait_for_timeout(300)
         pg.click('text=建立遊戲');pg.wait_for_timeout(300)
         pg.evaluate("()=>{handleLocal({type:'cfgMode',mode:'solo'});dispatch({type:'modeUse',mode:'adv'});render()}")
-        for sub in [None,'cards','fields','times','custEdit']:
-            if sub=='custEdit':pg.evaluate("()=>{dispatch({type:'custNew',mode:'adv'});ui.wzSub='custEdit';render()}")
-            else:pg.evaluate("(s)=>{ui.wzSub=s;render()}",sub)
+        for mode in ['solo','friend']:
+            pg.evaluate("(m)=>{dispatch({type:'cfgMode',mode:m});dispatch({type:'modeUse',mode:'adv'});render()}",mode)
+            for sub in [None,'count','times','cards','fields']:
+                pg.evaluate("(s)=>{ui.wzSub=s;render()}",sub)
+                pg.wait_for_timeout(150);r=pg.evaluate(M)
+                if r:probs.append(f'{w} {mode} {sub or "房間設置"}: {r}')
+        # 12-16：內容在首頁「我的自訂」做
+        pg.evaluate("()=>{ui.wzSub=null;role=null;S=null;openMine()}");pg.wait_for_timeout(150)
+        pg.evaluate("()=>{dispatch({type:'custNew',mode:'adv',v:'solo'});ui.wzSub='custEdit';render()}")
+        for sub in ['mine','custom','custEdit','qs','qst','cards','fields']:
+            pg.evaluate("(s)=>{ui.qst=1;ui.wzSub=s;render()}",sub)
             pg.wait_for_timeout(150);r=pg.evaluate(M)
-            if r:probs.append(f'{w} {sub or "房間設置"}: {r}')
+            if r:probs.append(f'{w} 我的自訂 {sub}: {r}')
         pg.close()
     b.close()
 print('\n'.join(probs) or 'OK')
