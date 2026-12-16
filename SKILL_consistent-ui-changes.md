@@ -76,12 +76,12 @@ Goal: every new feature looks like it was designed together with the rest of the
 - Options in one group (mode tiles, team-count tiles…) are the same size and carry the same amount of text: an icon, a short name and at most one short line.
 - Pressing a button never moves that button or any other button. A state change stays in the same slot (⏸ 暫停 ↔ ▶️ 繼續); an action that can't be used now is greyed, not hidden; a message that appears must not push buttons.
 - On/off settings always use the existing green capsule switch (swHTML); never a new toggle style.
-- A menu opened from a top-bar button (e.g. ⋯) opens as a full page, not a half sheet from the bottom, and its ✕ sits where the button was.
+- A menu opened from a top-bar button (e.g. ⋯) opens as a full page, not a half sheet from the bottom, and its 「✕ 關閉」 sits at the top left, the same place as 「‹ 返回」 on every other page (the user's decision).
 - A redesign keeps the app's existing identity (the logo on the home page) and labels every icon (「🌐 中文 ▾」, never a bare globe).
 
 ## 2h. UI basics every screen must pass (no exceptions, even when not asked)
 - Close / 取消 / 返回 goes back exactly ONE layer, to the layer it was opened from (⋯ 更多 → 規則 → 關閉 = back on 更多, never the game screen or home). Opening something from inside a layer keeps that layer underneath.
-- A long overlay scrolls, and its close button is always visible (sticky at the bottom); the user must never be trapped. (The ⋯ 更多 full page is the one exception: its ✕ sits where ⋯ was, see 2g.)
+- A long overlay scrolls, and its close button is always visible (sticky at the bottom); the user must never be trapped. (The ⋯ 更多 full page is the one exception: its 「✕ 關閉」 sits at the top left like 「‹ 返回」, see 2g.)
 - When a page changes form (half sheet → full page, modal → page, new wizard), re-walk every path INTO and OUT OF it and every button on it; changing only its size is not done.
 - Something that cannot be used is grey and not clickable, with the reason beside it. Never let a tap open a page just to say "you can't edit this" (the 🃏 卡片 / 🎪 場地 rows in 房間設置 are read-only for every mode and open a read-only list of what the mode contains, with ⓘ for full text, unusable items greyed with their reason, and one line saying where to change it: 首頁「我的自訂」). No exceptions per item (e.g. the bomb card is greyed like any other unusable card); only usable options are bright.
 - Only actions valid in the current step can be pressed: e.g. while covering cards only covering works; after covering, or while cards are being revealed, no card can be used.
