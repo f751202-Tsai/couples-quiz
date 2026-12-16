@@ -1826,7 +1826,7 @@ function reduce(a){
  case'cfgMode':{if(S.phase!=='config'||!BANKS[a.mode])return false;if(a.mode===S.cfg.mode)break;const wasSolo=S.cfg.mode==='solo';S.cfg.mode=a.mode;S.solo=a.mode==='solo';if(wasSolo!==S.solo){S.teams=S.solo?[]:Array.from({length:S.cfg.teams},mkTeam)}
   /* 換個人／團體：基本、桌遊、派對照固定內容重套；我的玩法類型不一樣就回到它複製的模式 */let k=S.cfg.preset||'basic';if(S.cfg.cust!=null){const sl=modeStore().c[S.cfg.cust];if(sl&&sl.mode===a.mode){modeUse('c'+S.cfg.cust);break}k=(sl&&sl.base)||'normal'}S.cfg.st.forEach((t,s)=>{t.count=t.count||6});modeUse(k);break}
  case'cfgStage':{if(S.phase!=='config')return false;/* 關卡開關只放在我的玩法的編輯頁 */S.cfg.st[a.stage].on=!S.cfg.st[a.stage].on;break}
- case'cfgCount':{if(S.phase!=='config')return false;S.cfg.countAuto=false;/* 題數可以改，模式不變（各模式自己記住） */const c=S.cfg.st[a.stage];c.count=Math.max(1,starN(a.stage),Math.min(cfgAvail(a.stage)||1,c.count+a.v));break}
+ case'cfgCount':{if(S.phase!=='config')return false;S.cfg.countAuto=false;/* 題數屬於房間：換模式不變 */const c=S.cfg.st[a.stage];c.count=Math.max(1,starN(a.stage),Math.min(cfgAvail(a.stage)||1,c.count+a.v));break}
  case'cfgSel':{if(S.phase!=='config')return false;/* 勾題目只放在我的玩法的編輯頁 */const c=S.cfg.st[a.stage];
   if(a.mode==='c'){const q=c.custom[a.qi|0];if(!q)return false;c.cx=c.cx||[];if(c.cx.includes(q.id))c.cx=c.cx.filter(x=>x!==q.id);else{c.cx.push(q.id);c.cstar=(c.cstar||[]).filter(x=>x!==q.id)}break}
   c.sel[a.qi]=!c.sel[a.qi];if(!c.sel[a.qi])c.star=(c.star||[]).filter(x=>x!==(a.qi|0));break}
