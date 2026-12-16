@@ -10,7 +10,7 @@ P=sys.argv[1] if len(sys.argv)>1 else 'a'
 NS=[int(x) for x in (sys.argv[2] if len(sys.argv)>2 else '3,4,5,6,8,10').split(',')]
 W=int(sys.argv[3]) if len(sys.argv)>3 else 1280
 def sh(pg,n,w=600):
-    pg.wait_for_timeout(w);pg.evaluate("()=>{clearTimeout(animT);fxEnd=0;const f=document.getElementById('fx');if(f)f.innerHTML=''}");pg.screenshot(path=fstr(OUT)+'/{P}_{n}.png')
+    pg.wait_for_timeout(w);pg.evaluate("()=>{clearTimeout(animT);fxEnd=0;const f=document.getElementById('fx');if(f)f.innerHTML=''}");pg.screenshot(path=str(OUT)+f'/{P}_{n}.png')
 LOB="""(o)=>{globalThis.__ALLOWEMPTY=false;dispatch({type:'cfgMode',mode:'solo'});dispatch({type:'cfgSoloN',v:o.n});dispatch({type:'cfgDone'});for(let i=0;i<o.k;i++)addBot();bots=[];render();return S.cfg.soloN}"""
 START="""()=>{dispatch({type:'start'});bots=[];render();return S.cfg.soloN}"""
 def new(b,w=390,h=844):
