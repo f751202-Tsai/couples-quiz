@@ -18,7 +18,7 @@ js = re.findall(r'<script>(.*?)</script>', h, re.S)[-1]
 g = rd('game.js'); g2 = g[:g.index("game('zh',3")]
 s1 = rd('stub.js'); s2 = rd('stub2.js')
 cap = s2.replace("addEventListener(){}", "addEventListener(t,f){if(t==='click')global.clickH=f}")
-TESTS = ['stress.js','v98.js','stress98.js','v97.js','v96.js','v95.js','v94.js','v93.js','v92.js','v89.js','v87.js','v78.js','v62.js','v59.js','v58.js','v57.js','v56.js','v54.js','v52.js','v49.js','v47.js','v46.js','v44.js','v43.js','v41.js','v40.js','v39.js','v38.js','v37.js','v36.js','v35.js','v34.js','v33.js','v32.js','v31.js','v30.js','v29.js','v28.js','v27.js','v26.js','v25.js','v24.js','v23.js','v22.js','v21.js','v20.js','v19.js','v17.js','v16.js','v14.js','solo2.js','fuzz.js','v99.js','v100.js']
+TESTS = ['stress.js','v98.js','stress98.js','v97.js','v96.js','v95.js','v94.js','v93.js','v92.js','v89.js','v87.js','v78.js','v62.js','v59.js','v58.js','v57.js','v56.js','v54.js','v52.js','v49.js','v47.js','v46.js','v44.js','v43.js','v41.js','v40.js','v39.js','v38.js','v37.js','v36.js','v35.js','v34.js','v33.js','v32.js','v31.js','v30.js','v29.js','v28.js','v27.js','v26.js','v25.js','v24.js','v23.js','v22.js','v21.js','v20.js','v19.js','v17.js','v16.js','v14.js','solo2.js','fuzz.js','v99.js','v100.js','v11.js','v12.js','v42.js','v65c.js']
 jobs = [('run_undo2', s2, 'undo2.js'), ('r_undo', s2, 'undo_all.js'), ('run_v18', cap, 'v18.js'), ('run_solo', s1, 'solo.js')] + [('run_' + b[:-3], s2, b) for b in TESTS]
 head = "globalThis.__NOFIELDS=true;globalThis.__ALLOWEMPTY=true;globalThis.__DEFPRESET='adv';\n"
 order = ['run_lrt', 'r_game']
