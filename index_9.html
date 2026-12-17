@@ -3094,6 +3094,8 @@ function autoSheet(){if(!S||!isPlayer()||!S.teams[me])return;const sp=S.win&&['s
 function soloTabs(){if(!S)return'';autoSheet();const t=S.teams[me],pre=['config','lobby'].includes(S.phase);const lv=liveCards(),hot=!!(lv&&lv.list.length);
  const b=(m,ic,lab,cls='')=>`<button class="${ui.sheet===m?'on':''} ${cls}" data-act="sheet" data-mode="${m}"><span class="ti">${ic}</span><span>${lab}</span></button>`;
  return `<nav class="stabs">${!pre&&S.cardsOn&&t?(t.hand.length||hot?b('cards','🃏',hot?L('tabCardsHot'):L('tabCards',{n:t.hand.length}),hot?'hot':''):`<button disabled><span class="ti">🃏</span><span>${L('tabCards',{n:0})}</span></button>`):''}${pre?'':b('score','🏆',L('tabScore'))}${!pre&&(S.log||[]).length?b('log','📜',L('tabLog')):''}${b('more','⚙️',L('tabMore'))}</nav>`}
+/* 出卡時間還沒決定：選卡視窗沒有「關閉」，只能選一張卡或按「不出」，不會跳出去卻沒選 */
+const blMustPick=()=>!!(S&&isPlayer()&&blOn()&&!S.rev&&me!=null&&S.teams[me]&&S.win.can[me]&&S.win.sel[me]==null&&!(S.win.pend[me]&&S.win.pend[me].pid!==myPid)/* 組隊：隊友正在選就不用 */);
 function sheetHTML(){if(!ui.sheet||!S)return'';const t=S.teams[me];let body='';
  if(ui.sheet==='cards'&&t&&S.win&&['sushi','trim'].includes(S.win.kind)&&liveCards().list.length){body=spSheetHTML(t)}
  else if(ui.sheet==='cards'&&t&&blOn()&&!S.rev&&S.win.can[me]){const w=S.win,sel=w.sel[me],pre=w.kind==='pre',tm=` <span class="wtimer" style="color:#ffd36b;font-size:.8em"></span>`;
@@ -3116,7 +3118,7 @@ function sheetHTML(){if(!ui.sheet||!S)return'';const t=S.teams[me];let body='';
    <div class="mrow"><span>🧹 ${L('mClear')}</span><button class="sm ghost" data-act="clearData">${L('mClearBtn')}</button></div>
   </div>`}
  else if(ui.sheet==='log'){body=logHTML(true)||`<p class="muted">${L('lgEmpty')}</p>`}
- const choosing=ui.sheet==='cards'&&ui.pick&&ui.pick.team===me;return `<div class="modal"><div class="sheet ssheet">${body}${choosing?'':`<button class="ghost big full" data-act="sheetClose">${L('sheetClose')}</button>`}</div></div>`}
+ const choosing=ui.sheet==='cards'&&(ui.pick&&ui.pick.team===me||blMustPick());return `<div class="modal"><div class="sheet ssheet">${body}${choosing?'':`<button class="ghost big full" data-act="sheetClose">${L('sheetClose')}</button>`}</div></div>`}
 function jswapOverlay(){if(!S||!S.solo||!S.jSwap||!isPlayer())return'';const J=S.teams[S.judge];if(!J)return'';const isJ=J.pa===myPid,ok=S.jSwap.ack.includes(myPid),left=jsLeft(),names=left.map(p=>esc(pname(p)||p)).join('、');
  const body=isJ?(left.length?`<p class="muted">${L('jiWaitAck2',{n:names})}</p><button class="big" disabled>${L('jsGo')}</button>`:`<p class="okline">✅ ${L('allAcked')}</p><button class="big" data-act="jsGo">${L('jsGo')}</button>`)
   :ok?`<p class="muted">${left.length?L('jiWaitAck2',{n:names}):L('jsWaitJ',{n:esc(tn(S.judge))})}</p>`:`<button class="big" data-act="jsAck">${L('jiOk')}</button>`;
@@ -3326,18 +3328,18 @@ function renderStage(ro){
  case'jintro':{const J=S.teams[S.judge],W=jWaiters(),k=W.filter(p=>(S.jok||[]).includes(p)).length;main=`${fBadge(`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${L('qof',{n:S.qNum+1,m:S.counts[st]})} · ${sn(st)}</div>`)}${J?avatarHTML(pav(J.pa),140):''}<h1 class="title">${L('judgeIs',{n:esc(tn(S.judge))})}</h1><p class="rule">${L('jiCount',{k,m:W.length})}</p>`;ctrl=jAllOk()?btn(L('jiDraw'),'jdraw'):`<button class="ghost" data-act="jdrawForce">${L('jiForce')}</button>`;break}
  case'stageIntro':main=`${fBadge(`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${L('stageN',{n:S.si+1})}</div>`)}<h1 class="title huge" style="color:${STAGE_COL[st][0]}">${sn(st)}</h1><p class="rule">${sr(st)}</p>${!PK(st)?howtoHTML():''}<p class="muted">${L('total',{n:cnt})}</p>${spHostHTML()}`;ctrl=spOn()?spSkipBtn():btn(L('drawFirst'),'draw');break;
  case'pre':{const all=S.win&&S.win.done.every(Boolean),anyUsed=S.win&&S.win.used.some(Boolean);
-  if(spOn()){main=qBlock(true)+spHostHTML();ctrl=spSkipBtn();break}
+  if(spOn()){main=qBlock(true)+spSkipBtn()+spHostHTML();ctrl='';break}
   main=qBlock(true)+busyHTML()+fPickBusy()+(S.rev?'':betHostHTML(!ro))+blHostHTML();ctrl='';break}
  case'answering':main=qBlock(true)+'<div class="timer"></div>'+busyHTML()+(PK(st)?`<div class="hint">${L('phaseAnsEasy')}</div>`:S.solo?soloProgHTML():gProgHTML());if(S.solo)ctrl=''/* 各自為營：等倒數，不提早結束（沒寫完的人會沒有答案） */;else{const can=S.timeUp||answersIn();main+=can?`<div class="hint">${L(S.timeUp?'timeUpHint':'allInHint')}</div>`:'';ctrl=can?btn(L('revealBtn'),'endAnswer'):jReady()?`<button class="ghost big" data-act="endAnswer">${L('endEarly')}</button>`:`<button class="big" disabled>${L('revealBtnWait')}</button>`}break;
  case'reveal':main=qBlock(true)+teamJudgeHTML(ro)+(fsNow()?fstepHTML(!ro):'');/* 不寫「公布答案！」標題：畫面上已經是答案 */ctrl=fsNow()?(fsWait()?dis:btn)(L(fsLab()),'fsGo'):fsHold()?dis(L('confirm')):btn(L('confirm'),'confirmScore');scores=false;break;
  case'fstep':main=qBlock(true)+fstepHTML(!ro)+(curField()==='vote'||(curField()==='intg'&&!ro)?'':ansPanelHTML(ro));ctrl=(fsWait()?dis:btn)(L(fsLab()),'fsGo');break;
  case'post':main=qBlock(true)+busyHTML()+blHostHTML()+(S.rev?'':ansPanelHTML(ro));ctrl='';break;
- case'qconf':{main=qBlock(true);ctrl=`<div class="hint">${L('qcHint')} <b class="wtimer"></b></div>`;break}
+ case'qconf':{main=qBlock(true)+`<div class="hint">${L('qcHint')} <b class="wtimer"></b></div>`/* 倒數放在題目下面，跟其他頁一樣 */;ctrl='';break}
  case'result':main=qBlock(true)/* 題目每一步一樣大，結算也有 */+`<h2 class="call">${L('gainTitle')}</h2>`+busyHTML()+(S.nullify&&!S.settle?`<p class="hint">${L('nullHint',{t:esc(tn(S.nullify.by))})}</p>`:'')+settleHTML();ctrl=(bwPend()?dis:btn)(L(S.qNum+1<cnt?'next':'stageDone'),'next');break;
- case'stageEnd':if(spOn()){main=`<h1 class="title">${L('stageOver',{s:sn(st)})}</h1>${spHostHTML()}`;ctrl=spSkipBtn();break}if(!S.endStep){main=`<h1 class="title">${L('mapTitle')}</h1>${mapHTML(S.si+1,true)}${ackWaitHost()}`;ctrl=(ackLeft().length?dis:btn)(fieldPending(S.si+1)?L('mapFieldBtn'):S.cardsOn?L('mapSeeCards'):L('gotoStage',{s:sn(S.order[S.si+1])}),S.cardsOn?'mapNext':'nextStage');scores=false/* 跟開場的地圖頁一樣：不放玩家卡 */;break}main=`<h1 class="title">${L('stageOver',{s:sn(st)})}</h1>${drawsPublic()}`;ctrl=(ackLeft().length?dis:btn)(L('gotoStage',{s:sn(S.order[S.si+1])}),'nextStage');break;
+ case'stageEnd':if(spOn()){main=`<h1 class="title">${L('stageOver',{s:sn(st)})}</h1>${spSkipBtn()}${spHostHTML()}`;ctrl='';break}if(!S.endStep){main=`<h1 class="title">${L('mapTitle')}</h1>${mapHTML(S.si+1,true)}${ackWaitHost()}`;ctrl=(ackLeft().length?dis:btn)(fieldPending(S.si+1)?L('mapFieldBtn'):S.cardsOn?L('mapSeeCards'):L('gotoStage',{s:sn(S.order[S.si+1])}),S.cardsOn?'mapNext':'nextStage');scores=false/* 跟開場的地圖頁一樣：不放玩家卡 */;break}main=`<h1 class="title">${L('stageOver',{s:sn(st)})}</h1>${drawsPublic()}`;ctrl=(ackLeft().length?dis:btn)(L('gotoStage',{s:sn(S.order[S.si+1])}),'nextStage');break;
  case'final':main=finalHTML();ctrl=`<div class="ctrlcol"><button class="big" data-act="again">${L('again')}</button><button class="big ghost" data-act="goHome">${L('homeBtn')}</button></div>`;scores=false;break;
  }
- /* 各自為營讀秒自動往下的頁面：主畫面最下面寫倒數 */if(S.solo&&autoDur())main+=`<div class="hint"><b class="wtimer"></b></div>`;
+ /* 各自為營讀秒自動往下的頁面：主畫面最下面寫倒數 */if(S.solo&&autoDur()&&!main.includes('wtimer'))main+=`<div class="hint"><b class="wtimer"></b></div>`;
  /* 房主工具列：每顆按鈕位置固定，按了不會換位置（暫停↔繼續在同一格；不能用就變灰） */
  const tools=ro
   ?`<span class="rolebadge">${L('roleSpec')}</span>${(S.log||[]).length?`<button class="ghost" data-act="toggleLog">📜 ${L('tabLog')}</button>`:''/* 觀眾也能開遊戲紀錄 */}<button class="ghost" data-act="leaveSpec">${L('switchBtn')}</button><button class="ghost" data-act="goHome">${L('homeBtn')}</button>${langSel()}`
@@ -4048,7 +4050,7 @@ function renderClient(){
  case'pre':case'answering':case'reveal':case'post':{
   const ph={pre:S.cardsOn?L(S.rev?'blNow':'phasePre'):'',/* 沒有卡片就不寫「出卡時間」 */answering:L(PK(st)?'phaseAnsEasy':'phaseAns'),reveal:S.solo?'':L('phaseRev'),post:L(S.rev?'blNow':'phasePost')}[S.phase];
   const roleL=!PK(st)&&!S.solo?`<div class="rolemini">${segs(t.a&&t.b?L('roleMini',{a:esc(t.a),b:esc(t.b)}):L('roleMiniG'))}</div>`:'';
-  if(blOn()){if(!S.rev&&S.win.can[me]&&S.win.sel[me]==null&&(autoSheet(),ui.sheet!=='cards'))pb(`<div class="bigbtns pair"><button class="big" data-act="sheet" data-mode="cards">${L('blPickT')}</button><button class="ghost big" data-act="done" data-team="${me}">${L('blNo')}</button></div>`)/* 選卡視窗關掉後，畫面上還是有按鈕可以重新打開 */}
+  if(blMustPick()){autoSheet();if(!ui.sheet)ui.sheet='cards'}/* 出卡時間自動打開選卡視窗；還沒選之前視窗關不掉（只能選一張卡或不出），畫面上不另放按鈕 */
   else if(S.win&&!S.win.done[me]&&(autoSheet(),ui.sheet!=='cards'))pb(`<button class="ghost big full" data-act="done" data-team="${me}">${L(S.win.kind==='pre'?'noThanks':'no')}</button>`);
   /* 翻牌中：手機只放翻牌（題目、得分說明、答案都不顯示），作答前、公布答案後一樣 */
   if(blOn()&&S.rev){mid=`<div class="phase">${revHint()}</div>${blMyNotes()}`;break}
