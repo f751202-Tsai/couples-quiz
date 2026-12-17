@@ -1,6 +1,6 @@
 # 每次改完必跑：從遊戲檔取出程式，組合成測試檔，用 Node 一個一個跑
 # 用法：python run_all.py            （測上一層資料夾的 index.html）
-#       python run_all.py ..\index_8.html   （指定要測的檔案）
+#       python run_all.py ..\index_9.html   （指定要測的檔案）
 import os, re, sys, subprocess, pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent

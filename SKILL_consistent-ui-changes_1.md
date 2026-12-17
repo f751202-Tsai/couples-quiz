@@ -28,7 +28,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 - List the existing components in the file: button classes, chips/tags, panels/cards, modals, list rows, heading/body/small font sizes, colours already used on screen.
 - For each new UI piece, write down which existing component it will reuse.
 - A new CSS class / colour / font size is allowed only if no existing one fits. Ask the user before adding it, stating why.
-- Before adding a class name, search the file for it: reusing a name already taken changes the old screen too (the home page grid once took the lobby's class name and broke the lobby seats).
+- Before adding a class name (or id, or CSS selector), search the file for it: reusing a name already taken changes the old screen too (the home page grid once took the lobby's class name and broke the lobby seats; on 12-17 the 逆轉之丘 result row took `revrow` from the card-flip row and made the flip cards different sizes, and seat ordering took `pick` from the field-pick buttons). Before delivering, compare every class added this round against the version before the change: each one must appear 0 times in the old file. After changing a screen, also screenshot the screens that share its class names, not only the screen you changed.
 
 ## 2. Hard style rules
 - Buttons of the same kind in one panel (e.g. 答錯／答對) are the same size and font whether they can be pressed or not (an auto-judged row shows them as non-clickable spans — style those too). If any row has an extra note (e.g. （手機自動判分）), every row keeps an invisible slot of the same width so the buttons line up in columns. Check this on the desktop host screen with a measuring script (same label → same font-size and height), not just by eye.
@@ -36,7 +36,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 - Only colours that already appear on screen (the file has no colour variables except team colour --c and stage colour --k). Max 2 text colours per element.
 - Nothing larger than the question text. Exceptions the user accepted: the countdown, the stage title page, the room code, the winner on the final page, card/field animations (e.g. ×2), the big score number in 本題得分. This applies to game screens that show a question; pages without a question (home, settings) follow the sizes in 2g.
 - Inside one panel (every panel; fix a panel whenever it is touched) use only two font sizes: important (team names, answers, judge buttons) = the answer size; everything else = the size of the rule line under the question (e.g. 兩人選的一樣就 +1 分). A whole page may use the four sizes in 2g; each panel inside it still uses only two.
-- Every icon has a text label beside it; same thing = same icon + same wording everywhere. The exceptions the user accepted are listed in DESIGN_RULES.md 三、圖示和文字 (🔍 next to an answer, the QR button, ⓘ for full card text, ▲▼ for seats, −／＋ steppers); add new ones only after asking.
+- Every icon has a text label beside it; same thing = same icon + same wording everywhere. The exceptions the user accepted are listed in DESIGN_RULES.md 三、圖示和文字 (🔍 next to an answer, the QR button, ⓘ for full card text, −／＋ steppers); add new ones only after asking.
 - A toggle keeps exactly the same box size in both states (e.g. ☆ / ⭐, ☐ / ☑): emoji and plain symbols have different widths, so give the button a fixed width and height. Measure both states in a test.
 - Team and solo modes look the same and use the same components. Their flows may differ only where the game itself differs (e.g. the new per-question flow is solo only, because team mode keeps its own steps); write every such difference in DESIGN_RULES.md.
 - Paired buttons: negative / wrong / "不一樣" on the LEFT, positive / right on the RIGHT — everywhere, and search the whole file for other pairs when changing one.
@@ -137,7 +137,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 - A button that cannot work right now is shown disabled (greyed), never clickable-but-dead. Number steppers with a maximum disable ＋ at the maximum.
 - Multi-select with a fixed count (e.g. discard 2 cards): tapping another card when the selection is full replaces the oldest choice; it is never silently ignored.
 - Any text or picture that describes the flow (challenge list / map, hints, rules) must follow the REAL order of the code (e.g. field reveal happens BEFORE dealing cards, so the map shows the field row first). After changing a flow, re-read every flow description and walk the game to compare.
-- Phone-specific interactions: reordering on phones uses long-press + drag; arrows (▲▼) only on desktop. The hint text must match the device.
+- Reordering seats: on both desktop and phone the user taps people in order to number them (1, 2, 3…; tap again to cancel), never ▲▼ arrows or long-press drag. Hint text may be shorter on the phone, but must describe the same action.
 
 ## 3b2. Choices must be visible without scrolling
 - The host's main next-step button is sticky at the bottom of the screen, so long pages (maps, intros, card catalogues) never hide it.
@@ -239,6 +239,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 
 ## 5. Report when delivering
 - Before EVERY file sent to the user, go through this whole skill against the whole file (not only the changed parts): all text, every page (host + phone, team + solo), every card and field. Fix what you find before sending.
+- In the report, list every new class with its count in the old file (must be 0).
 - Also check this skill and DESIGN_RULES.md against each other and against the code before sending. If two rules conflict, ask the user which one to keep, then delete or rewrite the losing rule — never leave an outdated rule next to the new one.
 - New classes / colours / font sizes / strings added (expect 0 or very few), each with a reason.
 - Before/after screenshots of each affected screen. Actually look at them and fix issues before sending.

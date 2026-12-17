@@ -78,7 +78,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有 bloodTop、.bl',!/bloodTop|\.bl\b/.test(src));S.solo=false;ok('組隊困難題寫時間',sr(1).includes('也是'))}
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
 {fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
- fresh('solo');ok('各自為營逆轉之丘有主持人',fds('rev').includes('主持人'))}
+ fresh('solo');ok('各自為營逆轉之丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
 // 14. 12-08q：翻開覆蓋之前的加分卡列成（無效）；之後的照算
 {fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]='qc';S.teams.forEach(t=>t.score=5);S.win=null;
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=i===1?0:2;S.judged[i]=1});S.teams[0].hand=['plus'];S.teams[2].hand=['plus'];S.teams[1].hand=['nullify'];D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});
