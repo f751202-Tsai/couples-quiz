@@ -186,7 +186,7 @@ button.pcard{cursor:pointer;font-weight:400}
 .tapnote{color:#ffd36b;font-weight:700;font-size:.85em}
 .hand{width:calc(100% + 12px);box-sizing:border-box}.hand>.pcard:first-child{margin-left:auto}.hand>.pcard:last-child{margin-right:auto}
 .pin{flex:1;width:100%;border:1.5px solid var(--k);border-radius:9px;padding:22px 8px;position:relative;min-height:175px;color:#2a1a10;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.pin .cc{position:absolute;font-size:15px;line-height:1}.pin .cc1{top:6px;left:6px}.pin .cc2{bottom:6px;right:6px;transform:rotate(180deg)}
+.pin .cc{position:absolute;font-size:15px;line-height:1}.pin .cc1{top:6px;left:6px}.pin .cc2{bottom:6px;right:6px;transform:rotate(180deg)}.fpin .pds{padding:0 1.2em}/* 場地卡說明不要碰到角落的小圖示 */
 .pic{font-size:32px;line-height:1.1}.pnm{font-weight:900;font-size:15px;color:var(--k)}.pds{font-size:11px;color:#6a5a4a;line-height:1.45}
 .swipe{font-weight:400;color:#c9b3d6;font-size:.85em}
 .deckgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;width:100%;max-width:1100px;padding:8px}
@@ -412,11 +412,11 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 
 /* 動畫共用 */
 .fx-ov,.draw-ov{position:fixed;inset:0;z-index:78;background:rgba(8,3,14,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;animation:fadeout .35s forwards}
-.revbox{position:relative;width:min(92vw,620px);height:140px}
+.revbox{position:relative;width:min(94vw,900px);display:flex;flex-direction:column;gap:6px;padding-top:50px;box-sizing:border-box}.revrow{display:flex;justify-content:center;gap:16px}
 .fxf.pcard{flex:none;width:min(66vw,300px);max-width:none;transform:none;cursor:default;margin:6px auto}
 /* 場地效果動畫的場地卡＝翻開場地時那張大卡的縮小版 */
 .fxf .pin{padding:18px 14px;gap:6px}.fxf .pic{font-size:52px}.fxf .pnm{font-size:22px}.fxf .pds{font-size:14px;line-height:1.5;color:#4a3a2a}.fxf .cc{font-size:20px}
-.revp{position:absolute;bottom:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;animation:climb 1.6s ease-out both}.revp b{color:#ffc74d;font-size:clamp(16px,2.6vw,28px)}
+.revp{position:relative;flex:0 1 25%;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;animation:climb 1.6s ease-out both}.revp b{color:#ffc74d;font-size:clamp(18px,2.86vw,31px);overflow-wrap:anywhere}
 @keyframes climb{from{translate:0 0}to{translate:0 var(--h)}}
 .betk{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff5f9;color:#2b1a3c;border:3px dashed #ffc74d;border-radius:16px;padding:14px 26px;font-size:clamp(18px,3.4vw,36px);animation:pop2 .5s .5s both}.betk.no{animation:pop2 .5s .5s both,shake .6s 1s}.betk.ok span{color:#1f9e6a;font-weight:900}.betk.no span{color:#b3364f;font-weight:900}
 .fx-title{font-size:clamp(24px,4.5vw,56px);font-weight:900;color:#ffc74d;text-shadow:0 0 24px rgba(255,199,77,.6);padding:0 4vw}
@@ -1501,7 +1501,7 @@ const FDS_FR={bet:["Pendant les cartes avant de répondre, parie si l'équipe af
  sushi:["Avant la manche, chaque équipe pioche 1 carte puis passe 1 carte de sa main à l'équipe suivante (cartes piochées et passées visibles de tous). À chaque question où au moins 2 équipes trouvent, une équipe gagnante tirée au sort ouvre une capsule : 1 carte (visible)","Avant la manche, chacun pioche 1 carte puis passe 1 carte de sa main au suivant (cartes piochées et passées visibles de tous). À chaque question avec au moins 2 bonnes réponses, un gagnant tiré au sort ouvre une capsule : 1 carte (visible)"],
  dole:["À la fin de chaque question, l'équipe qui a le moins (score + cartes en main) pioche 1 carte (toutes en cas d'égalité)","À la fin de chaque question, le joueur qui a le moins (score + cartes en main) pioche 1 carte (tous en cas d'égalité)"]};
 const fds=k=>offTxt(fds0(k)).replace(/\n/g,LANG==='fr'?' ':'');/* 換行只在場地大卡用（fdsBig） */
-const fdsBig=k=>esc(offTxt(fds0(k))).replace(/\n/g,'<br>');
+const fdsBig=k=>esc(offTxt(fds0(k))).split('\n').map(x=>x.split(/(?<=，|, )/).map(t=>`<span style="display:inline-block">${t}</span>`).join('')).join('<br>');/* 手機太窄時在「，」後面換行，不會從字中間斷開 */
 const fds0=k=>{if(!FIELDS[k])return'';let d=FIELDS[k][LANG==='fr'?'fr':'zh'].d;if(S&&LANG==='fr'&&FDS_FR[k])return FDS_FR[k][S.solo||(S.cfg&&S.cfg.mode==='solo')?1:0];if(S&&LANG!=='fr'){const so=S.solo||(S.cfg&&S.cfg.mode==='solo');d=so?d.replace('猜題者可以互相討論（被猜者不能參加）','大家可以互相討論（主持人不能參加）').replace('房主指定','主持人指定').replace(/人（隊伍）/g,'人').replace('兩人（兩隊）','兩人').replace('下一位（下一隊）','下一位').replace('猜題者的答案翻開後、被猜者的答案翻開前','大家的答案出來後、主持人公布答案前').replace('猜題者（各自為營是一位玩家）','玩家').replace('每人（每隊）','每人').replace('那一隊（各自為營是一位玩家）','那一位玩家'):d.replace(/人（隊伍）/g,'隊伍').replace('兩人（兩隊）','兩隊').replace('下一位（下一隊）','下一隊').replace('每人（每隊）','每隊').replace('（各自為營是一位玩家）','').replace('（主持人也算在比較裡）','')}
  if(S&&LANG==='fr'){const so=S.solo||(S.cfg&&S.cfg.mode==='solo');if(!so)d=d.replace(' (le juge compte aussi)','').replace(/chacun pioche 1 carte puis passe 1 carte de sa main au suivant/,'chaque équipe pioche 1 carte puis passe 1 carte de sa main à l\'équipe suivante');else d=d.replace("l'animateur désigne un joueur qui devine",'le juge désigne un joueur')}return d};
 /* 這個場地能不能出現在這一關 */
@@ -2261,7 +2261,7 @@ function unlockAudio(){musUnlock();try{if(!actx)actx=new(window.AudioContext||wi
 let soundOn=true;try{soundOn=localStorage.getItem('cplq-sound')!=='0'}catch(e){}
 function beep(f,d){if(!actx||!soundOn)return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d+.05)}catch(e){}}
 /* 🎵 我的玩法的音樂（結算、有人答對、沒人答對）：檔案存在房主這台電腦的 IndexedDB；只有房主畫面播，關掉音效就不播 */
-const MUS_K=['end','ok','no'],MUS_IC={end:'🎵',ok:'🎉',no:'😢'},MUS_MAX=5*1024*1024;let musDbP=null,musEl=null,musEndDone=null;const musCache=new Map();const musPlayed=new Set();
+const MUS_K=['end','ok','no'],MUS_IC={end:'🎵',ok:'🎉',no:'😢'},MUS_MAX=5*1024*1024;let musDbP=null,musEl=null,musEndDone=null,musEndOn=false;const musCache=new Map();const musPlayed=new Set();
 function musOpen(){return musDbP||(musDbP=new Promise((res,rej)=>{try{const r=indexedDB.open('cplq-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
 const musTx=(md,f)=>musOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',md),r=f(t.objectStore('m'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const musPut=(id,b)=>musTx('readwrite',st=>st.put(b,id)),musGet=id=>musTx('readonly',st=>st.get(id)),musDel=id=>{if(id)musTx('readwrite',st=>st.delete(id)).catch(()=>{})};
@@ -2278,9 +2278,9 @@ const musSlot=()=>S&&S.cfg&&S.cfg.cust!=null?modeStore().c[S.cfg.cust]:null;
 const musOf=(sl,k)=>sl&&sl.mus&&sl.mus[k]&&sl.mus[k].id?sl.mus[k]:null;
 /* 簡單、普通題：公布答案那一刻，有人（隊）自己答對就播答對音樂，沒有就播沒中音樂（連線卡不算答對） */
 function musAns(){if(!PK(S.stage))return;const ok=S.teams.some((t,i)=>!(S.solo&&i===S.judge)&&(t.base|0)>0);S.mus={id:newId(),k:ok?'ok':'no'}}
-function musCheck(){if(role!=='host'||!S||(typeof LR!=='undefined'&&LR))return;if(S.phase!=='config')musWarmSlot(musSlot());const M=S.mus;if(!M||musPlayed.has(M.id))return;musPlayed.add(M.id);const x=musOf(musSlot(),M.k);if(x)musPlayId(x.id)}
+function musCheck(){/* 結算音樂只在結算畫面播：再玩一次、回首頁、結束房間就停 */if(musEndOn&&(!S||S.phase!=='final')){musEndOn=false;musStop()}if(role!=='host'||!S||(typeof LR!=='undefined'&&LR))return;if(S.phase!=='config')musWarmSlot(musSlot());const M=S.mus;if(!M||musPlayed.has(M.id))return;musPlayed.add(M.id);const x=musOf(musSlot(),M.k);if(x){musEndOn=false;musPlayId(x.id)}}
 /* 結算音樂：分數走勢跑完（或按跳過）、出現結算名次畫面時播一次 */
-function musEnd(){if(role!=='host'||!S||S.phase!=='final'||(typeof LR!=='undefined'&&LR))return;const k=code+':'+(S.qSeq|0);if(musEndDone===k)return;musEndDone=k;const x=musOf(musSlot(),'end');if(x)musPlayId(x.id)}
+function musEnd(){if(role!=='host'||!S||S.phase!=='final'||(typeof LR!=='undefined'&&LR))return;const k=code+':'+(S.qSeq|0);if(musEndDone===k)return;musEndDone=k;const x=musOf(musSlot(),'end');if(x){musEndOn=true;musPlayId(x.id)}}
 /* 倒數最後 5 秒：每秒一聲，五聲都一樣 */
 const tickBeep=()=>beep(660,.15);
 async function requestWake(){try{if('wakeLock'in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
@@ -2374,7 +2374,7 @@ let fxUntil=0;
 let fxEnd=0,fxK='';
 function playAnim(a){
  if(Date.now()<fxEnd&&!['draw','swap','race'].includes(a.k)){/* 正在播的動畫（包括抽題目的大卡）播完，下一個才播；抽題目本身不用等 */setTimeout(()=>playAnim(a),fxEnd-Date.now()+80);return}
- if(raceRAF)stopFx();
+ if(raceRAF){stopFx();musEnd()/* 分數走勢被別的動畫中斷：結算音樂照播 */}
  if(a.k==='race'){if(!playRace())musEnd();return}
  let html='',dur=3,sp=0;const T=ms=>sp?ms/sp:ms;/* 加速過的動畫，音效時間也一起照比例提前 */
  if(a.k==='draw'||a.k==='swap'){
@@ -2482,7 +2482,8 @@ function playAnim(a){
   const pop=t=>`<div class="fx-title" style="animation:pop2 .45s .9s both">${t}</div>`;
   let body='';const w=(a.w||[]).filter(i=>S.teams[i]);
   if(a.k==='voteRes')body=pop(a.yn?(w.length?`😂 ${L('fVoteFun')}！${esc(tn(w[0]))} ${L('pts',{v:'+1'})}`:`😐 ${L('fVoteNot')}`):w.length?`🏆 ${w.map(i=>esc(tn(i))).join('、')} ${L('pts',{v:'+1'})}`:L('anVoteTie'));
-  else if(a.k==='rev'){const l=(a.l||[]).filter(r=>S.teams[r[0]]);body=`<div class="revbox">${l.map((r,k)=>`<div class="revp" style="left:${l.length===1?50:22+k*56/Math.max(1,l.length-1)}%;--h:${r[1]>1?-50:-20}px;animation-delay:${(.3+k*.2).toFixed(2)}s">${teamAvs(r[0],40)}<b>${esc(tn(r[0]))} ${L('pts',{v:'+'+r[1]})}</b></div>`).join('')}</div>`}
+  else if(a.k==='rev'){const l=(a.l||[]).filter(r=>S.teams[r[0]]);/* 一排最多 4 人（手機 3 人），再多就分兩排、上下平均（5＝3＋2、7＝4＋3）；人和字比原本大 10% */const per=typeof innerWidth!=='undefined'&&innerWidth<700?3:4,rows=l.length>per?[l.slice(0,Math.ceil(l.length/2)),l.slice(Math.ceil(l.length/2))]:[l];let k=0;
+   body=`<div class="revbox">${rows.map(R=>`<div class="revrow">${R.map(r=>`<div class="revp" style="--h:${r[1]>1?-50:-20}px;animation-delay:${(.3+(k++)*.2).toFixed(2)}s">${teamAvs(r[0],44)}<b><span style="display:inline-block">${esc(tn(r[0]))}</span> <span style="display:inline-block">${L('pts',{v:'+'+r[1]})}</span></b></div>`).join('')}</div>`).join('')}</div>`}
   else if(a.k==='betRes'){const R0=a.r||[],mine=isPlayer()&&R0[me]!=null?me:null;const tk=i=>{const ok=!!R0[i];return `<div class="betk ${ok?'ok':'no'}" style="flex:1 1 0;min-width:0;max-width:360px"><b>🎟️ ${esc(tn(i))}</b><span>${ok?'🎉 '+L('anBetHit')+(a.x?L('stVoidTag'):''):'😢 '+L('anBetMiss')}</span></div>`};/* 每張對獎卡一樣大；猜對不寫分數 */
    body=`<div class="stormteams" style="flex-flow:row nowrap;justify-content:center;width:min(94vw,1100px)">${mine!=null?tk(mine):R0.map((v,i)=>v==null?'':tk(i)).join('')}</div>`}
   else if(a.k==='intgRes')body=pop(`${esc(a.nm||'')}：${a.yn?L('fIntgOk')+'，'+L('anNoCut'):L('fIntgNo')+' '+L('pts',{v:'−1'})}`);
@@ -2515,7 +2516,7 @@ function playAnim(a){
 /* ============ 結算：分數走勢動畫（15 秒，前段放大追箭頭，最後拉遠看全圖） ============ */
 function stopFx(){try{if(raceRAF)cancelAnimationFrame(raceRAF)}catch(e){}raceRAF=0;clearTimeout(animT);$('#fx').innerHTML=''}
 function playRace(){
- const H=S.hist||[];if(H.length<1||typeof requestAnimationFrame!=='function')return false;
+ const H=S.hist||[];if(H.length<1||typeof requestAnimationFrame!=='function')return false;clearTimeout(animT)/* 上一個動畫的「時間到清掉畫面」不能把分數走勢清掉 */;
  const N=H.length+1;
  const T=S.teams.map((t,k)=>({n:tn(k),c:TC[k],s:[1/* 起始 1 分 */,...H.map(x=>Number((x.s||[])[k])||0)]}));
  const top=Math.max(5,...T.flatMap(t=>t.s)),step=top<=10?2:top<=25?5:top<=50?10:20,MAX=top*1.06+.5;
@@ -2544,6 +2545,7 @@ function playRace(){
  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
  let st0=0,cam=null,leader=-1,fan=false;const ovT=T.map(()=>-1e9),ang=T.map(()=>0);
  const frame=now=>{
+  /* 分數走勢已經不在畫面上（跳過或被清掉）：馬上停，不再發出聲音，直接播結算音樂 */if(!PL.length||!PL[0]||!PL[0].isConnected){raceRAF=0;musEnd();return}
   if(!st0)st0=now;const el=now-st0,p=Math.min(1,el/RUN),f=p*(N-1),i=Math.floor(f),ff=i<N-1?f-i:0;
   const cur=T.map(t=>{const a=t.s[i],b=t.s[Math.min(i+1,N-1)];return a+(b-a)*ff});
   let top1=0;cur.forEach((v,k)=>{if(v>cur[top1])top1=k});const uniq=cur.filter(v=>v===cur[top1]).length===1;
@@ -4121,7 +4123,7 @@ function handleLocal(a){
   case'ordPick':{if(!canOrd())return true;ordPkFix();const o=S.jorder||[],k=a.qi|0,ti=o[k];if(ti==null)return true;const P=ui.ordPk,p=P.indexOf(ti);ordFlipSnap();
    if(p<0){P.push(ti);if(k!==P.length-1)dispatch({type:'ordTo',qi:k,v:P.length-1});else render();return true}
    /* 取消：後面的號碼往前補，這個人回到沒編號那群裡原本的位置 */P.splice(p,1);const base=(ui.ordBase||[]).length===o.length?ui.ordBase:o,rest=base.filter(x=>!P.includes(x)),t=P.length+rest.indexOf(ti);if(t!==k)dispatch({type:'ordTo',qi:k,v:t});else render();return true}
-  case'musTry':{const x=musOf(musSlot(),a.mode);if(x){musUnlock();musPlayId(x.id,true)}return true}
+  case'musTry':{const x=musOf(musSlot(),a.mode);if(x){musUnlock();musEndOn=false;musPlayId(x.id,true)}return true}
   case'musPick':{if(!MUS_K.includes(a.mode)||S.cfg.cust==null)return true;ui.musK=a.mode;let f=document.getElementById('musFile');if(!f){f=document.createElement('input');f.type='file';f.id='musFile';f.accept='audio/*,.mp3,.m4a,.wav,.aac,.ogg';f.style.display='none';document.body.appendChild(f)}f.value='';f.click();return true}
   case'musOff':{const m=modeStore(),sl=m.c[S.cfg.cust],x=musOf(sl,a.mode);if(!x)return true;musStop();delete sl.mus[a.mode];modeSave(m);musForget(x.id);musDel(x.id);render();return true}
   case'bankMode':if(BANKS[a.mode])ui.bankMode=a.mode;render();return true;
