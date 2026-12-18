@@ -2756,7 +2756,7 @@ const fieldNeed=()=>STAGES.filter(s=>S.cfg.st[s].on&&cfgAvail(s)>0).length+(S.cf
 const cfgStages=()=>STAGES.filter(s=>S.cfg.st[s].on&&cfgAvail(s)>0);
 const cfgFOK=(k,s)=>!FIELDS[k].stages||FIELDS[k].stages.includes(s);
 /* 設定頁場地的問題：不夠、排不進每一關、轉場卡沒有「每一關都能用」的備用場地 */
-const fieldProblem=()=>{const c=S.cfg.fields;if(!c.on)return'';const pool=fieldSel(),st=cfgStages(),tr=S.cfg.cards.on&&(S.cfg.cards.n.trans|0)>0;
+const fieldProblem=()=>{const c=S.cfg.fields;if(!c.on)return'';const pool=fieldSel(),st=cfgStages(),tr=S.cfg.cards.on&&(S.cfg.cards.n.trans|0)>0;if(!pool.length)return''/* 一個場地都沒勾＝這場不用場地，不擋開始 */;
  if(pool.length<fieldNeed())return'count';if(!planFields(pool,st,cfgFOK,false))return'stage';if(tr&&!planFields(pool,st,cfgFOK,true))return'free';return''};
 const fieldIssue=()=>!!fieldProblem();
 
