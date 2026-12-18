@@ -85,7 +85,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 D({type:'useCard',team:0,card:'plus'});D({type:'useCard',team:1,card:'nullify'});D({type:'useCard',team:2,card:'plus'});
  for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'});
  const it=settleItems(0).map(x=>x[0]).join(' ');ok('之前的加分卡列成（無效）',/加分卡（無效）/.test(it),it);const it2=settleItems(2).map(x=>x[0]).join(' ');ok('之後的加分卡照算',S.teams[2].gained>0&&!/加分卡（無效）/.test(it2.split('翻開覆蓋')[1]||''),it2+' / '+S.teams[2].gained)}
-{fresh('friend');ok('組隊失業補助寫隊伍',fds('dole').includes('最少的隊伍'));fresh('solo');ok('各自為營失業補助寫人',fds('dole').includes('最少的人（同分'));S.solo=true;ok('各自為營抽牌卡寫你',cdl('drawC').includes('你')||(cdl('drawC').includes('你是')));
+{fresh('friend');ok('組隊失業補助寫隊伍',fds('dole').includes('最少的隊伍'));fresh('solo');ok('各自為營失業補助寫人',fds('dole').includes('最少的人（同分'));S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
 {const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f',pq:2,pa:1});ok('手機的個人資料不會被濾掉',a.g==='f'&&a.pq===2&&a.pa===1,JSON.stringify(a))}

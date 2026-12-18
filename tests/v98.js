@@ -46,15 +46,8 @@ const four=(id,stateOk,logOk,hostTxt,ph,phTxt)=>{ok(id+' 結果',stateOk);ok(id+
  D({type:'rTarget',team:1,target:2});ok('A7 等對方給牌',!!S.steal);resolveSteal('plus');run();ok('A7 結果',S.teams[1].hand.includes('plus'));ok('A7 紀錄',logs('card').length===1)}
 {setup();S.teams[0].hand=['swapQ'];S.teams[1].hand=['steal'];S.teams[3].hand=['plus'];open();S.teams[3].hand=[];pick(0,'swapQ');pick(1,'steal');pick(2,'no');pick(3,'no');
  run();ok('A7b 搶奪卡：處理到時其他人都沒牌就無效（用掉）',logs('cardNoEff').some(e=>e.d.c==='steal')&&!S.teams[1].hand.includes('steal'),logs('cardNoEff').map(e=>e.d.why))}
-// A8 陷阱：處理到才選人；被埋的人變成主持人 → 沒有作用
-{setup();S.teams[2].hand=['trap'];S.teams[3].hand=['swapP'];open();pick(0,'no');pick(1,'no');pick(2,'trap');pick(3,'swapP');
- runUntil(()=>S.rev.list[0].r,{2:1});ok('A8 陷阱埋好',S.trap.length===1&&S.trap[0].to===1);ok('A8 紀錄不寫埋在誰',logs('card').find(e=>e.d.c==='trap').d.h===1);
- runUntil(()=>S.rev.list[0].r==='noeff');four('A8',S.judge===1&&S.trap.length===0&&S.rev.list[0].r==='noeff',logs('cardNoEff').length===1,'無效',2,'無效');run()}
 // A9 好友卡（組隊）處理到才選
 {setup('friend',6);S.teams[0].hand=['friend'];open();S.qSeq=0;pick(0,'friend');S.win.pend[0]=null;pick(1,'no');pick(2,'no');blCheck();runUntil(()=>S.rev&&S.rev.ask);ok('A9 處理到才問',S.rev&&S.rev.ask&&S.rev.ask.c==='friend');run({0:2});ok('A9 結果',S.teams[0].friend===2);ok('A9 組隊翻完到確認頁',S.phase==='qconf');D({type:'qcGo'});ok('A9 確認後作答',S.phase==='answering')}
-// A10 禮物卡：牌堆沒牌 → 無效（用掉）
-{setup();S.teams[1].hand=['drawC'];open();pick(0,'no');pick(1,'drawC');S.deck=[];S.discard=[];S.deckN=0;pick(2,'no');pick(3,'no');runUntil(()=>S.rev.list[0].r);
- four('A10',S.rev.list[0].r==='noeff'&&!S.teams[1].hand.includes('drawC'),logs('cardNoEff').length===1,'無效',1,'無效');run()}
 // A11 雙倍卡：已生效後出牌人被換成主持人 → 沒有作用；處理到時已是主持人 → 無效（用掉）；連線卡第 3 張無效（用掉）
 {setup();S.teams[1].hand=['double'];S.teams[3].hand=['swapP'];open();pick(0,'no');pick(1,'double');pick(2,'no');pick(3,'swapP');run();
  ok('A11a 結果',S.judge===1&&!S.teams[1].double);ok('A11a 紀錄',logs('cardNoEff').length===1&&logs('card').length===2)}
@@ -68,8 +61,6 @@ const four=(id,stateOk,logOk,hostTxt,ph,phTxt)=>{ok(id+' 結果',stateOk);ok(id+
 {setup();S.teams[1].hand=['king'];open();pick(0,'no');pick(1,'king');pick(2,'no');pick(3,'no');runUntil(()=>S.rev.ask);ok('國王 60 秒',S.rev.ask.left===60000);ok('國王出牌人手機有輸入框',phoneHas(1,'rKingGo'));
  D({type:'rAuto'},false);ok('國王逾時無效（用掉）',!S.teams[1].hand.includes('king')&&logs('cardNoEff').some(e=>e.d.why==='逾時'));run()}
 {setup();S.teams[1].hand=['king'];open();pick(0,'no');pick(1,'king');pick(2,'no');pick(3,'no');runUntil(()=>S.rev.ask);D({type:'kingEnd',force:true});ok('房主取消國王無效（用掉）',!S.teams[1].hand.includes('king')&&logs('cardNoEff').some(e=>e.d.why==='房主取消'));run()}
-// 對象時間到隨機
-{setup();S.teams[1].hand=['trap'];open();pick(0,'no');pick(1,'trap');pick(2,'no');pick(3,'no');runUntil(()=>S.rev.ask);D({type:'rAuto'},false);ok('選對象時間到隨機',S.trap.length===1&&S.trap[0].to!==0&&S.trap[0].to!==1);run()}
 // 蓋著的牌不算手牌：只有蓋牌的人不能當搶奪對象 → 搶奪卡無效（用掉）
 {setup();S.teams.forEach(t=>t.score=5);S.teams[1].score=1;S.teams[1].hand=['steal'];S.teams.forEach((t,i)=>{if(i!==1)t.hand=[]});S.teams[2].hand=['double'];open();pick(0,'no');pick(1,'steal');pick(2,'double');pick(3,'no');
  run();const it=(S.hist||[]).length;ok('只有蓋牌可搶：搶奪卡無效（用掉）、雙倍卡照常生效',logs('cardNoEff').some(e=>e.d.c==='steal')&&!logs('cardNoEff').some(e=>e.d.c==='double')&&!S.teams[1].hand.includes('steal'),logs('cardNoEff').map(e=>e.d))}
@@ -97,11 +88,6 @@ const four=(id,stateOk,logOk,hostTxt,ph,phTxt)=>{ok(id+' 結果',stateOk);ok(id+
  ok('B2 座位在前面的加分卡作廢',/加分卡（無效）/.test(it1),it1);ok('B1 座位在後面的加分卡照算',/加分卡/.test(it3)&&!/加分卡（無效）/.test(it3),it3);ok('B 結算',S.phase==='result')}
 {setup();[1,3].forEach(i=>S.teams[i].hand=['nullify']);S.teams[2].hand=['plus'];S.win=null;S.phase='reveal';S.jShown=true;S.teams.forEach((t,i)=>{t.base=i===2?2:0});S.judged={1:1,2:1,3:1};
  D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});pick(1,'nullify');pick(2,'plus');pick(3,'nullify');run();const it2=settleItems(2).map(x=>x[0]).join(' ');ok('B3 第二張翻開覆蓋作廢中間的加分卡',/加分卡（無效）/.test(it2),it2)}
-// 陷阱：公布答案後先丟牌，再開出卡
-{setup();S.teams[1].hand=['trap'];S.teams[2].hand=['plus','nullify'];open();pick(0,'no');pick(1,'trap');pick(2,'no');pick(3,'no');run({1:2});D({type:'qcGo'},false);
- S.phase='reveal';S.jShown=true;S.teams.forEach(t=>t.base=0);S.judged={1:1,2:1,3:1};D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});
- ok('陷阱先丟牌（還沒開出卡）',S.phase==='post'&&!S.win&&bwPend());ok('丟牌時房主畫面寫在等誰',hostHas('選一張牌丟掉'));D({type:'trapDisc',team:2,card:'plus'});ok('丟完開公布答案後出卡',S.phase==='post'&&S.win&&S.win.kind==='post');
- pick(2,'nullify');run();ok('翻開覆蓋只作廢 −1，牌不回來',S.teams[2].score===5&&!S.teams[2].hand.includes('plus'),[S.teams[2].score,S.teams[2].hand])}
 // 公布答案後沒人能出卡：寫「這題無人蓋卡」2 秒再結算
 {setup();S.win=null;S.phase='reveal';S.jShown=true;S.teams.forEach(t=>t.base=0);S.judged={1:1,2:1,3:1};D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});ok('公布答案後沒人能出卡：寫這題無人蓋卡',S.phase==='post'&&S.win&&S.win.none&&hostHas(L('blNone'))&&phoneHas(1,L('blNone')));fxUntil=0;tickFor(2200);ok('2 秒後結算',S.phase==='result')}
 // 紀錄不重複：每張卡只有一行「使用了」
@@ -123,9 +109,6 @@ const four=(id,stateOk,logOk,hostTxt,ph,phTxt)=>{ok(id+' 結果',stateOk);ok(id+
  else ok('投注站：這個測試環境沒有場地（略過）',true)}
 // 組隊換兩次換回原樣：紀錄
 {setup('friend',6);S.teams[1].hand=['storm'];S.teams[2].hand=['swapP'];open();pick(0,'no');pick(1,'storm');S.win.pend[1]=null;pick(2,'swapP');S.win.pend[2]=null;blCheck();run({2:0});ok('換回原樣有寫紀錄',logs('swapTwice').length===1,logs('swapTwice').map(e=>e.d))}
-// 一次兩個沒有作用：房主畫面兩行都看得到
-{setup();S.teams[0].hand=['trap'];S.teams[1].hand=['double'];S.teams[2].hand=['swapP'];open();pick(0,'trap');pick(1,'double');pick(2,'swapP');pick(3,'no');
- runUntil(()=>S.rev.list[2]&&S.rev.list[2].r,{0:1});render();ok('兩個沒有作用都顯示',(appEl.innerHTML.match(/revnote/g)||[]).length>=2);run()}
 // 被搶時的手機畫面：只列出沒蓋的牌
 {setup();S.teams.forEach(t=>t.score=5);S.teams[2].score=1;S.teams[2].hand=['steal'];S.teams[1].hand=['double','plus'];open();pick(0,'no');pick(1,'double');pick(2,'steal');pick(3,'no');
  runUntil(()=>S.rev.ask&&S.rev.ask.t===2);D({type:'rTarget',team:2,target:1});const st=stateFor(S.teams[1].pa).steal;ok('被搶的手機只列沒蓋的牌',st&&st.free&&st.free.join()==='plus',st);run()}

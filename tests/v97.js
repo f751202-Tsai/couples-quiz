@@ -1,27 +1,11 @@
 AUTOACK=true;LANG='zh';AUTOJ=true;global.confirm=()=>true;testMode=true;
-// v97：🪤 陷阱卡、💣 炸彈卡
+// v97：💣 炸彈卡（陷阱卡 2026-12-18 拿掉，相關測試刪除）
 const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
 const setup=(mode)=>{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:mode||'solo'});D({type:'cfgDone'});for(let k=0;k<(mode==='friend'?6:4);k++)addBot();bots=[];D({type:'start'});
  if(S.solo)D({type:'ordDone'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});S.anim=null;S.stage=1;S.q=0;S.win=null;S.teams.forEach(t=>{t.hand=[];t.score=5});openWindow('pre');S.win.done=S.teams.map(()=>false)};
 const others=()=>S.teams.map((_,j)=>j).filter(j=>!(S.solo&&j===S.judge));
 const finish=(right)=>{S.teams.forEach((t,i)=>{t.base=right.includes(i)?2:0});S.win=null;goPost();if(S.phase==='post'&&!bwPend())applyScores()};
 const td=(a,f)=>{const r=D(a,f);if(S.phase==='post'&&S.win)applyScores();return r};
-// 1 陷阱：答錯 −1、等丟牌、下一題鎖住
-{setup();const [a,b,c]=others();S.teams[a].hand=['trap'];S.teams[b].hand=['plus','double'];
- const r=D({type:'useCard',team:a,card:'trap',target:b});ok('出陷阱卡',S.trap.length===1&&S.trap[0].to===b);
- const lg=S.log.filter(e=>e.k==='card').pop();ok('紀錄不寫埋在誰',lg.d.o===''&&lg.d.h===1);
- ok('事件不帶目標',S.event.target==null);
- const st=cleanState(stateFor('x'));ok('手機收不到陷阱目標',!('trap' in (st||{})),st&&st.trap);
- finish([c]);ok('等丟牌（公布答案後出卡之前）',bwPend()&&S.tdisc.length===1&&S.phase==='post');
- D({type:'next'});ok('還不能下一題',S.phase==='post');
- td({type:'trapDisc',team:b,card:'double'});ok('丟掉選的牌',S.teams[b].hand.join()==='plus'&&!bwPend());ok('答錯 −1',S.teams[b].score===4,S.teams[b].score);
- ok('紀錄踩到陷阱',S.log.some(e=>e.k==='trapHit'&&e.d.c==='double'));}
-// 2 沒踩到：公開埋在誰
-{setup();const [a,b]=others();S.teams[a].hand=['trap'];D({type:'useCard',team:a,card:'trap',target:b});finish([b]);ok('答對沒觸發',S.teams[b].score>=5&&!bwPend());ok('紀錄沒觸發',S.log.some(e=>e.k==='trapMiss'));}
-// 3 不能埋主持人、不能埋自己
-{setup();const [a]=others();S.teams[a].hand=['trap'];const r1=cardEffect(a,'trap',S.judge);const r2=cardEffect(a,'trap',a);ok('不能埋主持人、自己',r1===false&&r2===false);}
-// 4 翻開覆蓋作廢陷阱
-{setup();const [a,b]=others();S.teams[a].hand=['trap'];S.teams[b].hand=['plus','nullify'];D({type:'useCard',team:a,card:'trap',target:b});S.teams.forEach(t=>t.base=0);S.win=null;S.phase='post';openWindow('post');D({type:'useCard',team:b,card:'nullify'});if(S.phase==='post')applyScores();ok('作廢：不扣分不丟牌',S.teams[b].score===5&&!bwPend()&&S.teams[b].hand.length===1,[S.teams[b].score,S.tdisc]);}
 // 5 炸彈：答錯加 ✗，第 3 次爆炸
 {setup();const [a,b]=others();S.teams[a].hand=['bomb','plus'];S.bombX=0;
  finish([]);ok('答錯 叉1',S.bombX===1);finish([]);ok('答錯 叉2',S.bombX===2);const s0=S.teams[a].score;finish([]);
@@ -33,13 +17,6 @@ const td=(a,f)=>{const r=D(a,f);if(S.phase==='post'&&S.win)applyScores();return 
  ok('不能傳給自己',D({type:'bombPass',team:a,target:a})===false||S.bpass);
  D({type:'bombPass',team:a,target:S.judge});ok('傳給主持人、叉 跟著走',S.teams[S.judge].hand.includes('bomb')&&S.bombX===2&&!bwPend());
  finish([]);ok('主持人那題炸彈不動',S.bombX===2&&S.teams[S.judge].hand.includes('bomb'));}
-// 7 先陷阱再炸彈：丟掉炸彈就不加 ✗
-{setup();const [a,b]=others();S.teams[a].hand=['trap'];S.teams[b].hand=['bomb','plus'];S.bombX=2;D({type:'useCard',team:a,card:'trap',target:b});finish([]);
- ok('先等丟牌，炸彈還沒算',S.bombX===2&&S.tdisc.length===1);td({type:'trapDisc',team:b,card:'bomb'});
- ok('丟掉炸彈：不爆炸、拿掉',S.bombGone&&!S.teams.some(t=>t.hand.includes('bomb'))&&S.teams[b].score===4&&!(S.discard||[]).includes('bomb'),S.teams[b].score);}
-// 8 不丟炸彈 → 再算 ✗（✗✗ 爆炸：一題 −1 −2）
-{setup();const [a,b]=others();S.teams[a].hand=['trap'];S.teams[b].hand=['bomb','plus'];S.bombX=2;D({type:'useCard',team:a,card:'trap',target:b});finish([]);td({type:'trapDisc',team:b,card:'plus'});
- ok('自己不丟炸彈：爆炸',S.teams[b].score===2&&S.bombGone,S.teams[b].score);}
 // 9 時間到隨機
 {setup();const [a,b]=others();S.teams[a].hand=['bomb'];S.bombX=0;finish([a]);D({type:'bwAuto'});ok('時間到隨機傳',!bwPend()&&!S.teams[a].hand.includes('bomb')&&S.log.some(e=>e.k==='bombPass'&&e.d.r===1));}
 // 10 關卡結束丟牌不能丟炸彈
@@ -52,10 +29,8 @@ const td=(a,f)=>{const r=D(a,f);if(S.phase==='post'&&S.win)applyScores();return 
 {setup();const [a,b]=others();S.teams.forEach(t=>t.score=5);S.teams[a].score=9;S.teams[a].hand=['steal'];S.teams[b].hand=['bomb'];D({type:'useCard',team:a,card:'steal',target:b});D({type:'stealGive',team:b,card:'bomb'});ok('搶奪卡拿到炸彈',S.teams[a].hand.includes('bomb')&&S.log.some(e=>e.k==='bombSteal'));}
 // 13 遊戲結束紀錄
 {setup();const [a]=others();S.teams[a].hand=['bomb'];S.bombX=1;S.phase='result';S.si=S.order.length-1;S.qNum=S.counts[S.stage]-1;D({type:'next'});ok('結束寫炸彈沒爆',S.phase==='final'&&S.log.some(e=>e.k==='bombEnd'));}
-// 14 組隊
-{setup('friend');const T=S.teams;T[0].hand=['trap'];T[1].hand=['bomb','plus'];S.bombX=0;D({type:'useCard',team:0,card:'trap',target:1});finish([0,2]);
- ok('組隊：陷阱等丟牌',S.tdisc.length===1);const r=D({type:'trapDisc',team:1,card:'plus',pid:T[1].pb},true);ok('被猜者的手機不能選',T[1].hand.length===2);
- td({type:'trapDisc',team:1,card:'plus'});ok('組隊：丟牌後 −1、算炸彈 叉',T[1].score===4&&S.bombX===1&&T[1].hand.join()==='bomb');}
+// 14 組隊：答錯算炸彈叉
+{setup('friend');const T=S.teams;T[1].hand=['bomb','plus'];S.bombX=0;finish([0,2]);ok('組隊：答錯算炸彈 叉',S.bombX===1&&T[1].hand.includes('bomb'),[S.bombX,T[1].hand]);}
 // 15 牌庫：炸彈最多 1 張
 {for(const k in store)delete store[k];startHost(false);D({type:'cfgCardN',card:'bomb',v:5});ok('炸彈最多 1 張',S.cfg.cards.n.bomb<=1,S.cfg.cards.n.bomb);}
 // 16 押好幾個人：紀錄寫全部、得分寫押幾人

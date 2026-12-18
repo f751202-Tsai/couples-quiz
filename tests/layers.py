@@ -33,7 +33,7 @@ with sync_playwright() as p:
     for w,h,asp in [(1920,1000,False),(430,900,True)]:
         pg=b.new_page(viewport={'width':w,'height':h})
         pg.route("**/*",lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())
-        pg.goto(_pl.Path(F).resolve().as_uri());pg.wait_for_timeout(300)
+        pg.goto(_pl.Path(F).resolve().as_uri());pg.wait_for_timeout(300);pg.evaluate("()=>{peerOk=true}")  # 測試環境連不上網：假裝已連上，QR 才會出現（2026-12-18 起沒連上不顯示 QR）
         test(pg,f'{w} 首頁',['homeMore','rulesOpen'])
         pg.evaluate("()=>{myName='我';role='host';S=newState();S.phase='config';dispatch({type:'cfgMode',mode:'solo'});dispatch({type:'cfgPreset',mode:'adv'});dispatch({type:'cfgDone'});handleLocal({type:'playMe'});handleLocal({type:'joinSoloBtn'});for(let i=0;i<3;i++)addBot();dispatch({type:'start'});dispatch({type:'ordDone'});dispatch({type:'oath'});S.log.push({k:'x',d:{}});asPlayer=%s;myPid=hostPid();render()}"%('true' if asp else 'false'))
         pg.wait_for_timeout(300)

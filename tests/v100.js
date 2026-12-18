@@ -21,10 +21,11 @@ ok('組隊簡單題都有我版本',[BANKS.couple[3],BANKS.friend[3]].every(b=>b
  myPid=t.pa;const fa=qHTML(q);ok('法文猜題者換名字',fa.includes(pname(t.pb)),fa);LANG='zh';
  myPid=S.teams[1].pa;me=1;ok('別隊看到他們自己的被猜者',qHTML(q).includes(pname(S.teams[1].pb)));
  role='host';me=null;}
-// 3 對答卡：各自為營普通題可用、簡單題不行；組隊普通題不行
-{const sv=S;S={solo:true,phase:'play'};const so=cStages('yesno').join();S={solo:false,phase:'play'};const tm=cStages('yesno').join();S=sv;
- ok('對答卡：各自為營普通、困難、專家；組隊困難、專家',so==='0,1,2'&&tm==='1,2',[so,tm]);}
-ok('沒有獨家卡、轉場卡在陷阱卡前面',!CARDS.excl&&Object.keys(CARDS).indexOf('trans')===Object.keys(CARDS).indexOf('trap')-1&&CARDS.trans.adv);
+// 3 拿掉對答卡、禮物卡、陷阱卡、投注站；情報卡、比手畫腳卡改在作答前；新場地
+ok('沒有對答卡、禮物卡、陷阱卡、投注站',!CARDS.yesno&&!CARDS.drawC&&!CARDS.trap&&!FIELDS.bet);
+ok('情報卡、比手畫腳卡作答前出',CARDS.intel.when==='pre'&&CARDS.mime.when==='pre');
+ok('沒有獨家卡、轉場卡是進階卡',!CARDS.excl&&CARDS.trans.adv);
+ok('月老廟、民調中心',!!FIELDS.yue&&!!FIELDS.poll&&FIELDS.poll.soloOnly&&FIELDS.poll.stages.join()==='3,0');
 // 4 我的玩法最多 10 組
 ok('玩法上限 10',PLAY_MAX===10);
 // 5 牌庫不夠：房間設置提醒、按設定完成跳提醒框擋下；大廳那句也指到我的自訂

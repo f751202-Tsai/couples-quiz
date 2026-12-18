@@ -17,11 +17,11 @@ def chk(pg,name):
     d=pg.evaluate(JS);print(name,'OK' if not d else d)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox'])
-    for f in ['intg','school','vote','bet','qc']:
+    for f in ['intg','school','vote','yue','poll','qc']:
       for mode in ['solo','friend']:
         pg=new(b);pg.evaluate(SET,{'mode':mode,'nb':4,'f':f});toQ(pg);pg.wait_for_timeout(4200);pg.evaluate("()=>{S.anim=null;render()}")
         tag=mode+'/'+f
-        if f in('bet','qc'):
+        if f in('qc',):
             if f=='qc':pg.evaluate("()=>{const i=S.solo?S.teams.findIndex((t,j)=>j!==S.judge):0;S.teams[i].hand=['swapQ'];S.win.done[i]=false;dispatch({type:'useCard',team:i,card:'swapQ',confirmed:true});render()}")
             chk(pg,tag+' host pre')
             for who in (["S.teams[S.judge].pa","S.teams.find((t,i)=>i!==S.judge).pa"] if mode=='solo' else ["S.teams[0].pa","S.teams[0].pb"]):
@@ -37,15 +37,15 @@ with sync_playwright() as p:
         pg.close()
 
     # 組隊、完全沒有手機：場地流程靠主持人代按
-    for f in ['bet','vote','school','intg']:
+    for f in ['yue','vote','school','intg']:
         pg=new(b,1280,800);pg.evaluate("""(f)=>{dispatch({type:'cfgMode',mode:'couple'});S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=[f,'rev','qc','market'].includes(k));dispatch({type:'cfgDone'});dispatch({type:'start'});dispatch({type:'oath'});dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});dispatch({type:'draw'});S.anim=null;S.fieldOf[S.si]=f;S.fRev[S.si]=true;
-          if(f==='bet'){S.phase='pre';S.bets={};openWindow('pre')}else{S.stage=1;S.q=0;S.order[S.si]=1;S.phase='reveal';S.teams.forEach(t=>t.base=0);dispatch({type:'confirmScore'})}render()}""",f)
+          {S.stage=1;S.q=0;S.order[S.si]=1;S.phase='reveal';S.teams.forEach(t=>t.base=0);dispatch({type:'confirmScore'})}render()}""",f)
         chk(pg,'無手機 '+f+' '+pg.evaluate("()=>S.phase"))
         if f=='intg':
             pg.evaluate("()=>{dispatch({type:'intgPick',mode:'team1a'});dispatch({type:'intgEnd'});render()}");chk(pg,'無手機 intg 偵訊後')
         pg.close()
     # 迴轉壽司店選卡、關卡結束丟牌、廟宇（主持人、手機、沒手機代按）
-    G2="""(o)=>{dispatch({type:'cfgMode',mode:o.mode});if(o.mode!=='solo')S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['sushi','temple','rev','bet'].includes(k));dispatch({type:'cfgDone'});for(let i=0;i<(o.nb||0);i++)addBot();dispatch({type:'start'});bots=[];
+    G2="""(o)=>{dispatch({type:'cfgMode',mode:o.mode});if(o.mode!=='solo')S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['sushi','temple','rev','yue'].includes(k));dispatch({type:'cfgDone'});for(let i=0;i<(o.nb||0);i++)addBot();dispatch({type:'start'});bots=[];
      S.fieldOf[0]='sushi';S.fieldUsed=[...new Set(S.fieldOf)];if(S.solo){dispatch({type:'ordDone'})}S.ack=ackNeed();dispatch({type:'oath'});S.ack=ackNeed();dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});S.anim=null;render()}"""
     for mode,nb in [('solo',4),('friend',6),('couple',0)]:
         pg=new(b,1280,800) if nb==0 else new(b);pg.evaluate(G2,{'mode':mode,'nb':nb});pg.evaluate("()=>{S.anim=null;lastPhaseAt=0;render()}")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
             pg.evaluate("()=>{asPlayer=false;render()}")
         pg.evaluate("()=>{S.teams.forEach((t,i)=>{if(S.win&&!S.win.done[i])dispatch({type:'sushiPick',team:i,card:t.hand[0]})});dispatch({type:'draw'});if(S.phase==='jintro')dispatch({type:'jdraw',force:true});S.fieldOf[S.si]='temple';S.anim=null;S.win=null;openWindow('pre');render()}")
         chk(pg,mode+' 廟宇 pre host')
-        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','drawC','punish','link','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();ui.proxy=0;render()}")
+        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','mime','punish','link','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();ui.proxy=0;render()}")
         chk(pg,mode+' 丟牌 host 代按')
         pg.evaluate("()=>{ui.trimSel={0:[0,1]};render()}");chk(pg,mode+' 丟牌 host 選好')
         if nb:

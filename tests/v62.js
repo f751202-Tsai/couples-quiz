@@ -10,21 +10,21 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;const J=S.judge;S.teams[J].hand=['king','punish','steal','double','plus'];S.teams.forEach((t,i)=>{if(i!==J&&!t.hand.length)t.hand=['swapQ']});S.win=null;openWindow('pre');
  const u=usable(J,'pre');console.log('主持人可用',['king','punish','steal'].every(c=>u.includes(c))?'✓':'✗',u.join(','),'| 雙倍卡仍不能用',!u.includes('double')?'✓':'✗');
  D({type:'useCard',team:J,card:'punish'});console.log('主持人用懲罰卡',(S.punish||[]).some(p=>p.by===J)?'✓':'✗')}
-// v65：抽牌卡、主持人得分照難度、主持人卡上限 4
+// v65：主持人得分照難度、主持人卡上限 4
 {const setup=()=>{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<6;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true})};
- setup();const i=S.teams.findIndex((t,j)=>j!==S.judge);S.teams.forEach((t,j)=>t.score=j===i?0:5);S.teams[i].hand=['drawC'];S.deck=['plus','double','swapQ'];S.win=null;openWindow('pre');const d0=S.deck.length;D({type:'useCard',team:i,card:'drawC'});
- console.log('抽牌卡（最低分）抽 2 張',S.teams[i].hand.length===2&&S.deck.length===d0-2?'✓':'✗');
- setup();const k=S.teams.findIndex((t,j)=>j!==S.judge);S.teams.forEach((t,j)=>t.score=j===k?5:0);S.teams[k].hand=['drawC'];S.deck=['plus','double'];S.win=null;openWindow('pre');D({type:'useCard',team:k,card:'drawC'});console.log('抽牌卡（不是最低分）抽 1 張',S.teams[k].hand.length===1?'✓':'✗');
- setup();const m=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[m].hand=['drawC'];S.deck=[];S.win=null;openWindow('pre');const gw=guardWhy(m,'drawC');console.log('牌堆空了不能用',!usable(m,'pre').includes('drawC')&&gw&&gw[0]==='gwDeckEmpty'?'✓':'✗');
+ setup();
+ 
+ 
+ 
  for(const st of [3,0]){setup();S.stage=st;const J=S.judge;S.teams[J].hand=['judgeC'];S.win=null;openWindow('pre');D({type:'useCard',team:J,card:'judgeC'});
   S.teams.forEach((t,j)=>{t.base=j===J?0:SP[st]});applyScores();const tj=S.teams[J];console.log(sn(st),'主持人有人猜中 +',tj.jh,tj.jh===SP[st]?'✓':'✗','主持人卡',tj.jb,'(6人猜中→上限4)',tj.jb===4?'✓':'✗')}
- S.phase='config';S.cfg.cards.n.drawC=0;const a=dealPlan().reserve;S.cfg.cards.n.drawC=2;const b=dealPlan().reserve;console.log('抽牌卡防呆：2 張抽牌卡要多留 4 張',b-a===4?'✓':'✗')}
+ }
 // v67：用過的牌進棄牌堆，牌堆抽完才洗回來
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<3;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;
- const i=S.teams.findIndex((t,j)=>j!==S.judge);S.deck=[];S.discard=[];S.teams[i].hand=['double','drawC'];S.win=null;openWindow('pre');
+ const i=S.teams.findIndex((t,j)=>j!==S.judge);S.deck=[];S.discard=[];S.teams[i].hand=['double'];S.win=null;openWindow('pre');
  D({type:'useCard',team:i,card:'double'});console.log('用過的卡進棄牌堆',S.discard.includes('double')?'✓':'✗');
- const h0=S.teams[i].hand.length;D({type:'useCard',team:i,card:'drawC'});
- console.log('牌堆空了→洗回用過的牌再抽',S.teams[i].hand.length>=1&&S.teams[i].hand.includes('double')||S.teams[i].hand.includes('drawC')?'✓':'✗',JSON.stringify(S.teams[i].hand),'牌堆',S.deck.length,'棄牌',S.discard.length,'紀錄',(S.log||[]).some(e=>e.k==='reshuf')?'✓':'✗');
+ 
+ 
  S.deck=['plus'];S.discard=['swapQ'];const c=drawOne();console.log('牌堆還有牌時不洗',c==='plus'&&S.discard.length===1?'✓':'✗')}
 // v68：座位排序
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});const P=['solo1aaa','solo2bbb','solo3ccc','solo4ddd'];P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));D({type:'start'});
@@ -70,7 +70,7 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  const vo=view(S.teams[o].pa);console.log('被搶的人看到「正在挑」',/正在挑/.test(vo)?'✓':'✗');
  D({type:'stealTake',team:i,card:'king',pid:S.teams[i].pa},true);console.log('挑到指定的牌',S.teams[i].hand.includes('king')&&!S.teams[o].hand.includes('king')&&!S.steal?'✓':'✗');
  console.log('一回合只能用一次搶奪卡',!usable(i,'pre').includes('steal')&&guardWhy(i,'steal')[0]==='gwUsedQ'?'✓':'✗');
- setup();const a=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[a].hand=['drawC','drawC'];S.deck=['plus','plus','plus'];S.win=null;openWindow('pre');D({type:'useCard',team:a,card:'drawC'});console.log('一回合只能用一次抽牌卡',!usable(a,'pre').includes('drawC')?'✓':'✗');}/* 12-16：獨家卡拿掉，獨家卡的測試刪除 */
+ }/* 12-16：獨家卡拿掉；12-18：禮物卡（抽牌卡）拿掉，這兩個的測試刪除 */
 // v73：挑戰清單
 {global.AUTOMAP=false;AUTOACK=false;for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});const P=['m1aaaa','m2bbbb','m3cccc'];P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));D({type:'start'});
  const by=S.ordBy;D({type:'ordDone',pid:by},true);P.forEach(p=>D({type:'ack',pid:p},true));D({type:'oath',pid:by},true);const C=()=>ctrlPid();
@@ -94,7 +94,7 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  S.stage=1;S.phase='reveal';S.jShown=true;const i=S.teams.findIndex((t,j)=>j!==S.judge);const t=S.teams[i];t.link=true;t.base=3;S.judged={};S.judged[i]=true;
  console.log('連線卡：自己答對時也能判連線',linkPend(i)?'✓':'✗');
  t.linkJ=true;S.judged['l'+i]=true;console.log('連線卡：答對＋連線成功都算',linkOn(i)?'✓':'✗');
- S.phase='answering';S.jready=true;S.ynHold={by:i,team:false,id:0};const ap=answerers()[0];console.log('對答卡暫停時不能按寫好了',D({type:'ansDone',pid:ap,text:'x'},true)===false||!(S.done2||[]).includes(ap)?'✓':'✗');S.ynHold=null;}
+ }
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgDone'});
  D({type:'joinSlot',pid:'pxyz0001',name:'A',team:0,slot:'a'},true);D({type:'joinSpec',pid:'pxyz0001',name:'A'},true);
  console.log('坐到觀眾區會離開隊伍',S.teams[0].pa===null&&S.specs.includes('pxyz0001')?'✓':'✗');

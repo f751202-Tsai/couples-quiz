@@ -9,14 +9,13 @@ const team=(stage)=>{for(const k in store)delete store[k];role='host';asPlayer=f
  ['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=stage;S.si=S.order.indexOf(stage);D({type:'draw'});S.teams.forEach((t,i)=>t.score=[6,4,2][i])};
 const go=()=>{for(let i=0;i<NT();i++)if(S.win&&S.win.sel&&S.win.can[i]&&S.win.sel[i]==null)D({type:'done',team:i});if(S.win&&S.win.none&&!S.rev)D({type:'winTimeout'});};
 // ---- pre-window cards (team) ----
-for(const [c,tg,st] of [['swapQ',undefined,1],['swapP',1,1],['storm',undefined,1],['double',undefined,1],['friend',1,1],['punish',undefined,1],['steal',1,1],['king',undefined,1]]){
- team(st);S.teams[0].hand=[c,'plus'];S.teams[1].hand=['intel','yesno'];S.win=null;openWindow('pre');
+for(const [c,tg,st] of [['swapQ',undefined,1],['swapP',1,1],['storm',undefined,1],['double',undefined,1],['friend',1,1],['punish',undefined,1],['steal',1,1],['king',undefined,1],['intel',undefined,1],['mime',undefined,1]]){
+ team(st);S.teams[0].hand=[c,'plus'];S.teams[1].hand=['intel','mime'];S.win=null;openWindow('pre');
  check('作答前 '+c,()=>D({type:'useCard',team:0,card:c,target:tg,text:c==='king'?'自訂題':undefined}))}
 team(1);S.teams[2].hand=['steal'];S.teams[1].hand=['intel','king'];S.win=null;openWindow('pre');check('搶奪卡（最低分自己挑）',()=>D({type:'useCard',team:2,card:'steal',target:1,take:'king'}));
 team(1);S.teams[0].hand=['steal'];S.teams[1].hand=['intel'];S.win=null;openWindow('pre');D({type:'useCard',team:0,card:'steal',target:1});check('搶奪卡：對方選牌',()=>D({type:'stealGive',team:1,card:'intel'}));
 // ---- flow (team, normal stage) ----
 team(1);S.teams.forEach(t=>t.hand=['double']);S.win=null;openWindow('pre');for(let i=0;i<NT()-1;i++)D({type:'done',team:i});check('開始作答（最後一隊決定不出）',()=>{D({type:'done',team:NT()-1});if(S.win&&S.win.none&&!S.rev)D({type:'winTimeout'});});D({type:'done',team:NT()-1});if(S.win&&S.win.none&&!S.rev)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'});['pid0bx','pid1bx','pid2bx'].forEach(p=>D({type:'written',pid:p,text:'a'},true));
-for(const c of['intel','yesno','mime']){S.teams[0].hand=[c];check('作答中 '+c,()=>D({type:'useAns',team:0,card:c}))}
 check('結束作答',()=>D({type:'endAnswer'}));D({type:'endAnswer'});
 check('揭曉下一個',()=>D({type:'revealNext'}));check('揭曉指定',()=>D({type:'revealAns',pid:'pid1bx'}));
 check('給分',()=>D({type:'setBase',team:0,v:2}));D({type:'setBase',team:0,v:2});
@@ -38,8 +37,7 @@ const solo=st=>{for(const k in store)delete store[k];role='host';asPlayer=false;
  ['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=st;S.si=S.order.indexOf(st);D({type:'draw'})};
 solo(0);{const u=S.teams.map((_,i)=>i).find(i=>i!==S.judge&&i!==nextJ(1));S.teams[u].hand=['swapP'];S.win=null;openWindow('pre');check('各自為營 換人卡（跳主持人）',()=>D({type:'useCard',team:u,card:'swapP'}))}
 solo(2);go();if(S.phase==='qconf')D({type:'qcGo'});check('各自為營 主持人寫好了',()=>D({type:'judgeDone',pid:S.teams[S.judge].pa,text:'答'},true));
-D({type:'judgeDone',pid:S.teams[S.judge].pa,text:'答'},true);S.teams[1].hand=['yesno','intel'];
-check('各自為營 對答卡',()=>D({type:'useAns',team:1,card:'yesno',text:'猜'}));check('各自為營 情報卡',()=>D({type:'useAns',team:1,card:'intel'}));
+D({type:'judgeDone',pid:S.teams[S.judge].pa,text:'答'},true);
 D({type:'answer',pid:S.teams[1].pa,text:'x'},true);AUTOJ=false;D({type:'endAnswer'});AUTOJ=true;
 const J=S.teams[S.judge].pa;check('主持人公布自己的答案',()=>D({type:'jShow',pid:J},true));D({type:'jShow',pid:J},true);check('主持人手機 公布(🔍)',()=>D({type:'revealAns',pid:J,who:S.teams[1].pa},true));
 check('主持人手機 給分',()=>D({type:'setBase',pid:J,team:1,v:3},true));
@@ -47,7 +45,7 @@ D({type:'setBase',pid:J,team:1,v:3},true);check('主持人手機 確認得分',(
 const dd=undoStack.length;D({type:'confirmScore',pid:J},true);D({type:'undo',pid:J},true);rows.push({name:'主持人手機按「復原」',changed:'',restored:S.phase==='reveal'?'✓':'✗ '+S.phase,stack:undoStack.length===dd?'✓':'✗'});
 D({type:'undo',pid:S.teams[(S.judge+1)%NT()].pa},true);rows.push({name:'非主持人不能按復原',changed:'',restored:S.phase==='reveal'?'✓':'✗',stack:undoStack.length===dd?'✓':'✗'});
 // timer after undo
-team(1);go();if(S.phase==='qconf')D({type:'qcGo'});['pid0bx','pid1bx','pid2bx'].forEach(p=>D({type:'written',pid:p,text:'a'},true));tickFor(5000);S.teams[0].hand=['intel'];D({type:'useAns',team:0,card:'intel'});tickFor(2000);D({type:'undo'});const l0=S.timer.left;tickFor(3000);
+team(1);go();if(S.phase==='qconf')D({type:'qcGo'});['pid0bx','pid1bx','pid2bx'].forEach(p=>D({type:'written',pid:p,text:'a'},true));tickFor(5000);D({type:'endAnswer'});tickFor(2000);D({type:'undo'});const l0=S.timer.left;tickFor(3000);
 rows.push({name:'作答中復原後倒數繼續',changed:'',restored:S.timer.left<l0&&S.timer.running?'✓':'✗',stack:''});
 console.table(rows);
 team(0);go();if(S.phase==='qconf')D({type:'qcGo'});D({type:'pick',pid:'pid0ax',v:'a'},true);D({type:'pick',pid:'pid0bx',v:'a'},true);D({type:'endAnswer'});
@@ -70,8 +68,6 @@ AUTOJ=false;solo(1);S.phase='stageIntro';S.win=null;check('各自為營 抽題�
 team(0);go();if(S.phase==='qconf')D({type:'qcGo'});['a','b'].forEach(s=>D({type:'pick',pid:'pid1'+s+'x',v:'a'},true));D({type:'endAnswer'});S.teams[1].hand=['plus','plus'];D({type:'confirmScore'});check('加分卡（一題限一次）',()=>D({type:'useCard',team:1,card:'plus'}));
 D({type:'useCard',team:1,card:'plus'});D({type:'undo'});rows.push({name:'加分卡退回後可再用',changed:'',restored:usable(1,'post').includes('plus')?'✓':'✗',stack:''});AUTOJ=true;console.table(rows.slice(-3));
 team(1);S.teams[0].hand=['king','plus'];S.win=null;openWindow('pre');D({type:'kingStart',team:0,pid:'pid0ax'},true);check('國王發動中→送出題目',()=>D({type:'useCard',team:0,card:'king',text:'題',pid:'pid0ax'},true));console.table(rows.slice(-1));
-{const P=['solo1aaa','solo2bbb','solo3ccc'];for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=1;S.si=S.order.indexOf(1);D({type:'draw'});S.teams.forEach(t=>t.hand=['yesno']);for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.win&&S.win.none&&!S.rev)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'});const J=S.teams[S.judge].pa,g=(S.judge+1)%3;D({type:'judgeDone',pid:J,text:'x'},true);D({type:'ynStart',team:g,pid:S.teams[g].pa},true);
-check('對答卡發動中→送出猜測',()=>D({type:'useAns',team:g,card:'yesno',text:'y',pid:S.teams[g].pa},true));console.table(rows.slice(-1))}
 {const P=['solo1aaa','solo2bbb','solo3ccc'];for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});P.forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));D({type:'start'});
 check('主持人順序：調整順序',()=>D({type:'ordMove',qi:0,v:1}));
 check('主持人順序：往上移（最後一位）',()=>D({type:'ordMove',qi:S.jorder.length-1,v:-1}));
@@ -82,13 +78,6 @@ team(1);S.teams[0].hand=['double'];S.win=null;openWindow('pre');D({type:'done',t
 check('按了不用了→從卡片分頁點卡（自動回到選卡）',()=>D({type:'reopenWin',team:0}));
 D({type:'reopenWin',team:0});check('回到選卡→再按不用了',()=>D({type:'done',team:0}));
 
-// v65：抽牌卡
-team(1);S.teams[0].hand=['drawC'];S.deck=['plus','double','swapQ'];S.win=null;openWindow('pre');
-check('抽牌卡（抽牌、牌堆）',()=>D({type:'useCard',team:0,card:'drawC'}));
-
-// v67：牌堆抽完，洗回用過的牌
-team(1);S.teams[0].hand=['drawC'];S.deck=[];S.discard=['plus','double'];S.win=null;openWindow('pre');
-check('牌堆空→洗回用過的牌再抽',()=>D({type:'useCard',team:0,card:'drawC'}));
 
 // v68：押 2 人
 {for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});['s1aaaa','s2bbbb','s3cccc','s4dddd','s5eeee'].forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=0;S.win=null;D({type:'draw'});D({type:'jdraw',force:true});S.win=null;S.phase='pre';D({type:'startAnswer'});
