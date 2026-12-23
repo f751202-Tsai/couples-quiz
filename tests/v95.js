@@ -79,21 +79,10 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
 {fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
  fresh('solo');ok('各自為營逆轉之丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
-// 14. 12-08q：翻開覆蓋之前的加分卡列成（無效）；之後的照算
-{fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]='qc';S.teams.forEach(t=>t.score=5);S.win=null;
- S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=i===1?0:2;S.judged[i]=1});S.teams[0].hand=['plus'];S.teams[2].hand=['plus'];S.teams[1].hand=['nullify'];D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});
-D({type:'useCard',team:0,card:'plus'});D({type:'useCard',team:1,card:'nullify'});D({type:'useCard',team:2,card:'plus'});
- for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'});
- const it=settleItems(0).map(x=>x[0]).join(' ');ok('之前的加分卡列成（無效）',/加分卡（無效）/.test(it),it);const it2=settleItems(2).map(x=>x[0]).join(' ');ok('之後的加分卡照算',S.teams[2].gained>0&&!/加分卡（無效）/.test(it2.split('翻開覆蓋')[1]||''),it2+' / '+S.teams[2].gained)}
 {fresh('friend');ok('組隊失業補助寫隊伍',fds('dole').includes('最少的隊伍'));fresh('solo');ok('各自為營失業補助寫人',fds('dole').includes('最少的人（同分'));S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
 {const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f',pq:2,pa:1});ok('手機的個人資料不會被濾掉',a.g==='f'&&a.pq===2&&a.pa===1,JSON.stringify(a))}
-{fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];toFirstQ();const o=S.teams.map((t,i)=>i).filter(i=>i!==S.judge);
- S.teams.forEach(t=>{t.base=0;t.link=false});S.teams[o[0]].base=2;const linkI=o[1];S.teams[linkI].link=true;
- ok('只靠連線卡得分不算答對（獨家卡）',!rightNow(linkI)&&rightNow(o[0]));S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.teams[linkI].hand=['plus'];
- ok('只靠連線卡得分不能用加分卡',!usable(linkI,'post').includes('plus'));ok('程式不再把連線卡算進答對',!/linkOn/.test(rightNow.toString()))}
 {globalThis.__NOFIELDS=false;fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]='rev';S.fRev[S.si]=true;S.teams.forEach((t,i)=>t.score=i===0?1:5);S.win=null;
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=2;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post'){for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'})}
  const e=(S.log||[]).filter(x=>x.k==='rev');ok('逆轉之丘有自己的紀錄',e.length===1&&(e[0].d.l||[]).length===1,JSON.stringify(e)+curField());globalThis.__NOFIELDS=true}
-ok('組隊翻開覆蓋說明沒有獨家卡',!CARDS.nullify.zh.d.includes('獨家卡'));

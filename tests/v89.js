@@ -19,31 +19,15 @@ function finish(){let g=0;
   else break}
  return S.phase}
 const FK=FIELD_KEYS;let fails=[],nOk=0,skip=[];
-for(const mode of ['friend','solo'])for(const a of FK)for(const b of FK){if(a===b)continue;
- try{newGame(mode,mode==='solo'?5:6,[a,b]);toFirstQ();
-  /* 把這關排成 a、讓 b 當備用；用到卡前先做 a 的事 */
-  S.order[S.si]=1;S.stage=1;S.q=0;const st=S.stage;S.order=S.order.slice(0,S.si+1);S.fieldOf=S.fieldOf.slice(0,S.si+1);S.fieldOf[S.si]=a;S.fRev[S.si]=true;S.fieldUsed=[...new Set(S.fieldOf.filter(Boolean))];S.fieldPool=[a,b];S.fieldsOn=true;
-  if(!fieldOK(a,st)||!fieldOK(b,st)){skip.push(mode+':'+a+'→'+b);continue}
-  const i=S.teams.findIndex((t,j)=>!(S.solo&&j===S.judge));S.teams[i].hand=['trans','plus'];S.teams[i].score=4;S.win=null;openWindow('pre');
-  D({type:'useCard',team:i,card:'trans'});
-  if(curField()!==b){fails.push(mode+':'+a+'→'+b+' 沒換成功 '+JSON.stringify(guardWhy(i,'trans')));continue}
-  if(usable(i,'pre').includes('plus'))D({type:'useCard',team:i,card:'plus'});
+for(const mode of ['friend','solo'])for(const a of FK){
+ try{newGame(mode,mode==='solo'?5:6,[a]);toFirstQ();
+  /* 把這關排成 a；用加分卡、懲罰卡後走到本題得分 */
+  S.order[S.si]=1;S.stage=1;S.q=0;const st=S.stage;S.order=S.order.slice(0,S.si+1);S.fieldOf=S.fieldOf.slice(0,S.si+1);S.fieldOf[S.si]=a;S.fRev[S.si]=true;S.fieldUsed=[...new Set(S.fieldOf.filter(Boolean))];S.fieldPool=[a];S.fieldsOn=true;
+  if(!fieldOK(a,st)){skip.push(mode+':'+a);continue}
+  const ids=S.teams.map((t,j)=>j).filter(j=>!(S.solo&&j===S.judge));S.teams[ids[0]].hand=['plus'];S.teams[ids[1]].hand=['punish'];S.teams[ids[0]].score=4;S.win=null;openWindow('pre');
+  D({type:'useCard',team:ids[0],card:'plus'});if(usable(ids[1],'pre').includes('punish'))D({type:'useCard',team:ids[1],card:'punish'});
   const ph=finish();nOk++;
-  if(ph!=='result')fails.push(mode+':'+a+'→'+b+' 卡在 '+ph+' fsWait='+(ph==='fstep'?fsWait():''));
-  else{const tot=S.teams.map(t=>t.gained);if(tot.some(x=>typeof x!=='number'||isNaN(x)))fails.push(mode+':'+a+'→'+b+' 分數 NaN')}
- }catch(e){fails.push(mode+':'+a+'→'+b+' 錯誤 '+String(e).slice(0,120))}}
-ok('中途用轉場卡換掉場地，每一種組合都能走到本題得分（'+nOk+' 種）',!fails.length,fails.slice(0,12).join(' | '));console.log('這關難度不能用而略過：',skip.length);
-// 轉場卡張數嚴格控管：不能超過備用場地數
-{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'friend'});S.cfg.fields.on=true;S.cfg.cards.on=true;
- FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['rev','bid','market','school','intg','yue'].includes(k));D({type:'cfgField',card:'dole'});D({type:'cfgField',card:'dole'});
- for(let i=0;i<8;i++)D({type:'cfgCardN',card:'trans',v:1});const m=cfgTransMax();
- ok('設定：轉場卡最多 '+m+' 張（6 個場地、'+cfgStages().length+' 關）',S.cfg.cards.n.trans===m&&m===6-cfgStages().length,S.cfg.cards.n.trans);
- FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['rev','bid','market','school'].includes(k));D({type:'cfgField',card:'dole'});D({type:'cfgField',card:'dole'});
- ok('少勾場地後轉場卡自動減少',S.cfg.cards.n.trans===cfgTransMax(),S.cfg.cards.n.trans+'/'+cfgTransMax());
- FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['rev','bid','market','school','intg','yue'].includes(k));D({type:'cfgField',card:'dole'});D({type:'cfgField',card:'dole'});for(let i=0;i<8;i++)D({type:'cfgCardN',card:'trans',v:1});
- D({type:'cfgDone'});for(let k=0;k<6;k++)addBot();D({type:'start'});bots=[];const T=S.deckDef.trans|0;
- /* 每一關都用一張轉場卡，全部都要換得了 */
- let used=0,bad=[];toFirst();for(let s=0;s<S.order.length&&used<T;s++){const i=0;S.teams[i].hand=['trans'];S.teams[i].score=3;S.win=null;if(S.phase!=='pre'){bad.push('phase '+S.phase);break}openWindow('pre');const g=guardWhy(i,'trans');if(g){bad.push('第'+(s+1)+'關 '+JSON.stringify(g));break}D({type:'useCard',team:i,card:'trans'});used++;
-  finish();if(S.phase==='result'){S.qNum=S.counts[S.stage]-1;D({type:'next'});let gg=0;while(!['pre','final'].includes(S.phase)&&gg++<12){S.ack=ackNeed().slice();const ph=S.phase;if(S.win&&['sushi','trim'].includes(S.win.kind)){D({type:'winTimeout'});continue}if(ph==='stageEnd')D({type:S.endStep||!S.cardsOn?'nextStage':'mapNext'});else if(ph==='field')D({type:'fieldGo'});else if(ph==='deal')D({type:'stageIntro'});else if(ph==='stageIntro')D({type:'draw'});else if(ph==='jintro')D({type:'jdraw',force:true});else if(ph==='map')D({type:'mapNext'});else D({type:'next'})}}}
- ok('牌庫 '+T+' 張轉場卡，每張都換得了',!bad.length&&used===T,bad.join()+' used '+used)}
-function toFirst(){D({type:'oath'});D({type:'deal'});D({type:'mapNext'});S.ack=ackNeed().slice();D({type:'deal'});if(S.phase==='field'){S.ack=ackNeed().slice();D({type:'fieldGo'})}if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}if(S.win&&S.win.kind==='sushi')D({type:'winTimeout'});D({type:'draw'})}
+  if(ph!=='result')fails.push(mode+':'+a+' 卡在 '+ph+' fsWait='+(ph==='fstep'?fsWait():''));
+  else{const tot=S.teams.map(t=>t.gained);if(tot.some(x=>typeof x!=='number'||isNaN(x)))fails.push(mode+':'+a+' 分數 NaN')}
+ }catch(e){fails.push(mode+':'+a+' 錯誤 '+String(e).slice(0,120))}}
+ok('每個場地＋加分卡、懲罰卡都能走到本題得分（'+nOk+' 種）',!fails.length,fails.slice(0,12).join(' | '));console.log('這關難度不能用而略過：',skip.length);

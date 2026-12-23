@@ -17,7 +17,6 @@ for(const mode of ['friend','solo']){fresh(mode);D({type:'cfgDone'});for(let i=0
   if(st%3===0)roundTrip().forEach(x=>bad.add(x))}
  ok(mode+'：手機收到的狀態沒有被丟掉的值',!bad.size,[...bad].slice(0,8).join(' '))}
 // 好友卡：是／不是 的選擇手機看得到
-{const s={fpicks:{pabcdefgh1:'y',pabcdefgh2:'n',pabcdefgh3:'a'}};const c=cleanState({...stateFor(null),...s});ok('好友卡 是／不是 會傳到手機',c.fpicks.pabcdefgh1==='y'&&c.fpicks.pabcdefgh2==='n',JSON.stringify(c.fpicks))}
 // 各自為營大廳：設定 5 人，一開始就排 5 個座位；手機沒有開始鈕
 {globalThis.__ALLOWEMPTY=false;fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();role='host';render();const v=appEl.innerHTML;
  ok('房主畫面寫 5 人遊戲、5 個座位',v.includes('5 人遊戲')&&(v.match(/class="team"/g)||[]).length>=5);ok('還沒坐滿開始鈕是灰的',/<button class="big" disabled>還差 1 人/.test(v));
@@ -36,22 +35,13 @@ for(const on of [true,false]){fresh('friend');if(!on)D({type:'cfgSwapRoles'});D(
 // 12-09b
 {const keep=globalThis.__DEFPRESET;delete globalThis.__DEFPRESET;for(const k in store)delete store[k];startHost(false);ok('第一次開房是基本設定',S.cfg.preset==='basic'&&S.cfg.cards.advOn===false&&!S.cfg.fields.on&&!S.cfg.st[2].on);globalThis.__DEFPRESET=keep}
 {fresh('solo');D({type:'cfgPreset',mode:'basic'});ok('快速設定亮著',S.cfg.preset==='basic');D({type:'cfgCount',stage:0,v:-1});ok('改題數後模式不變（各模式自己記住題數）',S.cfg.preset==='basic');D({type:'cfgPreset',mode:'basic'});D({type:'cfgCards'});ok('關卡片後不再亮',S.cfg.preset===null)}
-ok('各自為營主持人可以用懲罰卡',JUDGE_OK.includes('punish')&&(()=>{const so=S.solo;S.solo=true;const r=!cdl('punish').includes('不能用');S.solo=so;return r})());
+ok('各自為營主持人不能用懲罰卡（2026-12-23 改）',!JUDGE_OK.includes('punish')&&(()=>{const so=S.solo;S.solo=true;const r=cdl('punish').includes('主持人不能用');S.solo=so;return r})());
 ok('比手畫腳只有一種寫法',!require('fs').readFileSync(process.env.HTML,'utf8').includes('比手劃腳'));
 {fresh('friend');LANG='fr';ok('法文組隊壽司店寫每隊',fds('sushi').includes('chaque équipe'));fresh('solo');ok('法文各自為營偵訊室寫 juge',fds('intg').includes('le juge'));LANG='zh'}
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];const p=S.teams[(S.judge+1)%8].pa;S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.jready=true;S.pick3={[p]:'t3'};S.bet2={[p]:true};S.pick2={[p]:'t2'};D({type:'betMode',pid:p,v:1});ok('切回單押：第 3 個也清掉',!(S.pick3||{})[p]);
  S.phase='reveal';const r=dispatch({type:'away',pid:p,sec:5},true);ok('公布答案時不算離開畫面',!(S.away||{})[p])}
 // 12-16：獨家卡拿掉了（原本 12-09c 的獨家卡測試刪除）
 ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.test(x.d+x.dS)));
-// 12-09d：第二張翻開覆蓋的卡作廢第一張之後出的加分卡
-{fresh('solo');D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];S.stage=1;S.order[S.si]=0;S.q=0;S.phase='post';
- const j=S.judge,x=(j+1)%5,y=(j+2)%5,z=(j+3)%5;S.teams.forEach((t,i)=>{perQ(t);t.score=i===x?0:5});S.teams[x].base=2;
- S.nullify={by:y,bys:[y],was:{}};S.teams[x].bonus=1;
- ok('第一張之後有加分，可以再出翻開覆蓋',guardWhy(z,'nullify')===null,JSON.stringify(guardWhy(z,'nullify')));
- S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.teams[z].hand=['nullify'];D({type:'useCard',team:z,card:'nullify',pid:S.teams[z].pa});
- ok('第二張翻開覆蓋生效',S.nullify&&S.nullify.by===z&&S.nullify.bys.length===2&&S.teams[x].bonus===0,JSON.stringify(S.nullify));
- applyScores();const it=S.settle.it[x];ok('第二張之後：加分卡作廢',S.teams[x].gained===0&&it.filter(e=>e.c==='plus').every(e=>e.x),JSON.stringify(it))
- ok('沒有新的加分就不能再出',(()=>{S.settle=null;S.phase='post';S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};S.nullify={by:z,bys:[y,z],was:{}};S.teams.forEach(t=>{t.bonus=0});S.teams[z].hand=['nullify'];return guardWhy(z,'nullify')!==null})())}
 {fresh('solo');D({type:'cfgAdd',stage:2,text:'測試專家',ctype:'each'});const q=S.cfg.st[2].custom.slice(-1)[0];ok('自訂專家題 1 個 2 分、最多 6 分',q.each&&q.unit===2&&q.max===6,JSON.stringify(q));
  D({type:'cfgAdd',stage:1,text:'測試困難',ctype:'each'});const q2=S.cfg.st[1].custom.slice(-1)[0];ok('自訂困難題 1 個 1 分、最多 3 分',q2.max===3&&(q2.unit|0)<=1);
  ui.qopen={2:true};ui.wzSub='bank';render();ok('專家題選項寫 1 個 2 分',appEl.innerHTML.includes('答對 1 個 2 分（最多 6 分）'))}
@@ -74,10 +64,6 @@ ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.t
 {fresh('solo');D({type:'cfgSoloN',v:3});const before=S.cfg.st[0].count;const f=fairFix(3);if(f&&f.up)D({type:'fairFix',mode:'up'});else D({type:'cfgCountSet',stage:0,v:before+1});
  ok('按「改成 n 題」：題數不再自動、模式不變',S.cfg.countAuto===false&&S.cfg.preset!==null);
  store[CFG_KEY]=JSON.stringify({mode:'couple',st:[{on:true,count:3}]});ok('舊存檔沒有記快速設定：不亮按鈕',loadCfg().preset===null)}
-{fresh('solo');D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.stage=1;S.order[S.si]=1;S.q=0;S.phase='post';S.win={kind:'post',done:S.teams.map(()=>false),used:S.teams.map(()=>false)};
- const j=S.judge,x=(j+1)%4;S.teams.forEach(t=>{perQ(t);t.score=3});S.incense={by:x,team:x};
- const anyIt=scorePass().it.some(L=>L.some(e=>e.d));S.teams[(j+2)%4].hand=['nullify'];
- ok('只有場地／頭香加分時也能出翻開覆蓋',!anyIt||guardWhy((j+2)%4,'nullify')===null,JSON.stringify(guardWhy((j+2)%4,'nullify'))+' it:'+anyIt)}
 ok('出櫃題搬到簡單題（歡樂題）',BANKS.friend[3].some(q=>/有機會出櫃/.test(q.zh)&&q.adv)&&BANKS.friend[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone)&&BANKS.solo[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone))
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});render();const cap=soloCap();ok('大廳超過 5 個座位分兩排平均',new RegExp('class="setup" style="--n:'+(cap<=5?cap:Math.ceil(cap/2))+'"').test(appEl.innerHTML),cap);
  undoStack.push(JSON.stringify(S));D({type:'undo'});ok('上一步後機器人等 5 秒',botWaitUntil>performance.now()+4000)}

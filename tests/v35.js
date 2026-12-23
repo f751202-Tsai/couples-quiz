@@ -1,4 +1,0 @@
-LANG='zh';const solo=(n,st)=>{for(const k in store)delete store[k];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<n;k++)D({type:'joinSolo',pid:'solo'+k+'xyz',name:'P'+k,av:'a1'},true);['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=st;S.si=S.order.indexOf(st);D({type:'draw'})};
-solo(4,1);S.teams.forEach(t=>t.hand=['judgeC','swapP']);S.win=null;openWindow('pre');const o=(S.judge+2)%4;console.log('before: other can swapP',usable(o,'pre').includes('swapP'));
-D({type:'useCard',team:S.judge,card:'judgeC'});console.log('after judgeC: nobody can swapP',S.teams.every((t,i)=>!usable(i,'pre').includes('swapP')),'| phone reason',view(S.teams[o].pa).includes('主持人卡已使用，這題不能換人'));
-D({type:'useCard',team:o,card:'swapP'});console.log('forced attempt rejected, judge unchanged:',S.judgeBonus.by===S.judge);

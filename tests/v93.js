@@ -36,25 +36,17 @@ function toIntro(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({typ
  dispatch({type:'sushiPick',team:0,card:t.hand[0],pid:t.pb},true);ok('被猜者不能選',!S.win.done[0]);
  dispatch({type:'sushiPick',team:0,card:t.hand[0],pid:t.pa},true);ok('猜題者可以選',S.win.done[0]);
  const c=client(t.pa);ok('手機收得到選卡視窗',c&&c.win&&c.win.kind==='sushi')}
-// 4. 題目中途用轉場卡換成壽司店：立刻選卡，選完回到出卡時間
-{newGame('friend',6,{only:['sushi','rev','bid','market','school']});toFirstQ();S.fieldOf[S.si]='rev';S.fieldUsed=[...new Set(S.fieldOf)];S.fieldPool=['rev','bid','market','school','sushi'];S.sushiDone=[];
- const i=0;S.teams[i].hand=['trans','drawC'];S.win=null;openWindow('pre');
- for(let k=0;k<40;k++){D({type:'useCard',team:i,card:'trans'});if(curField()==='sushi')break;D({type:'undo'})}
- ok('換成壽司店',curField()==='sushi');ok('立刻進入選卡',S.win&&S.win.kind==='sushi');ok('動畫：換場地 → 抽牌',S.anim&&S.anim.k==='field'&&S.anim.then&&S.anim.then.k==='sushiDraw');
- ok('選卡時不能開始作答',D({type:'startAnswer'})===undefined&&S.phase==='pre');
- D({type:'winTimeout'});ok('選完回到作答前的出卡時間',S.win&&S.win.kind==='pre',JSON.stringify(S.win))}
-// 5. 扭蛋：兩隊以上答對才抽；翻開覆蓋也照抽
-function gachaCase(right,nul){newGame('friend',6,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';toIntro();D({type:'winTimeout'});D({type:'draw'});
- const h0=S.teams.map(t=>t.hand.length);S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=right.includes(i)?2:0;S.judged[i]=1});if(nul)S.nullify={by:2};
+// 5. 扭蛋：兩隊以上答對才抽
+function gachaCase(right){newGame('friend',6,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';toIntro();D({type:'winTimeout'});D({type:'draw'});
+ const h0=S.teams.map(t=>t.hand.length);S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=right.includes(i)?2:0;S.judged[i]=1});
  D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
  const got=S.teams.map((t,i)=>t.hand.length-h0[i]);return got}
 {let g=gachaCase([0,1]);ok('兩隊答對：其中一隊開扭蛋 +1 張',g.filter(x=>x===1).length===1&&(g[0]===1||g[1]===1)&&g[2]===0,JSON.stringify(g));
  const an=JSON.stringify(S.anim);ok('有扭蛋動畫',an.includes('"gacha"'));ok('紀錄有扭蛋',S.log.some(e=>e.k==='gacha'));
  ok('手機收得到扭蛋動畫',JSON.stringify(client(S.teams[0].pa).anim).includes('gacha'));
- g=gachaCase([0]);ok('只有一隊答對：不抽',g.every(x=>x===0),JSON.stringify(g));
- g=gachaCase([0,2],true);ok('翻開覆蓋也照抽',g.filter(x=>x===1).length===1,JSON.stringify(g))}
+ g=gachaCase([0]);ok('只有一隊答對：不抽',g.every(x=>x===0),JSON.stringify(g));}
 // 6. 手牌上限：每關結束超過 5 張先丟到剩 5 張，再抽這關結束的牌
-{newGame('friend',6,{only:['rev','bid','market','yue','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','link','plus','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','link','plus','mind'];/* 原本第 5 張是獨家卡（12-16 拿掉），換成加分卡 */
+{newGame('friend',6,{only:['rev','bid','market','yue','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','swapQ','plus','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','swapQ','plus','mind'];/* 原本第 5 張是獨家卡（12-16 拿掉），換成加分卡 */
  S.qNum=S.counts[S.stage]-1;S.phase='result';const h2=S.teams[1].hand.length;D({type:'next'});
  ok('關卡結束：超過 5 張要丟牌',S.phase==='stageEnd'&&S.win&&S.win.kind==='trim',S.phase+' '+JSON.stringify(S.win));
  ok('沒超過的不用丟',S.win.done[1]===true&&S.win.done[0]===false&&S.win.done[2]===false);
@@ -65,9 +57,9 @@ function gachaCase(right,nul){newGame('friend',6,{only:['sushi','rev','bid','mar
  D({type:'winTimeout'});ok('時間到：沒丟的隨機丟',!S.win&&S.teams[2].hand.length>=5);
  ok('丟完才抽牌（第一隊 5 張 + 這關結束的抽牌）',S.teams[0].hand.length===5+(S.refill[S.stage]?S.refill[S.stage].all:0),S.teams[0].hand.length);
  ok('丟掉的卡進棄牌堆',(S.discard||[]).length>=4);ok('紀錄寫丟幾張',S.log.some(e=>e.k==='trim'))}
-// 7. 懲罰卡：沒有「扣不到改成 +1」；作答前有蓋牌的人（含出卡的人）不扣
+// 7. 懲罰卡：沒有「扣不到改成 +1」；出卡的人不扣，其他答錯的扣
 {newGame('friend',6,{only:['rev','bid','market','yue','school']});toFirstQ();S.fieldOf[S.si]='market';S.teams.forEach(t=>t.score=0);S.teams[0].hand=['punish'];S.win=null;openWindow('pre');
- D({type:'useCard',team:0,card:'punish'});ok('出懲罰卡的人自己不扣（蓋了牌）',(S.punish[0].cov||[]).includes(0));
+ D({type:'useCard',team:0,card:'punish'});ok('記下出懲罰卡的人',S.punish[0].by===0);
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=0;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
  ok('0 分扣不到也不會 +1',S.teams.every(t=>t.score===0),JSON.stringify(S.teams.map(t=>t.score)))}
 // 8. 開局發牌最多 5 張；最低分加抽預設 0
@@ -79,7 +71,7 @@ for(const mode of ['friend','solo']){newGame(mode,mode==='solo'?5:6,{only:['sush
  while(S.phase!=='final'&&g++<600){const ph=S.phase;S.ack=ackNeed().slice();
   if(S.win&&['sushi','trim'].includes(S.win.kind)){S.teams.forEach((t,i)=>{if(S.win&&!S.win.done[i]){if(S.win.kind==='sushi')D({type:'sushiPick',team:i,card:t.hand[0]});else D({type:'trimPick',team:i,mode:t.hand.map((_,k)=>k).slice(0,trimNeed(i)).join(',')})}});continue}
   if(ph==='stageIntro')D({type:'draw'});else if(ph==='jintro')D({type:'jdraw',force:true});
-  else if(ph==='pre'){S.teams.forEach((t,i)=>{const u=S.win&&usable(i,'pre').filter(c=>!CARDS[c].target&&!['king','trans','swapQ'].includes(c));if(u&&u.length&&Math.random()<.5)D({type:'useCard',team:i,card:u[0]})});if(S.win&&S.win.kind==='pre')S.win.done=S.win.done.map(()=>true);D({type:'startAnswer'})}
+  else if(ph==='pre'){S.teams.forEach((t,i)=>{const u=S.win&&usable(i,'pre').filter(c=>!CARDS[c].target&&!['swapQ'].includes(c));if(u&&u.length&&Math.random()<.5)D({type:'useCard',team:i,card:u[0]})});if(S.win&&S.win.kind==='pre')S.win.done=S.win.done.map(()=>true);D({type:'startAnswer'})}
   else if(ph==='qconf')D({type:'qcGo'});else if(ph==='answering')D({type:'endAnswer',force:true});
   else if(ph==='reveal'){if(S.solo&&!S.jShown)D({type:'jShow'});S.judged={};S.teams.forEach((t,i)=>{t.base=Math.random()<.5?1:0;S.judged[i]=1});D({type:'confirmScore'})}
   else if(ph==='fstep')D({type:'fsGo'});else if(ph==='post'){if(bwPend())D({type:'bwAuto'});else if(S.win&&!S.rev)D({type:'winTimeout'});while(S.rev)D({type:S.rev.ask?'rAuto':'rStep'})}else if(ph==='result'){if(bwPend())D({type:'bwAuto'});D({type:'next'})}

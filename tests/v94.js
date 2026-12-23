@@ -38,15 +38,3 @@ for(const [mode,ns] of [['solo',[3,4,5,6,7,8]],['friend',[2,3,4]],['couple',[2,3
  const keep=S;role='client';myPid=J.pa;let cs=client(myPid);S=cs;render();let v=appEl.innerHTML;S=keep;
  ok('公布前主持人自己的畫面也沒有答案',!v.includes('秘密答案'));ok('公布前不能判分',!/data-act="setBase"/.test(v));
  keep.jShown=true;cs=client(myPid);S=cs;render();v=appEl.innerHTML;S=keep;role='host';ok('公布後看得到、可以判',v.includes('秘密答案')&&/data-act="setBase"/.test(v))}
-// 6. 翻開覆蓋：被作廢的懲罰卡也列成（無效）
-{newGame('friend',6,{only:['rev','bid','market','bet']});toFirstQ();S.fieldOf[S.si]='market';S.teams.forEach(t=>t.score=5);S.teams[0].hand=['punish'];S.win=null;openWindow('pre');D({type:'useCard',team:0,card:'punish'});
- S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=i===1?0:2;S.judged[i]=1});S.teams[1].hand=['nullify'];D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});
- D({type:'useCard',team:1,card:'nullify'});for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'});
- const it=settleItems(1).map(x=>x[0]).join(' ');ok('被作廢的懲罰卡列成（無效）',/懲罰卡（無效）/.test(it),it)}
-// 7. 廟宇：搶到頭香後換掉廟宇，+1 還是算，而且寫成廟宇
-// 8. 中途換成壽司店：原本沒有能用的卡、傳卡後拿到能用的 → 重新問
-{newGame('friend',6,{only:['sushi','rev','bid','market','school']});toFirstQ();S.fieldOf[S.si]='rev';S.fieldUsed=[...new Set(S.fieldOf)];S.fieldPool=['rev','bid','market','school','sushi'];S.sushiDone=[];
- S.teams[0].hand=['trans'];S.teams[1].hand=[];S.teams[2].hand=['double'];S.win=null;openWindow('pre');ok('第二隊原本沒有卡、已決定',S.win.done[1]);
- for(let k=0;k<40;k++){D({type:'useCard',team:0,card:'trans'});if(curField()==='sushi')break;D({type:'undo'})}
- S.teams.forEach((t,i)=>{if(S.win&&S.win.kind==='sushi'&&!S.win.done[i])D({type:'sushiPick',team:i,card:t.hand.includes('double')?'double':t.hand[0]})});
- ok('回到出卡時間',S.win&&S.win.kind==='pre');ok('拿到能用的卡就重新問',S.teams[1].hand.some(c=>usable(1,'pre').includes(c))?S.win.done[1]===false:true,JSON.stringify(S.teams[1].hand))}

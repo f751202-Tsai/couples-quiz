@@ -29,9 +29,9 @@ function poll(n,picks){return game('solo',n,'poll',()=>{S.stage=0;S.picks={};S.p
 {const want={solo:{normal:[18,23,28,33,38,43],adv:[18,23,28,33,38,43]},team:{normal:[13,18,23],adv:[13,18,23]}};let bad=[];
  for(const m of['solo','team'])for(const k of['normal','adv']){const T=DECKS[m][k];want[m][k].forEach((w,i)=>{const sum=Object.values(T).reduce((a,v)=>a+(v[i]|0),0);if(sum!==w)bad.push([m,k,i,sum,w])})}
  ok('預設牌組總數照表',!bad.length,bad);
- ok('各自為營卡片模式 8 人：換題 8、加分 7、懲罰 7',DECKS.solo.normal.swapQ[5]===8&&DECKS.solo.normal.plus[5]===7&&DECKS.solo.normal.punish[5]===7);
- ok('組隊派對 4 隊：情報 1、比手畫腳 2、炸彈 1',DECKS.team.adv.intel[2]===1&&DECKS.team.adv.mime[2]===2&&DECKS.team.adv.bomb[2]===1);
- ok('牌組裡沒有拿掉的卡',!JSON.stringify(DECKS).match(/yesno|drawC|trap/))}
+ ok('各自為營卡片模式 8 人：換題 9、加分 7、懲罰 7（雲端卡片表）',DECKS.solo.normal.swapQ[5]===9&&DECKS.solo.normal.plus[5]===7&&DECKS.solo.normal.punish[5]===7);
+ ok('組隊派對 4 隊：情報 1、比手畫腳 3、炸彈 1（雲端卡片表）',DECKS.team.adv.intel[2]===1&&DECKS.team.adv.mime[2]===3&&DECKS.team.adv.bomb[2]===1);
+ ok('牌組裡沒有拿掉的卡',!JSON.stringify(DECKS).match(/yesno|drawC|trap|judgeC|friend|nullify|link|king|trans/))}
 // 5 舊存檔：手牌裡拿掉的卡會被清掉
 {const X={teams:[{hand:['yesno','plus','drawC']}],deck:['trap','swapQ'],discard:[],cfg:{cards:{n:{yesno:2,plus:1}}}};cleanCards(X);
  ok('舊存檔的對答卡、禮物卡、陷阱卡被清掉',X.teams[0].hand.join()==='plus'&&X.deck.join()==='swapQ',X)}

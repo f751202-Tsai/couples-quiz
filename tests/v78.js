@@ -25,8 +25,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  ok('逆轉之丘：答對後超過別人就不加',S.teams[1].score===7,S.teams.map(t=>t.score).join('/'));
  S.phase='pre';S.teams.forEach(t=>{t.score=0;t.base=0});S.teams[0].base=4;S.teams[1].base=4;applyScores();
  ok('逆轉之丘：同分最低各 +1',S.teams[2].score===0&&S.teams[0].score===4,S.teams.map(t=>t.score).join('/'));
- S.teams.forEach(t=>{t.score=0;t.base=0});S.teams[0].base=4;S.nullify={by:2};applyScores();S.nullify=null;
- ok('翻開覆蓋連場地加分一起作廢',S.teams[0].score===0)}
+ }
 // 5. 偵訊室、投票所
 {newGame('solo',5,{only:['intg','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['intg'];toFirstQ();S.stage=1;S.jShown=false;S.phase='reveal';
  ok('偵訊室：主持人公布答案前先做',S.phase==='reveal'&&fsNow());const p=intgCands()[0];D({type:'intgPick',mode:p});D({type:'intgSet',v:0});const ti=slotOf(p).team;S.teams[ti].score=0;D({type:'fsGo'});D({type:'jShow'});D({type:'confirmScore'});if(S.phase==='post')D({type:'apply'});
@@ -57,11 +56,8 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  }finally{Date.now=rn}}
 // 10. 菜市場、大風吹、轉場卡
 {newGame('friend',6,{only:['market','rev','yue','bid','intg','dole','school']});S.fieldOf[0]='market';S.fieldUsed=[...new Set(S.fieldOf)];toFirstQ();ok('菜市場：作答時間 ×2',stageTime(S.stage)===S.times[S.stage]*2);
- S.teams[0].hand=['storm','trans'];S.win=null;openWindow('pre');const old=curField(),pa=S.teams[0].pa;D({type:'useCard',team:0,card:'storm'});ok('大風吹只換座位，不換場地',curField()===old&&S.teams[0].pb===pa&&S.anim.k==='storm'&&!S.anim.f);
- openWindow('pre');ok('轉場卡可以用',usable(0,'pre').includes('trans'));D({type:'useCard',team:0,card:'trans'});ok('轉場卡直接換掉這關的場地',!S.fPick&&curField()!==old&&S.anim.k==='field'&&S.win&&S.win.kind==='pre');const nf=curField();
- D({type:'undo'});ok('上一步：轉場卡回到手上、場地沒換',curField()===old&&S.teams[0].hand.includes('trans'))}
-{newGame('solo',4,{only:['market','rev','yue','bid','dole']});ok('各自為營牌庫沒有大風吹、有轉場卡',!(S.deckDef.storm|0)&&(S.deckDef.trans|0)>0);S.fieldOf[0]='rev';S.fieldUsed=[...new Set(S.fieldOf.concat('rev'))];toFirstQ();const i=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[i].hand=['trans'];S.win=null;openWindow('pre');
- ok('各自為營可以用轉場卡',usable(i,'pre').includes('trans'));D({type:'useCard',team:i,card:'trans'});ok('換場地',curField()!=='rev')}
+ S.teams[0].hand=['storm'];S.win=null;openWindow('pre');const old=curField(),pa=S.teams[0].pa;D({type:'useCard',team:0,card:'storm'});ok('大風吹只換座位，不換場地',curField()===old&&S.teams[0].pb===pa&&S.anim.k==='storm'&&!S.anim.f);}
+{newGame('solo',4,{only:['market','rev','yue','bid','dole']});ok('各自為營牌庫沒有大風吹',!(S.deckDef.storm|0))}
 // 11. 手機狀態、規則頁、上一步
 {newGame('friend',6,{only:['yue','rev','bid','market','dole']});S.fieldOf[0]='yue';toFirstQ();const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));
  ok('手機收得到場地資料',c&&c.fieldsOn&&c.fieldOf[0]==='yue'&&c.fRev[0]);const H=view(S.teams[0].pa);ok('手機右上角有場地標籤',H.includes('data-act="fieldView"')&&H.includes('月老廟'));
@@ -73,11 +69,6 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {newGame('solo',5,{only:['intg','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['intg'];toFirstQ();S.stage=1;S.jShown=false;S.phase='reveal';const p=intgCands()[0];D({type:'intgPick',mode:p});D({type:'intgSet',v:0});D({type:'fsGo'});D({type:'undo'});
  ok('上一步：從送出回到偵訊',S.phase==='reveal'&&!S.fsDone&&S.intg&&S.intg.ok===false);D({type:'undo'});D({type:'undo'});ok('上一步：可以重新選偵訊的人',S.phase==='reveal'&&!S.intg)}
 // 13. 2026-12-06h：轉場卡可以換到後面關卡的場地、設定頁人數不夠的場地、偵訊室送出、手機得分明細
-{newGame('friend',6,{only:['yue','rev','bid','market','school']});toFirstQ();S.order=[3,0,1,2];S.si=2;S.stage=1;S.fieldOf=['yue','rev','bid','market'];S.fieldUsed=['yue','rev','bid','market'];S.fRev=[true,true,true,false];S.fieldPool=['yue','rev','bid','market','school'];
- const o=fieldSwapOpts();ok('5 個場地、4 關：困難關可以換成備用或專家關的場地',o.includes('school')&&o.includes('market'),o.join());
- S.teams[0].hand=['trans'];S.win=null;openWindow('pre');ok('困難關可以用轉場卡',usable(0,'pre').includes('trans'));
- const r=changeField('market');ok('換成專家關的場地後，專家關改用剩下的場地',r==='market'&&S.fieldOf[2]==='market'&&S.fieldOf[3]==='school',S.fieldOf.join());
- ok('之後就沒有場地可以換了',fieldSwapOpts().length===0)}
 {globalThis.__NOFIELDS=false;for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'solo'});S.cfg.soloN=3;
  ok('設定頁：3 人時投票所不能選',cfgFieldOff('vote')==='fMinP'&&!fieldSel().includes('vote'));S.cfg.soloN=5;ok('設定頁：5 人時投票所可以選',!cfgFieldOff('vote')&&fieldSel().includes('vote'));
  S.cfg.soloN=3;ok('設定頁：人數不是倍數時有提示（12-08j 改回顯示）',!!fairFix(3)===configHTML().includes('fairFix'),!!fairFix(3))}
@@ -85,8 +76,6 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  D({type:'intgPick',mode:p});ok('偵訊室：還沒選結果不能送出',D({type:'fsGo'})===false||!S.fsDone);D({type:'intgSet',v:0});D({type:'intgSet',v:1});ok('偵訊室：結果可以改',S.intg.ok===true&&!S.fsDone);
  D({type:'intgPick',mode:''});ok('偵訊室：可以換人',!S.intg);D({type:'intgPick',mode:p});D({type:'intgSet',v:1});D({type:'fsGo'});ok('偵訊室：送出後才往下',S.fsDone===true)}
 // 14. 2026-12-06i：最後一關也能換勾選過、沒用過的場地；手機送來的動作要保留 mode / qi
-{newGame('friend',6,{only:['yue','rev','bid','market','vote']});toFirstQ();S.order=[1,2,0,3];S.si=3;S.stage=3;S.fieldOf=['yue','rev','bid','market'];S.fieldUsed=['yue','rev','bid','market'];S.fieldPool=['yue','rev','bid','market','tax'];
- ok('簡單題不能用轉場卡換成投票所',!fieldSwapOpts().includes('vote'),fieldSwapOpts().join())}
 {const x=cleanAct({type:'intgPick',mode:'abc123',pid:'p1'});ok('手機送來的偵訊室選人保留 mode',x.mode==='abc123');ok('手機送來的題目排序保留 qi',cleanAct({type:'ordMove',qi:3,v:1}).qi===3);
  ok('偵訊室、場地步驟只給本題主持人按',!CLIENT_ACTS.includes('intgPick')&&!CLIENT_ACTS.includes('fsGo')&&SOLO_CTRL.includes('intgPick'))}
 {newGame('solo',5,{only:['intg','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['intg'];toFirstQ();S.stage=1;S.jShown=true;S.phase='reveal';D({type:'confirmScore'});const p=intgCands()[0],J=S.teams[S.judge].pa,o=S.teams.find((t,i)=>i!==S.judge).pa;
@@ -94,13 +83,11 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  dispatch(cleanAct({type:'intgPick',mode:p,pid:J}),true);ok('本題主持人的手機可以選偵訊的人',S.intg&&S.intg.pid===p)}
 // 15. 2026-12-06k：各自為營 3 人、勾了投票所（要 4 人）＋其他 4 個場地、4 關 → 大廳警告、轉場卡不放進牌堆
 {globalThis.__NOFIELDS=false;for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['yue','rev','bid','market','vote'].includes(k));D({type:'cfgDone'});for(let k=0;k<3;k++)addBot();bots=[];
- const fc=fieldCheck();ok('3 人時投票所算不會出現的場地',fc.dead.join()==='vote'&&fc.noTrans,JSON.stringify(fc));render();ok('大廳有警告',appEl.innerHTML.includes(L('fNoTrans2')));
- D({type:'start'});ok('開始後牌堆沒有轉場卡',!(S.deckDef.trans>0))}
-{newGame('solo',4,{only:['yue','rev','bid','market','vote']});ok('4 人時投票所可以出現、轉場卡照放',(S.deckDef.trans|0)>0)}
-// 16. 投注站、逆轉之丘、命題中心、廟宇、投票所 × 4 關（各種關卡順序）每一關都能轉場
+ const fc=fieldCheck();ok('3 人時投票所算不會出現的場地',fc.dead.join()==='vote',JSON.stringify(fc));render();ok('大廳有警告',appEl.innerHTML.includes('fDeadN')||appEl.innerHTML.includes(L('fDeadN',{f:FIELDS.vote.icon+' '+fnm('vote')})))}
+// 16. 逆轉之丘、競標場、廟宇、投票所、失業補助 × 4 關（各種關卡順序）每一關都分得到能用的場地
 {let bad=0;const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));
- for(const ord of perms([3,0,1,2]))for(let r=0;r<4;r++){newGame('solo',4,{only:['yue','rev','bid','vote','dole']});S.order=ord;assignFields();for(let si=0;si<4;si++){S.si=si;S.stage=ord[si];S.fRev=S.fieldOf.map((_,j)=>j<=si);if(!fieldSwapOpts().length)bad++}}
- ok('5 個場地、4 關，各種順序每一關都能轉場',bad===0,'bad '+bad)}
+ for(const ord of perms([3,0,1,2]))for(let r=0;r<4;r++){newGame('solo',4,{only:['yue','rev','bid','vote','dole']});S.order=ord;assignFields();for(let si=0;si<4;si++){const k=S.fieldOf[si];if(!k||!fieldOK(k,ord[si]))bad++}}
+ ok('5 個場地、4 關，各種順序每一關都分得到場地',bad===0,'bad '+bad)}
 // 17. 2026-12-07a：學校場地、設定頁要求「每一關都能用」的備用場地
 {newGame('solo',5,{only:['school','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['school'];toFirstQ();S.stage=1;S.jShown=false;S.phase='reveal';S.teams.forEach(t=>{t.base=0;t.score=0});
  ok('學校：主持人公布答案前先做',S.phase==='reveal'&&fsNow());ok('學校：還沒選不能往下',D({type:'fsGo'})===false||!S.fsDone);const p=intgCands()[0],ti=slotOf(p).team;D({type:'schoolPick',mode:p});D({type:'fsGo'});D({type:'jShow'});D({type:'confirmScore'});if(S.phase==='post')D({type:'apply'});
@@ -108,13 +95,12 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {newGame('solo',5,{only:['school','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['school'];toFirstQ();S.stage=1;S.jShown=true;S.phase='reveal';S.teams.forEach(t=>{t.base=0;t.score=0});D({type:'confirmScore'});D({type:'schoolPick',mode:'none'});D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
  ok('學校：選「沒有人」大家都不加分',S.teams.every(t=>t.score===0))}
 {globalThis.__NOFIELDS=false;for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'solo'});FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['yue','rev','bid','dole','vote'].includes(k));
- ok('4 個不限難度＋投票所、4 關可以開始',fieldProblem()==='');S.cfg.st[2].on=false;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['yue','rev','vote'].includes(k));ok('3 關只勾 3 個：要求多勾',fieldProblem()==='count');S.cfg.fields.sel.bid=true;ok('多勾競標場後就可以',fieldProblem()==='')}
+ ok('4 個不限難度＋投票所、4 關可以開始',fieldProblem()==='');S.cfg.st[2].on=false;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['yue','rev','vote'].includes(k));ok('3 關只勾 3 個：夠了（轉場卡刪掉後不用多留備用場地）',fieldProblem()==='');S.cfg.fields.sel.bid=true;ok('多勾競標場後就可以',fieldProblem()==='')}
 // 18. 2026-12-07b：得分明細逐項、翻開覆蓋顯示「無效」、投票全部投完才公布、ordTo
-{newGame('solo',4,{only:['school','rev','bid','market','dole']});toFirstQ();const J=S.judge,o=S.teams.map((t,i)=>i).filter(i=>i!==J);S.teams.forEach(t=>{t.base=0;t.score=0});S.teams[o[0]].base=3;S.judgeBonus={by:J};S.phase='post';applyScores();
- const it=settleItems(J).map(x=>x[0]+' '+x[1]);ok('本題主持人：有玩家猜對、主持人卡分開寫',it.some(x=>x.startsWith(L('stJ')))&&it.some(x=>x.includes(cn('judgeC'))),it.join(' / '))}
-{newGame('solo',4,{only:['school','rev','bid','market','dole']});toFirstQ();const J=S.judge,o=S.teams.map((t,i)=>i).filter(i=>i!==J);S.teams.forEach(t=>{t.base=0;t.score=5});S.teams[o[0]].base=3;S.punish=[{by:o[1]}];S.nullify={by:o[2]};S.teams[o[1]].bonus=1;S.phase='post';applyScores();
- const it=settleItems(J).map(x=>x[0]+' '+x[1]).join(' / ');ok('翻開覆蓋：之前的加分寫（無效），再寫以上全部無效',it.includes(L('stVoidTag'))&&it.includes(L('stVoidAll'))&&S.teams[J].gained===0,it);
- const it2=settleItems(o[1]).map(x=>x[0]+' '+x[1]).join(' / ');ok('翻開覆蓋之後的加分卡照算、寫在後面',it2.endsWith(CARDS.plus.icon+' '+cn('plus')+' 1')&&S.teams[o[1]].gained===1,it2)}
+{newGame('solo',4,{only:['school','rev','bid','market','dole']});toFirstQ();const J=S.judge,o=S.teams.map((t,i)=>i).filter(i=>i!==J);S.teams.forEach(t=>{t.base=0;t.score=0});S.teams[o[0]].base=3;S.phase='post';applyScores();
+ const it=settleItems(J).map(x=>x[0]+' '+x[1]);ok('本題主持人：有玩家猜對',it.some(x=>x.startsWith(L('stJ'))),it.join(' / '))}
+{newGame('solo',4,{only:['school','rev','bid','market','dole']});toFirstQ();const J=S.judge,o=S.teams.map((t,i)=>i).filter(i=>i!==J);S.teams.forEach(t=>{t.base=0;t.score=5});S.teams[o[0]].base=3;S.punish=[{by:o[1]}];S.phase='post';applyScores();
+ ok('懲罰卡：出牌的人不扣、其他猜錯的扣、主持人有人猜中不扣',S.teams[o[1]].pen===0&&S.teams[o[2]].pen===1&&S.teams[o[0]].pen===0&&S.teams[J].pen===0,S.teams.map(t=>t.pen).join())}
 {newGame('friend',6,{only:['vote','rev','bid','market','dole']});S.order=[1];S.stage=1;S.fieldOf=['vote'];toFirstQ();S.stage=1;S.jShown=true;S.phase='reveal';S.teams.forEach(t=>t.base=0);S.teams[0].base=0;D({type:'confirmScore'});
  ok('投票所：進入投票',S.phase==='fstep'&&S.vote&&S.vote.c.length>=2,JSON.stringify(S.vote));render();ok('投票中按鈕不顯示票數',!/（\d+）/.test(appEl.innerHTML)&&!appEl.innerHTML.includes(L('fVoteTie').slice(0,4)));
  voteElig().forEach(k=>{const own=voteOwn(k),c=S.vote.c.find(i=>i!==own);dispatch({type:'vote',pid:k==='host'?undefined:(S.teams[+k.slice(1)]||{}).pa,v:c},k!=='host')});

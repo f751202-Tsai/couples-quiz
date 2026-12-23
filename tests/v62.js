@@ -1,23 +1,22 @@
 AUTOACK=true;LANG='zh';AUTOJ=true;global.confirm=()=>true;testMode=true;
-for(const c of ['link']){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
+for(const c of ['double']){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
  ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;S.q=0;const i=S.teams.findIndex((t,j)=>j!==S.judge);S.teams[i].hand=[c,c];S.win=null;openWindow('pre');
  const u1=usable(i,'pre').includes(c);if(!u1)console.log('why',JSON.stringify(guardWhy(i,c)),S.teams[i].pa,S.stage);D({type:'useCard',team:i,card:c});const u2=usable(i,'pre').includes(c),gw=guardWhy(i,c);
  console.log(c,'第一張可用',u1?'✓':'✗','第二張不能用',!u2?'✓':'✗','原因',gw&&gw[0]==='gwUsedQ'?'✓ 這題已經用過了':'✗')}
 // 精簡版、詳細版都有
 let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.solo=so;if(!cdShort(c)||!cdl(c))miss.push(c)}}console.log('精簡／詳細說明缺漏',miss.length?'✗ '+miss:'✓ 0')
-// v64：主持人可以用國王的新卡、懲罰卡、搶奪卡
+// v64：主持人可以用換題卡、搶奪卡；不能用懲罰卡、加分卡、雙倍卡
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
- ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;const J=S.judge;S.teams[J].hand=['king','punish','steal','double','plus'];S.teams.forEach((t,i)=>{if(i!==J&&!t.hand.length)t.hand=['swapQ']});S.win=null;openWindow('pre');
- const u=usable(J,'pre');console.log('主持人可用',['king','punish','steal'].every(c=>u.includes(c))?'✓':'✗',u.join(','),'| 雙倍卡仍不能用',!u.includes('double')?'✓':'✗');
- D({type:'useCard',team:J,card:'punish'});console.log('主持人用懲罰卡',(S.punish||[]).some(p=>p.by===J)?'✓':'✗')}
-// v65：主持人得分照難度、主持人卡上限 4
+ ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;const J=S.judge;S.teams[J].hand=['swapQ','punish','steal','double','plus'];S.teams.forEach((t,i)=>{if(i!==J&&!t.hand.length)t.hand=['swapQ']});S.win=null;openWindow('pre');
+ const u=usable(J,'pre');console.log('主持人可用',['swapQ','steal'].every(c=>u.includes(c))?'✓':'✗',u.join(','),'| 懲罰、加分、雙倍不能用',!['punish','plus','double'].some(c=>u.includes(c))?'✓':'✗')}
+// v65：主持人得分照難度
 {const setup=()=>{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<6;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true})};
  setup();
  
  
  
- for(const st of [3,0]){setup();S.stage=st;const J=S.judge;S.teams[J].hand=['judgeC'];S.win=null;openWindow('pre');D({type:'useCard',team:J,card:'judgeC'});
-  S.teams.forEach((t,j)=>{t.base=j===J?0:SP[st]});applyScores();const tj=S.teams[J];console.log(sn(st),'主持人有人猜中 +',tj.jh,tj.jh===SP[st]?'✓':'✗','主持人卡',tj.jb,'(6人猜中→上限4)',tj.jb===4?'✓':'✗')}
+ for(const st of [3,0]){setup();S.stage=st;const J=S.judge;
+  S.teams.forEach((t,j)=>{t.base=j===J?0:SP[st]});applyScores();const tj=S.teams[J];console.log(sn(st),'主持人有人猜中 +',tj.jh,tj.jh===SP[st]?'✓':'✗')}
  }
 // v67：用過的牌進棄牌堆，牌堆抽完才洗回來
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<3;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;
@@ -64,11 +63,11 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  S.phase='answering';S.pickLock=[];const d=others[0];S.picks[pa(d)]=null;delete S.picks[pa(d)];D({type:'pick',pid:pa(d),v:'t'+J},true);D({type:'pick',pid:pa(d),v:'t'+b},true);console.log('點第二個人自動變押 2 人',two(pa(d))?'✓':'✗');D({type:'pick',pid:pa(d),v:'t'+b},true);console.log('再點一次取消→變回押 1 人',!two(pa(d))?'✓':'✗')}
 // v70：搶奪卡（最低分挑牌不能取消）、一回合一次、獨家卡最低分公布後可用
 {const setup=()=>{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=0;D({type:'draw'});D({type:'jdraw',force:true})};
- setup();const i=S.teams.findIndex((t,j)=>j!==S.judge),o=S.teams.findIndex((t,j)=>j!==S.judge&&j!==i);S.teams.forEach((t,j)=>t.score=j===i?0:5);S.teams[i].hand=['steal','steal'];S.teams[o].hand=['plus','king'];S.win=null;openWindow('pre');
+ setup();const i=S.teams.findIndex((t,j)=>j!==S.judge),o=S.teams.findIndex((t,j)=>j!==S.judge&&j!==i);S.teams.forEach((t,j)=>t.score=j===i?0:5);S.teams[i].hand=['steal','steal'];S.teams[o].hand=['plus','intel'];S.win=null;openWindow('pre');
  D({type:'useCard',team:i,card:'steal',target:o});console.log('最低分選了對象→進入挑牌，卡已用掉',S.steal&&S.steal.pick&&S.teams[i].hand.length===1?'✓':'✗');
  const v=view(S.teams[i].pa);console.log('挑牌畫面沒有取消',/stealTake/.test(v)&&!/stealCancel/.test(v)?'✓':'✗');
  const vo=view(S.teams[o].pa);console.log('被搶的人看到「正在挑」',/正在挑/.test(vo)?'✓':'✗');
- D({type:'stealTake',team:i,card:'king',pid:S.teams[i].pa},true);console.log('挑到指定的牌',S.teams[i].hand.includes('king')&&!S.teams[o].hand.includes('king')&&!S.steal?'✓':'✗');
+ D({type:'stealTake',team:i,card:'intel',pid:S.teams[i].pa},true);console.log('挑到指定的牌',S.teams[i].hand.includes('intel')&&!S.teams[o].hand.includes('intel')&&!S.steal?'✓':'✗');
  console.log('一回合只能用一次搶奪卡',!usable(i,'pre').includes('steal')&&guardWhy(i,'steal')[0]==='gwUsedQ'?'✓':'✗');
  }/* 12-16：獨家卡拿掉；12-18：禮物卡（抽牌卡）拿掉，這兩個的測試刪除 */
 // v73：挑戰清單
@@ -89,12 +88,6 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  // 只有 2 個難度
  const v=(()=>{S.order=[0,1];S.phase='map';S.mapStep=0;return view(other)})();console.log('只有 2 關時畫 2 關',(v.match(/mprow mnode/g)||[]).length===2?'✓':'✗');
  global.AUTOMAP=true;AUTOACK=true}
-// v75：連線卡答對也加分、對答卡鎖作答、觀眾區、歷史紀錄
-{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));
- S.stage=1;S.phase='reveal';S.jShown=true;const i=S.teams.findIndex((t,j)=>j!==S.judge);const t=S.teams[i];t.link=true;t.base=3;S.judged={};S.judged[i]=true;
- console.log('連線卡：自己答對時也能判連線',linkPend(i)?'✓':'✗');
- t.linkJ=true;S.judged['l'+i]=true;console.log('連線卡：答對＋連線成功都算',linkOn(i)?'✓':'✗');
- }
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgDone'});
  D({type:'joinSlot',pid:'pxyz0001',name:'A',team:0,slot:'a'},true);D({type:'joinSpec',pid:'pxyz0001',name:'A'},true);
  console.log('坐到觀眾區會離開隊伍',S.teams[0].pa===null&&S.specs.includes('pxyz0001')?'✓':'✗');

@@ -24,7 +24,7 @@ ok('組隊簡單題都有我版本',[BANKS.couple[3],BANKS.friend[3]].every(b=>b
 // 3 拿掉對答卡、禮物卡、陷阱卡、投注站；情報卡、比手畫腳卡改在作答前；新場地
 ok('沒有對答卡、禮物卡、陷阱卡、投注站',!CARDS.yesno&&!CARDS.drawC&&!CARDS.trap&&!FIELDS.bet);
 ok('情報卡、比手畫腳卡作答前出',CARDS.intel.when==='pre'&&CARDS.mime.when==='pre');
-ok('沒有獨家卡、轉場卡是進階卡',!CARDS.excl&&CARDS.trans.adv);
+ok('沒有獨家卡；主持人卡、好友卡、翻開覆蓋、連線卡、國王的新卡、轉場卡已刪除',!CARDS.excl&&!['judgeC','friend','nullify','link','king','trans'].some(c=>CARDS[c]));
 ok('月老廟、民調中心',!!FIELDS.yue&&!!FIELDS.poll&&FIELDS.poll.soloOnly&&FIELDS.poll.stages.join()==='3,0');
 // 4 我的玩法最多 10 組
 ok('玩法上限 10',PLAY_MAX===10);

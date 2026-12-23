@@ -8,12 +8,6 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  if(S.phase==='field'){S.ack=ackNeed().slice();D({type:'fieldGo'})}if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}if(S.win&&S.win.kind==='sushi')D({type:'winTimeout'});D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true})}
 const hview=()=>{role='host';asPlayer=false;render();return appEl.innerHTML};
 const client=pid=>cleanState(JSON.parse(JSON.stringify(stateFor(pid))));
-// 1. 連線卡：文字一模一樣自動加分（不管自己有沒有猜對），不會出現「還沒判」
-{newGame('solo',4,{only:['school','rev','qc','market']});toFirstQ();S.stage=1;S.q=S.pool[1].findIndex(q=>!q.each);const J=S.judge,o=S.teams.map((_,i)=>i).filter(i=>i!==J);
- S.answers={};S.teams.forEach(t=>S.answers[t.pa]='333');S.teams[o[1]].link=true;S.jShown=true;S.phase='reveal';
- ok('連線卡：一模一樣自動算',linkHit(o[1]).length>0);ok('確認得分時不會說連線卡還沒判',!unjudged().some(x=>x.includes('🔗')),unjudged().join());
- if(fsNow()){D({type:'schoolPick',mode:'none'});D({type:'fsGo'})}D({type:'confirmScore'});if(S.phase==='fstep'){D({type:'schoolPick',mode:'none'});D({type:'fsGo'})}if(S.phase==='post')D({type:'apply'});
- ok('連線卡加分（自己也猜對）',S.teams[o[1]].linkG>0,S.teams[o[1]].linkG)}
 // 2. 組隊、沒有手機：學校／偵訊室可以點沒手機的人
 {newGame('couple',0,{only:['school','rev','qc','market','yue'],teams:3});toFirstQ();S.fieldOf[S.si]='school';S.fRev[S.si]=true;S.phase='reveal';
  const c=intgCands();ok('學校：沒有手機也有人選、只有猜題者',c.length===S.teams.length&&c.every(x=>x.endsWith('a')),c.join());ok('學校步驟在公布答案前（沒有被略過）',S.phase==='reveal'&&fsNow());
@@ -30,13 +24,11 @@ const client=pid=>cleanState(JSON.parse(JSON.stringify(stateFor(pid))));
  ok('最高票 +1',S.teams[2].score===1,S.teams.map(t=>t.score).join('/'));ok('紀錄有投票結果',S.log.some(e=>e.k==='vote'&&e.d.w===tn(2)))}
 // 5. 廟宇：頭香寫進紀錄和本題得分、動畫上面有頭香；起始 1 分
 // 6. 轉場卡：手機上看到的跟主持人一樣能用
-{newGame('friend',6,{only:['market','rev','yue','qc','school','intg']});toFirstQ();S.teams[0].hand=['trans'];S.win=null;openWindow('pre');
- const c=client(S.teams[0].pa);ok('手機收到勾選的場地',c.fieldPool&&c.fieldPool.length===S.fieldPool.length);
- const keep=S;S=c;const g=fieldSwapOpts().length;S=keep;ok('手機算得出可以換的場地',g>0&&g===fieldSwapOpts().length,g);
- const H=view(S.teams[0].pa);ok('手機的轉場卡沒有被擋',!H.includes(L('gwNoField')))}
+{newGame('friend',6,{only:['market','rev','yue','qc','school','intg']});toFirstQ();S.win=null;openWindow('pre');
+ const c=client(S.teams[0].pa);ok('手機收到勾選的場地',c.fieldPool&&c.fieldPool.length===S.fieldPool.length)}
 // 7. 得分紀錄照結算順序：答案 → 場地 → 卡片 → 加分卡
 {newGame('friend',6,{only:['school','rev','qc','market','yue']});toFirstQ();S.fieldOf[S.si]='school';S.fRev[S.si]=true;S.teams.forEach(t=>{t.score=0;t.base=0});
- S.teams[1].base=3;S.teams[1].double=true;S.teams[1].bonus=2;S.school={pid:S.teams[1].pa};S.phase='post';applyScores();
+ S.teams[1].base=3;S.teams[1].double=true;S.teams[1].plusOn=true;S.school={pid:S.teams[1].pa};S.phase='post';applyScores();
  const tag=S.log.filter(e=>e.k==='score').pop().d.l[1][3];const pos=['答案得分','學校','雙倍卡','加分卡'].map(x=>tag.indexOf(x));ok('紀錄順序',pos.every((p,k)=>p>=0&&(k===0||p>pos[k-1])),tag)}
 // 8. 手機收不到、但手機自己要算的狀態（只列出來給人看）
 {newGame('friend',6);toFirstQ();const c=client(S.teams[0].pa);const miss=Object.keys(S).filter(k=>!(k in c));console.log('手機收不到的欄位：',miss.join(','))}
@@ -62,10 +54,6 @@ const ms=[...H.matchAll(/data-act="intgPick" data-mode="([^"]+)"/g)].map(x=>x[1]
 {newGame('friend',6,{only:['rev','vote','qc','market','yue']});toFirstQ();S.fieldOf[S.si]='rev';S.fRev[S.si]=true;S.teams.forEach((t,i)=>{t.score=i*3;t.base=0});S.teams[0].base=2;S.teams[0].double=true;S.phase='post';applyScores();
  ok('逆轉之丘動畫先播',S.anim&&S.anim.k==='rev'&&S.anim.l.length>0,JSON.stringify(S.anim));ok('接著雙倍卡',S.anim.then&&S.anim.then.k==='x2');const c=client(S.teams[1].pa);ok('手機收得到接下來的動畫',c.anim.then&&c.anim.then.k==='x2')}
 // 15. 連線卡：可以寫好幾個答案的題目，主持人數幾個一樣，一個 +1，最多 +4
-{newGame('friend',6,{only:['school','rev','qc','market','yue']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>q.each);S.teams.forEach(t=>{t.base=0;t.score=0});
- S.answers={};S.teams.forEach(t=>{S.answers[t.pa]='a、b、c';S.answers[t.pb]='a、b、c'});S.teams[0].link=true;S.phase='reveal';
- ok('複數答案不自動算（要主持人判）',!linkHit(0).length&&linkPend(0));const H=hview();ok('主持人有 0～4 個的選項',H.includes('data-act="setLink" data-team="0" data-v="4"'));
- D({type:'setLink',team:0,v:3});{let g=0;while(fsHold()&&!fsNow()&&g++<9)D({type:'revealNext'})}if(fsNow()){D({type:'schoolPick',mode:'none'});D({type:'fsGo'})}D({type:'confirmScore'});if(S.phase==='fstep'){D({type:'schoolPick',mode:'none'});D({type:'fsGo'})}if(S.phase==='post')D({type:'apply'});ok('3 個一樣 +3',S.teams[0].linkG===3&&S.teams[0].gained===3,S.teams[0].linkG+'/'+S.teams[0].gained)}
 // 16. 成對按鈕：扣分／答錯在左邊，加分／答對在右邊
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');const bad=[...src.matchAll(/data-act="(\w+)"[^>]{0,80}data-(?:v|mode)="(1|y)"[^<]{0,60}<\/button>\s*<button[^>]{0,60}data-act="\1"[^>]{0,60}data-(?:v|mode)="(0|n)"/g)].map(m=>m[1]);ok('成對的按鈕都是負的在左、正的在右',!bad.length,bad.join())}
 // 17. 廟宇 + 搶奪卡（等對方給牌）：頭香跟著搶奪卡動畫出現，不先單獨播
