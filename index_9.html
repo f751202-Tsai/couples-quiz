@@ -1015,6 +1015,41 @@ BANKS.solo=[[E('誰最容易遲到早退？',"Qui arrive le plus souvent en reta
  [BANKS.friend[1],BANKS.solo[1]].forEach(b=>b.forEach(q=>{if(/^過斑馬線時，(被猜者|主持人)會先踩黑格還是白格？$/.test(q.zh))q.gone=true}));
  {const zb=E("過斑馬線時，被猜者會先踩黑格還是白格？","Sur un passage piéton, la personne devinée marche-t-elle d'abord sur le noir ou sur le blanc ?",{...YO("黑格","白格","Le noir","Le blanc"),...ADV,me:"過斑馬線時，我會先踩黑格還是白格？",mefr:"Sur un passage piéton, est-ce que je marche d'abord sur le noir ou sur le blanc ?"});
   BANKS.friend[3].push({...zb});BANKS.solo[3].push({...sq2(zb),fr:"Sur un passage piéton, le juge marche-t-il d'abord sur le noir ou sur le blanc ?",me:zb.me})}
+ /* 2026-12-23 題目清單（藍字、標「更新」的題目）：一律加在最後面。簡單題組隊寫「被猜者」，各自為營換成「主持人」 */
+ const yn6=[E("被猜者有每天洗澡嗎？","Est-ce que la personne devinée se douche tous les jours ?",YY),
+  E("被猜者吃牛排是沾黑胡椒醬，還是蘑菇醬？","Avec un steak, la personne devinée prend la sauce au poivre ou la sauce aux champignons ?",YO("黑胡椒醬","蘑菇醬","Poivre","Champignons")),
+  E("被猜者吃火鍋，喜歡有自助吧的，還是單點的？","Pour la fondue chinoise, la personne devinée préfère les restaurants avec buffet ou à la carte ?",YO("自助吧","單點","Buffet","À la carte")),
+  E("被猜者是貓派，還是狗派？","La personne devinée est plutôt chat ou plutôt chien ?",YO("貓派","狗派","Chat","Chien")),
+  E("交換禮物時，被猜者會把家裡不要的東西拿去交換嗎？","Pour un échange de cadeaux, est-ce que la personne devinée apporterait un objet de la maison dont personne ne veut ?",YH),
+  E("被猜者時常打呼嗎？","Est-ce que la personne devinée ronfle souvent ?",YH),
+  E("被猜者喜歡的工作內容是一成不變，還是每天都有新任務？","Au travail, la personne devinée préfère une routine immuable ou de nouvelles tâches chaque jour ?",YO("一成不變","每天新任務","La routine","Du nouveau")),
+  E("被猜者有買過捷運月票嗎？","Est-ce que la personne devinée a déjà acheté un abonnement mensuel de métro ?",YY),
+  E("被猜者會因為工作緊急需求，打給正在休假的同事嗎？","Pour une urgence au travail, est-ce que la personne devinée appellerait un collègue en congé ?",YH),
+  E("被猜者的辦公桌，是空得像菜鳥剛來，還是滿得像住進公司？","Au travail, la personne devinée a un bureau vide comme un nouveau venu, ou plein comme si on y habitait ?",YO("空得像菜鳥","滿得像住進公司","Vide","Plein")),
+  E("老闆凌晨 1 點傳訊息問「在嗎？」，被猜者會回嗎？","Le patron écrit « Tu es là ? » à 1 h du matin : est-ce que la personne devinée répond ?",{...YH,adv:true}),
+  E("被猜者比較想在奶茶裡面加臭豆腐，還是三色豆？","Dans un thé au lait, la personne devinée préférerait ajouter du tofu puant ou une macédoine de légumes ?",{...YO("臭豆腐","三色豆","Tofu puant","Macédoine"),adv:true}),
+  E("被猜者會拿刮鬍刀刮自己的腋毛嗎？","Est-ce que la personne devinée se raserait les aisselles avec un rasoir à barbe ?",{...YH,adv:true}),
+  E("吃到超滿意的料理，被猜者會忍不住把盤子舔乾淨嗎？","Après un plat délicieux, est-ce que la personne devinée lèche l'assiette ?",{...YH,adv:true}),
+  E("被猜者最好的同事是公司的飲水機嗎？","Pour la personne devinée, le meilleur collègue, c'est la fontaine à eau du bureau ?",{...YO("是","不是","Oui","Non"),adv:true})];
+ BANKS.couple[3].push(...yn6.map(q=>({...q})));BANKS.friend[3].push(...yn6.map(q=>({...q})));BANKS.solo[3].push(...yn6.map(q=>({...sq2(q),me:q.zh.replace(/被猜者/g,'我')})));
+ BANKS.couple[0].push(E('誰比較常說夢話？',"Qui parle le plus souvent en dormant ?"),E('誰比較常鼓勵對方？',"Qui encourage le plus souvent l'autre ?"),E('誰比較常躺在床上耍廢？',"Qui traîne le plus souvent au lit à ne rien faire ?"),E('誰比較喜歡出去玩？',"Qui aime le plus sortir ?"),E('誰回訊息比較快？',"Qui répond le plus vite aux messages ?"),E('通常是誰負責帶路？',"Qui montre le chemin d'habitude ?"),E('去餐廳時，通常都是誰先主動聯繫店員？',"Au restaurant, qui appelle d'habitude le serveur en premier ?"),E('去餐廳時，通常都是誰先去幫忙拿碗筷？',"Au restaurant, qui va d'habitude chercher les couverts en premier ?"),E('誰比較常被路人問路或是搭訕？',"Qui se fait le plus souvent demander son chemin ou aborder dans la rue ?"));
+ /* 普通題（朋友＝誰比較…；各自為營＝誰最…） */
+ const nm6=[['誰比較不喜歡露營？','誰最不喜歡露營？',"Qui aime le moins le camping ?"],['誰回訊息比較快？','誰回訊息最快？',"Qui répond le plus vite aux messages ?"],['誰回訊息比較慢？','誰回訊息最慢？',"Qui répond le plus lentement aux messages ?"],['誰的笑點比較低？',null,"Qui rit le plus facilement ?"],['誰的方向感比較好？','誰的方向感最好？',"Qui a le meilleur sens de l'orientation ?"],['誰比較敢玩遊樂園的設施？','誰最敢玩遊樂園的設施？',"Qui ose le plus faire les manèges à sensations ?"],['誰玩遊戲比較在意輸贏？','誰玩遊戲最在意輸贏？',"Qui tient le plus à gagner quand on joue ?"],['誰比較常說夢話？','誰最常說夢話？',"Qui parle le plus souvent en dormant ?"],['誰看起來比較常吃宵夜？','誰看起來最常吃宵夜？',"Qui a l'air de manger le plus souvent tard le soir ?"],['誰比較常吃下午茶？','誰最常吃下午茶？',"Qui prend le plus souvent le goûter ?"],['誰比較常被路人問路或是搭訕？','誰最常被路人問路或是搭訕？',"Qui se fait le plus souvent demander son chemin ou aborder dans la rue ?"],['誰比較常迷路？','誰最常迷路？',"Qui se perd le plus souvent ?"],['誰比較常喝醉？','誰最常喝醉？',"Qui est le plus souvent ivre ?"],['誰比較常撿到遺失物？','誰最常撿到遺失物？',"Qui trouve le plus souvent des objets perdus ?"],['誰講電話比較大聲？','誰講電話最大聲？',"Qui parle le plus fort au téléphone ?"],['誰的笑聲比較有識別度？','誰的笑聲最有識別度？',"Qui a le rire le plus reconnaissable ?"],['誰比較怕冷？','誰最怕冷？',"Qui est le plus frileux ?"],['誰比較怕熱？','誰最怕熱？',"Qui supporte le moins la chaleur ?"],['誰比較怕尷尬？','誰最怕尷尬？',"Qui craint le plus les moments gênants ?"],['誰的近視度數比較深？','誰的近視度數最深？',"Qui est le plus myope ?"],
+  ['你們兩個誰比較有可能是迫於無奈才玩這個遊戲（默契大挑戰）？','誰最有可能是迫於無奈才玩這個遊戲（默契大挑戰）？',"Qui joue le plus probablement à ce jeu à contrecœur ?",1],['你們兩個誰比較有可能玩完默契大挑戰後，會想再玩一次？','誰最有可能玩完默契大挑戰後，會想再玩一次？',"Qui voudra le plus probablement rejouer après cette partie ?",1],['聚會上只要不說話，你們兩個誰比較會渾身不對勁？','聚會上只要不說話，誰就會渾身不對勁？',"En soirée, qui se sent mal dès qu'il ne parle pas ?",1]];
+ nm6.forEach(([f,o,fr,a])=>{BANKS.friend[0].push(E(f,fr,a?ADV:undefined));if(o)BANKS.solo[0].push(E(o,fr,a?ADV:undefined))});
+ /* 題目寫「主持人」的歡樂題：只出現在各自為營 */
+ BANKS.solo[0].push(...[['主持人看到蛋黃哥，會想到在場的哪一位玩家？',"Quand le juge voit Gudetama, à quel joueur présent pense-t-il ?"],['主持人看到皮卡丘，會想到在場的哪一位玩家？',"Quand le juge voit Pikachu, à quel joueur présent pense-t-il ?"],['如果在場有一個人被感情詐騙了 20 萬，主持人覺得會是誰？',"Si quelqu'un ici se faisait escroquer de 200 000 NT$ par une arnaque sentimentale, qui serait-ce selon le juge ?"],['如果電梯裡聞到超濃的屁味，主持人覺得會是誰放的？',"Une très forte odeur de pet dans l'ascenseur : selon le juge, qui l'a lâché ?"],['主持人覺得誰是月光族？',"Selon le juge, qui dépense tout son salaire chaque mois ?"],['主持人覺得誰吃雞腿／雞排會連骨頭一起吃下去？',"Selon le juge, qui mangerait une cuisse ou un filet de poulet frit avec les os ?"],['如果在場有一個人交了另一半後就人間蒸發，主持人覺得會是誰？',"Si quelqu'un ici disparaissait de la circulation après s'être mis en couple, qui serait-ce selon le juge ?"],['如果在場有一個人把全部積蓄拿去買「保證翻倍」的飆股或虛擬幣，主持人覺得會是誰？',"Si quelqu'un ici misait toutes ses économies sur une action ou une crypto « qui va doubler à coup sûr », qui serait-ce selon le juge ?"],['如果在馬桶裡面看到一隻手機，主持人會覺得是誰的手機？',"Un téléphone au fond des toilettes : selon le juge, à qui est-il ?"],['主持人認為誰最有可能穿綠色暴龍裝去便利商店？',"Selon le juge, qui irait le plus probablement à la supérette en costume de T-Rex vert ?"],['主持人覺得誰喝醉後最失控？',"Selon le juge, qui perd le plus le contrôle une fois ivre ?"]].map(([zh,fr])=>E(zh,fr,ADV)));
+ BANKS.couple[1].push(P2('被猜者跟你上次約會的地點是哪裡？',"Où a eu lieu ton dernier rendez-vous avec la personne devinée ?",'我跟你上次約會的地點是哪裡？',"Où a eu lieu notre dernier rendez-vous ?"));
+ const nh6=[EA('被猜者去夜市最常吃的 3 個食物',"Les 3 choses que la personne devinée mange le plus au marché de nuit",'我去夜市最常吃的 3 個食物',"Les 3 choses que je mange le plus au marché de nuit",3),
+  P2('假設被猜者今天在婦產科，你覺得他可能是什麼原因去的？',"Si la personne devinée était aujourd'hui chez le gynécologue, pour quelle raison à ton avis ?",'假設我今天在婦產科，可能是什麼原因去的？',"Si j'étais aujourd'hui chez le gynécologue, pour quelle raison ?",ADV),
+  P2('假設被猜者今天在女廁，你覺得他可能是什麼原因去的？',"Si la personne devinée était aujourd'hui dans les toilettes des femmes, pour quelle raison à ton avis ?",'假設我今天在女廁，可能是什麼原因去的？',"Si j'étais aujourd'hui dans les toilettes des femmes, pour quelle raison ?",ADV),
+  P2('假設被猜者今天在男廁，你覺得他可能是什麼原因去的？',"Si la personne devinée était aujourd'hui dans les toilettes des hommes, pour quelle raison à ton avis ?",'假設我今天在男廁，可能是什麼原因去的？',"Si j'étais aujourd'hui dans les toilettes des hommes, pour quelle raison ?",ADV),
+  P2('假設今天被猜者臉上都是傷痕，你覺得他經歷了什麼事情？',"Si la personne devinée avait aujourd'hui le visage couvert de blessures, que lui serait-il arrivé à ton avis ?",'假設今天我臉上都是傷痕，我經歷了什麼事情？',"Si j'avais aujourd'hui le visage couvert de blessures, que me serait-il arrivé ?",ADV),
+  EA('寫出被猜者上班摸魚會做的 3 件事情',"Les 3 choses que la personne devinée fait pour tirer au flanc au travail",'寫出我上班摸魚會做的 3 件事情',"Les 3 choses que je fais quand je tire au flanc au travail",3,ADV)];
+ BANKS.friend[1].push(...nh6);BANKS.solo[1].push(...nh6.map(sq2));
+ const nx6=[P3('被猜者上次出門忘記帶的東西是什麼？',"Qu'est-ce que la personne devinée a oublié d'emporter lors de sa dernière sortie ?",'我上次出門忘記帶的東西是什麼？',"Qu'ai-je oublié d'emporter la dernière fois que je suis sorti(e) ?"),
+  P3('被猜者上次手寫卡片是什麼時候？',"À quand remonte la dernière carte écrite à la main par la personne devinée ?",'我上次手寫卡片是什麼時候？',"À quand remonte ma dernière carte écrite à la main ?")];
+ BANKS.friend[2].push(...nx6);BANKS.solo[2].push(...nx6.map(sq2));
  /* 組隊的簡單題：被猜者自己的手機看「我」版本 */
  [BANKS.couple[3],BANKS.friend[3]].forEach(b=>b.forEach(q=>{if(!q.me)q.me=q.zh.replace(/被猜者/g,'我')}));
  /* 注音縮寫題改成清單上的問法（只改字，位置不動） */
@@ -2096,7 +2131,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),fpicks:fpk,fans:fa,priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,free:S.steal.free||null}:null,answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_1';let verBad=false;
+const APP_VER='0.1_2';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}

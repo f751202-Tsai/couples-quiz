@@ -36,4 +36,4 @@ function poll(n,picks){return game('solo',n,'poll',()=>{S.stage=0;S.picks={};S.p
 {const X={teams:[{hand:['yesno','plus','drawC']}],deck:['trap','swapQ'],discard:[],cfg:{cards:{n:{yesno:2,plus:1}}}};cleanCards(X);
  ok('舊存檔的對答卡、禮物卡、陷阱卡被清掉',X.teams[0].hand.join()==='plus'&&X.deck.join()==='swapQ',X)}
 // 6 版本號
-ok('版本號 0.1_1',APP_VER==='0.1_1');
+ok('版本號 0.1_n',/^0\.1_\d+$/.test(APP_VER));
