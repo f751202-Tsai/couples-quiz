@@ -1038,7 +1038,7 @@ BANKS.solo=[[E('誰最容易遲到早退？',"Qui arrive le plus souvent en reta
   ['你們兩個誰比較有可能是迫於無奈才玩這個遊戲（默契大挑戰）？','誰最有可能是迫於無奈才玩這個遊戲（默契大挑戰）？',"Qui joue le plus probablement à ce jeu à contrecœur ?",1],['你們兩個誰比較有可能玩完默契大挑戰後，會想再玩一次？','誰最有可能玩完默契大挑戰後，會想再玩一次？',"Qui voudra le plus probablement rejouer après cette partie ?",1],['聚會上只要不說話，你們兩個誰比較會渾身不對勁？','聚會上只要不說話，誰就會渾身不對勁？',"En soirée, qui se sent mal dès qu'il ne parle pas ?",1]];
  nm6.forEach(([f,o,fr,a])=>{BANKS.friend[0].push(E(f,fr,a?ADV:undefined));if(o)BANKS.solo[0].push(E(o,fr,a?ADV:undefined))});
  /* 題目寫「主持人」的歡樂題：只出現在各自為營 */
- BANKS.solo[0].push(...[['主持人看到蛋黃哥，會想到在場的哪一位玩家？',"Quand le juge voit Gudetama, à quel joueur présent pense-t-il ?"],['主持人看到皮卡丘，會想到在場的哪一位玩家？',"Quand le juge voit Pikachu, à quel joueur présent pense-t-il ?"],['如果在場有一個人被感情詐騙了 20 萬，主持人覺得會是誰？',"Si quelqu'un ici se faisait escroquer de 200 000 NT$ par une arnaque sentimentale, qui serait-ce selon le juge ?"],['如果電梯裡聞到超濃的屁味，主持人覺得會是誰放的？',"Une très forte odeur de pet dans l'ascenseur : selon le juge, qui l'a lâché ?"],['主持人覺得誰是月光族？',"Selon le juge, qui dépense tout son salaire chaque mois ?"],['主持人覺得誰吃雞腿／雞排會連骨頭一起吃下去？',"Selon le juge, qui mangerait une cuisse ou un filet de poulet frit avec les os ?"],['如果在場有一個人交了另一半後就人間蒸發，主持人覺得會是誰？',"Si quelqu'un ici disparaissait de la circulation après s'être mis en couple, qui serait-ce selon le juge ?"],['如果在場有一個人把全部積蓄拿去買「保證翻倍」的飆股或虛擬幣，主持人覺得會是誰？',"Si quelqu'un ici misait toutes ses économies sur une action ou une crypto « qui va doubler à coup sûr », qui serait-ce selon le juge ?"],['如果在馬桶裡面看到一隻手機，主持人會覺得是誰的手機？',"Un téléphone au fond des toilettes : selon le juge, à qui est-il ?"],['主持人認為誰最有可能穿綠色暴龍裝去便利商店？',"Selon le juge, qui irait le plus probablement à la supérette en costume de T-Rex vert ?"],['主持人覺得誰喝醉後最失控？',"Selon le juge, qui perd le plus le contrôle une fois ivre ?"]].map(([zh,fr])=>E(zh,fr,ADV)));
+ BANKS.solo[0].push(...[['主持人看到蛋黃哥，會想到在場的哪一位玩家？',"Quand le juge voit Gudetama, à quel joueur présent pense-t-il ?"],['主持人看到皮卡丘，會想到在場的哪一位玩家？',"Quand le juge voit Pikachu, à quel joueur présent pense-t-il ?"],['如果在場有一個人被感情詐騙了 20 萬，主持人覺得會是誰？',"Si quelqu'un ici se faisait escroquer de 200 000 NT$ par une arnaque sentimentale, qui serait-ce selon le juge ?"],['如果電梯裡聞到超濃的屁味，主持人覺得會是誰放的？',"Une très forte odeur de pet dans l'ascenseur : selon le juge, qui l'a lâché ?"],['主持人覺得誰是月光族？',"Selon le juge, qui dépense tout son salaire chaque mois ?"],['主持人覺得誰吃雞腿／雞排會連骨頭一起吃下去？',"Selon le juge, qui mangerait une cuisse ou un filet de poulet frit avec les os ?"],['如果在場有一個人交了另一半後就人間蒸發，主持人覺得會是誰？',"Si quelqu'un ici disparaissait de la circulation après s'être mis en couple, qui serait-ce selon le juge ?"],['如果在場有一個人把全部積蓄拿去買「保證翻倍」的飆股或虛擬幣，主持人覺得會是誰？',"Si quelqu'un ici misait toutes ses économies sur une action ou une crypto « qui va doubler à coup sûr », qui serait-ce selon le juge ?"],['如果在馬桶裡面看到一隻手機，主持人會覺得是誰的手機？',"Un téléphone au fond des toilettes : selon le juge, à qui est-il ?"],['主持人認為誰最有可能穿綠色暴龍裝去便利商店？',"Selon le juge, qui irait le plus probablement à la supérette en costume de T-Rex vert ?"],['主持人覺得誰喝醉後最失控？',"Selon le juge, qui perd le plus le contrôle une fois ivre ?"]].map(([zh,fr])=>E(zh,fr,ADV)));
  BANKS.couple[1].push(P2('被猜者跟你上次約會的地點是哪裡？',"Où a eu lieu ton dernier rendez-vous avec la personne devinée ?",'我跟你上次約會的地點是哪裡？',"Où a eu lieu notre dernier rendez-vous ?"));
  const nh6=[EA('被猜者去夜市最常吃的 3 個食物',"Les 3 choses que la personne devinée mange le plus au marché de nuit",'我去夜市最常吃的 3 個食物',"Les 3 choses que je mange le plus au marché de nuit",3),
   P2('假設被猜者今天在婦產科，你覺得他可能是什麼原因去的？',"Si la personne devinée était aujourd'hui chez le gynécologue, pour quelle raison à ton avis ?",'假設我今天在婦產科，可能是什麼原因去的？',"Si j'étais aujourd'hui chez le gynécologue, pour quelle raison ?",ADV),
@@ -1061,6 +1061,11 @@ BANKS.solo=[[E('誰最容易遲到早退？',"Qui arrive le plus souvent en reta
   EA('被猜者去遊樂園，一定會做的 3 件事情',"Les 3 choses que fait toujours la personne devinée dans un parc d'attractions",'我去遊樂園，一定會做的 3 件事情',"Les 3 choses que je fais toujours dans un parc d'attractions",3),
   P2('假設被猜者在看書，最有可能看哪方面的書？',"Si la personne devinée lisait un livre, de quel genre serait-il le plus probablement ?",'假設我在看書，最有可能看哪方面的書？',"Si je lisais un livre, de quel genre serait-il le plus probablement ?",ADV)];
  BANKS.friend[1].push(...nh7);BANKS.solo[1].push(...nh7.map(sq2));
+ /* 借錢題（簡單題歡樂、只放各自為營）：「右邊的朋友」＝主持人順序的下一位、「左邊的朋友」＝上一位，遊戲中換成名字（qHTML） */
+ BANKS.solo[3].push(...[['右邊的朋友跟主持人借 10 萬買手遊虛擬道具，主持人會借他嗎？','右邊的朋友跟你借 10 萬買手遊虛擬道具，你會借他嗎？',"Le voisin de droite veut emprunter 100 000 NT$ pour acheter des objets virtuels dans un jeu mobile : est-ce que le juge lui prête l'argent ?","Le voisin de droite veut t'emprunter 100 000 NT$ pour acheter des objets virtuels dans un jeu mobile : est-ce que tu lui prêtes l'argent ?"],
+  ['右邊的朋友跟主持人借 20 萬去隆鼻，主持人會借他嗎？','右邊的朋友跟你借 20 萬去隆鼻，你會借他嗎？',"Le voisin de droite veut emprunter 200 000 NT$ pour se faire refaire le nez : est-ce que le juge lui prête l'argent ?","Le voisin de droite veut t'emprunter 200 000 NT$ pour se faire refaire le nez : est-ce que tu lui prêtes l'argent ?"],
+  ['左邊的朋友跟主持人借 5 萬去請第一次見面的網友吃大餐，主持人會借他嗎？','左邊的朋友跟你借 5 萬去請第一次見面的網友吃大餐，你會借他嗎？',"Le voisin de gauche veut emprunter 50 000 NT$ pour offrir un grand dîner à quelqu'un rencontré en ligne, au premier rendez-vous : est-ce que le juge lui prête l'argent ?","Le voisin de gauche veut t'emprunter 50 000 NT$ pour offrir un grand dîner à quelqu'un rencontré en ligne, au premier rendez-vous : est-ce que tu lui prêtes l'argent ?"],
+  ['左邊的朋友跟主持人借 3 萬去打賞直播主，主持人會借他嗎？','左邊的朋友跟你借 3 萬去打賞直播主，你會借他嗎？',"Le voisin de gauche veut emprunter 30 000 NT$ pour faire des dons à un streamer : est-ce que le juge lui prête l'argent ?","Le voisin de gauche veut t'emprunter 30 000 NT$ pour faire des dons à un streamer : est-ce que tu lui prêtes l'argent ?"]].map(([zh,me,fr,mefr])=>E(zh,fr,{...YH,adv:true,me,mefr})));
  /* 內建圖片題（圖在 BIMG，手機也有這份檔案，不用傳圖）：寫「主持人」只出現在各自為營 */
  BANKS.solo[0].push(E('如果主持人做出下圖七龍珠合體的動作，主持人覺得誰會跟他合體？',"Si le juge faisait la pose de fusion de Dragon Ball (voir l'image), avec quel joueur pense-t-il fusionner ?",{...ADV,img:'b_fuse'}),
   E('主持人認為，誰最有可能做出下圖的裝扮？',"Selon le juge, qui serait le plus susceptible de porter ce déguisement (voir l'image) ?",{...ADV,img:'b_tree'}),
@@ -1289,12 +1294,15 @@ const swapLeft=()=>(S.pool[S.stage]||[]).filter((_,i)=>!S.used[S.stage].includes
 /* 各自為營：題目裡的「主持人」直接換成名字（黃色，不放頭像：頭像太搶眼，看不清名字） */
 const JRE=/主持人|\b[Ll]e juge\b/g;
 /* 組隊：房主畫面照寫「被猜者」（黃色）；猜題者手機換成自己這隊被猜者的名字（黃色）；被猜者自己看「我」版本（法文沒有「我」版本就換成自己的名字） */
+/* 借錢題的右邊／左邊朋友：照主持人順序的下一位／上一位 */
+const NRE=/右邊的朋友|左邊的朋友|\b[Ll]e voisin de (?:droite|gauche)\b/g,JNRE=new RegExp(NRE.source+'|'+JRE.source,'g');
+const nbOf=m=>/右|droite/.test(m)?sushiNext(S.judge):/左|gauche/.test(m)?sushiPrev(S.judge):S.judge;
 const GRE=/被猜者|\b[Ll]a personne devinée\b/g;
 function qHTML(q,raw){let s=esc(raw?pkPre(q,qt(q)):qtView(q));if(!S)return s;const J=S.solo&&S.teams[S.judge];
- if(J)return s.replace(JRE,()=>`<span class="qj" data-prof="${esc(J.pa)}">${esc(tn(S.judge))}</span>`);
+ if(J)return s.replace(JNRE,m=>{const i=nbOf(m),t=S.teams[i]||J;return `<span class="qj" data-prof="${esc(t.pa)}">${esc(tn(i))}</span>`});
  if(S.solo)return s;const me=!raw&&cli()&&isPlayer()&&slotOf(myPid),t=me&&S.teams[me.team],pid=t&&t.pb,nm=pid&&pname(pid);
  return s.replace(GRE,m=>nm?`<span class="qj" data-prof="${esc(pid)}">${esc(nm)}</span>`:`<span class="qj">${m}</span>`)}
-const qtxtJ=()=>{const J=S.solo&&S.teams[S.judge];return J?qtxt().replace(/主持人/g,tn(S.judge)):qtxt()};
+const qtxtJ=()=>{const J=S.solo&&S.teams[S.judge];return J?qtxt().replace(/右邊的朋友|左邊的朋友|主持人/g,m=>tn(nbOf(m))):qtxt()};
 function qNote(q=curQ()){const s=qNote0(q),J=S&&S.solo&&S.teams[S.judge];return J&&!(isPlayer()&&J.pa===myPid)?s.replace(/主持人/g,esc(tn(S.judge))):s}
 function qNote0(q=curQ()){if(!q)return'';if(S.solo&&isPlayer()&&S.teams[S.judge]&&S.teams[S.judge].pa===myPid)return L(PK(S.stage)?'noteJudgeP':'noteJudgeW',{v:SP[S.stage]||1});if(YNS(S.stage))return L(S.solo?'noteSoloYN':'noteYN',{a:esc(ynLab('y')),b:esc(ynLab('n')),v:fullPts()});if(S.solo&&PK(S.stage))return bet3On()?L('noteSolo3'):bet2On()?L('noteSolo2'):L('noteSolo',{v:fullPts()});if(PK(S.stage))return L('noteEasy',{v:fullPts()});if(q.each)return q.unit>1?L('noteEachU',{u:q.unit,m:q.max}):L('noteEach',{m:q.max});if(q.multi)return L('noteMulti',{v:fullPts()});return L('noteRight',{v:fullPts()})}
 function scoreOpts(){const q=curQ();if(q&&q.each){const u=q.unit||1;return Array.from({length:Math.floor(q.max/u)+1},(_,i)=>i*u)}return[0,SP[S.stage]||1]}
@@ -1810,6 +1818,7 @@ function goNextStage(){S.si++;S.stage=S.order[S.si];S.qNum=0;S.q=null;S.picks={}
  if(!S.solo&&S.swapRoles!==false){S.teams.forEach(x=>{[x.a,x.b]=[x.b,x.a];[x.pa,x.pb]=[x.pb,x.pa]});glog('roleSwap',{});const R={id:newId(),k:'roleSwap'},A=sushiCheckA();if(A)R.then=A;setAnim(R);return}
  sushiCheck()}
 /* ============ 🍣 迴轉壽司店：大家各抽 1 張 → 同時選 1 張傳給下一位（座位順序）→ 全部公開 ============ */
+const sushiPrev=i=>{const n=NT();if(S.solo){const o=(S.jorder||[]).filter(j=>S.teams[j]);if(o.length===n){const k=o.indexOf(i);return o[(k-1+n)%n]}}return(i-1+n)%n};
 const sushiNext=i=>{const n=NT();if(S.solo){const o=(S.jorder||[]).filter(j=>S.teams[j]);if(o.length===n){const k=o.indexOf(i);return o[(k+1)%n]}}return(i+1)%n};
 function sushiCheckA(){return curField()==='sushi'&&S.cardsOn&&!(S.sushiDone||[])[S.si]?sushiStart():null}
 function sushiCheck(){const A=sushiCheckA();if(A)setAnim(A)}
@@ -2154,7 +2163,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),fpicks:fpk,fans:fa,priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,free:S.steal.free||null}:null,answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_4';let verBad=false;
+const APP_VER='0.1_5';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
