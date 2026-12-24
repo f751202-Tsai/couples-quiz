@@ -1507,7 +1507,7 @@ const FIELDS={
  yue:{icon:'⛩️',zh:{n:'月老廟',d:'這題只有一隊猜對 +1 分\n4 隊以上再 +1 分'},fr:{n:"Le temple de l'amour",d:"Une seule équipe trouve : +1\nÀ partir de 4 équipes : encore +1"}},
  bid:{icon:'\uE0B1',zh:{n:'競標場',d:'猜對的人裡面，\n送出最快的那位 +1 分'},fr:{n:'La salle des enchères',d:"Parmi ceux qui trouvent, le plus rapide à envoyer gagne +1"}},
  school:{icon:'🏫',zh:{n:'學校',d:'每題猜題者的答案翻開後、被猜者的答案翻開前，第一個舉手說「老師我知道」，並分享自己為什麼寫這個答案的猜題者（各自為營是一位玩家） +1 分'},fr:{n:"L'école",d:"Une fois les réponses des devineurs révélées et avant celles des devinés, le premier devineur qui lève la main en disant « Je sais ! » et explique pourquoi il a écrit ça gagne +1"}},
- inv:{icon:'🔎',stages:[0,1,2],soloOnly:true,zh:{n:'調查局',d:'主持人作答後，第一個舉手的人\n可以問主持人一個問題，\n主持人只能點頭或搖頭'},fr:{n:"Le bureau d'enquête",d:"Après la réponse du juge, le premier qui lève la main peut lui poser une question ; le juge répond seulement oui ou non de la tête"}},
+ inv:{icon:'🔎',stages:[1,2],soloOnly:true,zh:{n:'調查局',d:'主持人作答後，第一個舉手的人\n可以問主持人一個問題，\n主持人只能點頭或搖頭'},fr:{n:"Le bureau d'enquête",d:"Après la réponse du juge, le premier qui lève la main peut lui poser une question ; le juge répond seulement oui ou non de la tête"}},
  topic:{icon:'🗂️',zh:{n:'命題中心',d:'房主抽題前看兩個題目，\n選一個當這題的題目'},fr:{n:'Le centre des sujets',d:"L'animateur voit deux questions avant le tirage et en choisit une"}},
  talk:{icon:'🎤',stages:[1,2],zh:{n:'脫口秀',d:'房主選一個\u200b最好笑的錯誤答案 +1 分，\n也可以不加分'},fr:{n:'Le stand-up',d:"L'animateur choisit la mauvaise réponse la plus drôle : +1, ou aucun point"}},
  sushi:{icon:'🍣',cards:1,zh:{n:'迴轉壽司店',d:'這關開始前每人（每隊）抽 1 張，\n再選 1 張手牌傳給下一位（下一隊），\n抽到和傳出的卡都公開'},fr:{n:'Le sushi-bar',d:"Avant la manche, chacun pioche 1 carte puis passe 1 carte de sa main au suivant (cartes piochées et passées visibles de tous)"}},
@@ -1822,7 +1822,7 @@ function reduce(a){
   if(S.answers&&a.old in S.answers){S.answers[a.pid]=S.answers[a.old];delete S.answers[a.old]}
   S.revealed=(S.revealed||[]).map(x=>x===a.old?a.pid:x);S.ansFrom=(S.ansFrom||[]).map(x=>x===a.old?a.pid:x);syncNames();break}
  case'pickLock':{if(S.phase!=='answering'||!slotOf(a.pid)||!(S.picks||{})[a.pid]||S.inv)return false;S.pickLock=S.pickLock||[];if(S.pickLock.includes(a.pid))return false;S.pickLock.push(a.pid);bidMark(a.pid);
-  /* 普通題：主持人鎖定答案＝作答完成 */if(PK(S.stage)&&invOn()&&S.teams[S.judge]&&a.pid===S.teams[S.judge].pa)invOpen();break}
+break}
  case'betMode':{if(!bet2On()||S.phase!=='answering'||!slotOf(a.pid)||(S.pickLock||[]).includes(a.pid)||(S.teams[S.judge]&&S.teams[S.judge].pa===a.pid))return false;S.bet2=S.bet2||{};S.pick2=S.pick2||{};if(a.v===2)S.bet2[a.pid]=true;else{delete S.bet2[a.pid];delete S.pick2[a.pid];if(S.pick3)delete S.pick3[a.pid]}break}
  case'pick':{if(S.phase!=='answering'||S.inv||!slotOf(a.pid)||!validPick(a.v)||(S.pickLock||[]).includes(a.pid))return false;if(!PK(S.stage))return false;S.picks=S.picks||{};
   if(bet2On()&&!(S.teams[S.judge]&&S.teams[S.judge].pa===a.pid)){S.pick2=S.pick2||{};S.pick3=S.pick3||{};S.bet2=S.bet2||{};const id=a.pid;let L_=[S.picks[id],S.pick2[id],S.pick3[id]].filter(Boolean);
@@ -1876,7 +1876,7 @@ break}
  case'rAuto':if(!blAuto())return false;break;
  case'rStep':if(!S.rev||S.rev.ask)return false;blStep();break;
  case'qcGo':if(S.phase!=='qconf')return false;beginAnswer();break;
- case'invDone':{if(S.phase!=='answering'||!S.inv)return false;S.inv=null;glog('inv',{});/* 倒數這時才開始 */if(PK(S.stage)){const ms=stageTime(S.stage)*1000;S.timer={dur:ms,left:ms,running:true};S.bidT0=Date.now();lastBeep=null}else startMain();break}
+ case'invDone':{if(S.phase!=='answering'||!S.inv)return false;S.inv=null;glog('inv',{});/* 倒數這時才開始 */startMain();break}
  case'topicPick':{if(S.phase!=='topic'||!S.topic)return false;const T=S.topic,v=a.mode==='b'?T.b:T.a;/* 沒選的那題放回題庫 */if(v!==T.a){const u=S.used[S.stage],k=u.lastIndexOf(T.a);if(k>=0)u.splice(k,1);u.push(v)}
   S.q=v;glog('topic',{n:a.auto?'':S.solo?tn(S.judge):'',t:a.auto?1:0});S.topic=null;S.anim={id:newId(),k:'draw',stage:S.stage,q:S.q};qDrawn();break}
  case'useCard':{if(!S.win||(['pre','post'].includes(S.win.kind)&&!legacyT())||!usable(a.team,S.win.kind).includes(a.card))return false;const r=cardEffect(a.team,a.card,a.target,a.text,a.give,a.take);if(r===false)return false;

@@ -14,7 +14,7 @@ function toAns(n,stage){globalThis.__NOFIELDS=false;fresh('solo');D({type:'cfgSo
 const tick=ms=>{lastT=performance.now()-ms;mainTick()};
 // 1 場地設定
 {globalThis.__NOFIELDS=false;fresh('friend');ok('組隊選不到（只限各自為營）',cfgFieldOff('inv')==='fSoloOnly');fresh('solo');ok('各自為營可以選',!cfgFieldOff('inv'));
- S.solo=true;ok('普通、困難、專家有，簡單沒有',fieldOK('inv',0)&&fieldOK('inv',1)&&fieldOK('inv',2)&&!fieldOK('inv',3));globalThis.__NOFIELDS=true;
+ S.solo=true;ok('只有困難、專家有（簡單、普通沒有）',!fieldOK('inv',0)&&fieldOK('inv',1)&&fieldOK('inv',2)&&!fieldOK('inv',3));globalThis.__NOFIELDS=true;
  fresh('solo');ok('說明',fds('inv')==='主持人作答後，第一個舉手的人，可以問主持人一個問題，主持人只能點頭或搖頭'||fds('inv')==='主持人作答後，第一個舉手的人可以問主持人一個問題，主持人只能點頭或搖頭',fds('inv'))}
 // 2 困難題：主持人寫好 → 跳出視窗，倒數還沒開始
 {toAns(4,1);ok('到作答',S.phase==='answering'&&!jReady(),S.phase);const J=S.judge,JP=S.teams[J].pa,oth=S.teams.find((t,i)=>i!==J).pa;
@@ -32,14 +32,8 @@ const tick=ms=>{lastT=performance.now()-ms;mainTick()};
  D({type:'judgeDone',pid:JP,text:'狗'});ok('同一題不會再跳一次',!S.inv)}
 // 3 主持人沒按寫好、時間到但有寫字 → 一樣跳視窗
 {toAns(4,1);const JP=S.teams[S.judge].pa;S.answers[JP]='有寫';S.timer.left=0;D({type:'gTimeout'});ok('寫字時間到：跳出調查局',S.inv===1&&!jReady())}
-// 4 普通題：主持人鎖定答案才跳；視窗開著其他人不能選；問完倒數重新開始
-{toAns(4,0);const J=S.judge,JP=S.teams[J].pa,o=S.teams.map((t,i)=>i).filter(i=>i!==J).map(i=>S.teams[i].pa);const v=validPick('a')?'a':0;
- D({type:'pick',pid:o[0],v});D({type:'pickLock',pid:o[0]});ok('其他人先鎖定不會跳',!S.inv);
- D({type:'pick',pid:JP,v});ok('主持人只選還沒鎖定不會跳',!S.inv);D({type:'pickLock',pid:JP});ok('主持人鎖定：跳出調查局',S.inv===1);
- ok('視窗開著其他人不能選',D({type:'pick',pid:o[1],v})===false||!(S.picks||{})[o[1]]);
- o.slice(1).forEach(p=>{S.picks[p]=v;(S.pickLock=S.pickLock||[]).push(p)});tick(100);ok('大家都選好了也不會自動結束（視窗開著）',S.phase==='answering');
- S.pickLock=S.pickLock.filter(p=>p===o[0]||p===JP);o.slice(1).forEach(p=>delete S.picks[p]);
- S.timer.left=1000;D({type:'invDone'});ok('問完了：倒數重新開始',!S.inv&&S.timer.left===stageTime(S.stage)*1000&&S.timer.running)}
+// 4 普通題：就算場地是調查局，主持人鎖定答案也不會跳
+{toAns(4,0);const J=S.judge,JP=S.teams[J].pa;const v=validPick('a')?'a':0;D({type:'pick',pid:JP,v});D({type:'pickLock',pid:JP});ok('普通題不會跳出調查局',!S.inv)}
 // 5 上一步
 {toAns(4,1);const JP=S.teams[S.judge].pa;D({type:'judgeDone',pid:JP,text:'貓'});D({type:'invDone'});D({type:'undo'});ok('上一步：回到調查局視窗',S.inv===1&&!jReady(),S.inv)}
 // 6 手機收到的狀態
