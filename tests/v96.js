@@ -37,7 +37,7 @@ for(const on of [true,false]){fresh('friend');if(!on)D({type:'cfgSwapRoles'});D(
 {fresh('solo');D({type:'cfgPreset',mode:'basic'});ok('快速設定亮著',S.cfg.preset==='basic');D({type:'cfgCount',stage:0,v:-1});ok('改題數後模式不變（各模式自己記住題數）',S.cfg.preset==='basic');D({type:'cfgPreset',mode:'basic'});D({type:'cfgCards'});ok('關卡片後不再亮',S.cfg.preset===null)}
 ok('各自為營主持人不能用懲罰卡（2026-12-23 改）',!JUDGE_OK.includes('punish')&&(()=>{const so=S.solo;S.solo=true;const r=cdl('punish').includes('主持人不能用');S.solo=so;return r})());
 ok('比手畫腳只有一種寫法',!require('fs').readFileSync(process.env.HTML,'utf8').includes('比手劃腳'));
-{fresh('friend');LANG='fr';ok('法文組隊壽司店寫每隊',fds('sushi').includes('chaque équipe'));fresh('solo');ok('法文各自為營偵訊室寫 juge',fds('intg').includes('le juge'));LANG='zh'}
+{fresh('friend');LANG='fr';ok('法文組隊壽司店寫每隊',fds('sushi').includes('chaque équipe'));fresh('solo');ok('法文各自為營競標場只算答對',fds('bid').includes('ceux qui trouvent'));LANG='zh'}
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];const p=S.teams[(S.judge+1)%8].pa;S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.jready=true;S.pick3={[p]:'t3'};S.bet2={[p]:true};S.pick2={[p]:'t2'};D({type:'betMode',pid:p,v:1});ok('切回單押：第 3 個也清掉',!(S.pick3||{})[p]);
  S.phase='reveal';const r=dispatch({type:'away',pid:p,sec:5},true);ok('公布答案時不算離開畫面',!(S.away||{})[p])}
 // 12-16：獨家卡拿掉了（原本 12-09c 的獨家卡測試刪除）

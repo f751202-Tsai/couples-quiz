@@ -9,11 +9,9 @@ function finish(){let g=0;
   if(S.win&&['sushi','trim'].includes(S.win.kind)){D({type:'winTimeout'});continue}
   if(ph==='pre'){S.win&&(S.win.done=S.win.done.map(()=>true));D({type:'startAnswer'})}
   else if(ph==='answering'){D({type:'endAnswer',force:true})}
-  else if(ph==='reveal'){if(fsHold()){if(!fsNow()){D({type:'revealNext'});continue}const f=curField();if(f==='school'&&!S.school)D({type:'schoolPick',mode:'none'});if(f==='intg'){if(!S.intg)D({type:'intgPick',mode:intgCands()[0]});if(S.intg&&S.intg.ok==null)D({type:'intgSet',v:1})}D({type:'fsGo'});continue}if(S.solo&&!S.jShown)D({type:'jShow'});D({type:'confirmScore'})}
+  else if(ph==='reveal'){if(fsHold()){if(!fsNow()){D({type:'revealNext'});continue}const f=curField();if(f==='school'&&!S.school)D({type:'schoolPick',mode:'none'});D({type:'fsGo'});continue}if(S.solo&&!S.jShown)D({type:'jShow'});D({type:'confirmScore'})}
   else if(ph==='fstep'){const f=curField();
    if(f==='school'&&!S.school)D({type:'schoolPick',mode:'none'});
-   if(f==='intg'){if(!S.intg)D({type:'intgPick',mode:intgCands()[0]});if(S.intg&&S.intg.ok==null)D({type:'intgSet',v:1})}
-   if(S.vote&&!voteDone())voteElig().forEach(k=>{if((S.vote.v||{})[k]!=null)return;const own=voteOwn(k);if(S.vote.yn){if(k==='host')D({type:'vote',mode:'y'});else if(/^t\d$/.test(k))D({type:'vote',team:+k.slice(1),mode:'y'});else D({type:'vote',pid:k,mode:'y'},true)}else{const c=S.vote.c.find(x=>x!==own);if(c==null)return;if(k==='host')D({type:'vote',v:c});else if(/^t\d$/.test(k))D({type:'vote',team:+k.slice(1),v:c});else D({type:'vote',pid:k,v:c},true)}});
    D({type:'fsGo'})}
   else if(ph==='post')D({type:'apply'});
   else break}

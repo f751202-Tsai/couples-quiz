@@ -26,15 +26,11 @@ for(const [mode,ns] of [['solo',[3,4,5,6,7,8]],['friend',[2,3,4]],['couple',[2,3
  const v=lobbyStartHTML({team:0,slot:'a'});ok('開始鈕寫原因',/disabled/.test(v)&&/至少要/.test(v));
  ok('沒有「不等了，開始」',!/不等了，開始/.test(hview()));globalThis.__ALLOWEMPTY=true}
 // 3. 白板相關都拿掉
-{newGame('friend',6,{only:['rev','bid','market','bet']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>!q.each);S.phase='answering';S.jready=false;
+{newGame('friend',6,{only:['rev','bid','bet']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>!q.each);S.phase='answering';S.jready=false;
  const keep=S;role='client';myPid=S.teams[0].pb;const cs=client(myPid);S=cs;render();const v=appEl.innerHTML;S=keep;role='host';
  ok('被猜者只有一顆「寫好了」',!/白板/.test(v)&&(v.match(/data-act="gDoneBtn"/g)||[]).length===1&&!/data-act="written"/.test(v))}
-// 4. 投票所：只剩主持人沒投 → 等房主投票
-{newGame('friend',6,{only:['vote','rev','bid','market']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>!q.each);S.fieldOf[S.si]='vote';S.fRev[S.si]=true;S.phase='reveal';S.picksShown=true;S.judged={};S.answers={};S.teams.forEach((t,i)=>{t.base=0;S.judged[i]=1;S.answers[t.pa]='a'+i});
- D({type:'confirmScore'});if(S.phase==='fstep'&&S.vote){voteElig().filter(k=>k!=='host').forEach(k=>{const own=voteOwn(k);if(S.vote.yn)D({type:'vote',team:+k.slice(1),mode:'y'});else D({type:'vote',team:+k.slice(1),v:S.vote.c.find(c=>c!==own)})});
-  ok('只剩主持人沒投：寫等房主投票',fsLab()==='fVoteWaitHost'&&L('fVoteWaitHost').includes('房主'),fsLab())}else ok('投票所有步驟',false,S.phase)}
 // 5. 各自為營：本題主持人自己的手機，按「公布我的答案」前也看不到自己的答案、不能判
-{newGame('solo',4,{only:['rev','bid','market','bet']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>!q.each);const J=S.teams[S.judge];S.answers={};S.answers[J.pa]='秘密答案';S.teams.forEach((t,i)=>{if(i!==S.judge)S.answers[t.pa]='x'+i});S.jready=true;S.phase='reveal';S.jShown=false;
+{newGame('solo',4,{only:['rev','bid','bet']});toFirstQ();S.stage=1;S.order[S.si]=1;S.q=S.pool[1].findIndex(q=>!q.each);const J=S.teams[S.judge];S.answers={};S.answers[J.pa]='秘密答案';S.teams.forEach((t,i)=>{if(i!==S.judge)S.answers[t.pa]='x'+i});S.jready=true;S.phase='reveal';S.jShown=false;
  const keep=S;role='client';myPid=J.pa;let cs=client(myPid);S=cs;render();let v=appEl.innerHTML;S=keep;
  ok('公布前主持人自己的畫面也沒有答案',!v.includes('秘密答案'));ok('公布前不能判分',!/data-act="setBase"/.test(v));
  keep.jShown=true;cs=client(myPid);S=cs;render();v=appEl.innerHTML;S=keep;role='host';ok('公布後看得到、可以判',v.includes('秘密答案')&&/data-act="setBase"/.test(v))}

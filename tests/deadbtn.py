@@ -17,7 +17,7 @@ def chk(pg,name):
     d=pg.evaluate(JS);print(name,'OK' if not d else d)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--no-sandbox'])
-    for f in ['intg','school','vote','yue','poll','qc']:
+    for f in ['school','yue','qc']:
       for mode in ['solo','friend']:
         pg=new(b);pg.evaluate(SET,{'mode':mode,'nb':4,'f':f});toQ(pg);pg.wait_for_timeout(4200);pg.evaluate("()=>{S.anim=null;render()}")
         tag=mode+'/'+f
@@ -29,20 +29,15 @@ with sync_playwright() as p:
             pg.close();continue
         pg.evaluate("()=>{S.win=null;S.jShown=true;S.phase='reveal';S.teams.forEach((t,i)=>{t.base=0;if(t.pa)S.answers[t.pa]='答案'+i});dispatch({type:'confirmScore'});render()}")
         chk(pg,tag+' host '+pg.evaluate("()=>S.phase"))
-        if f=='intg':
-            pg.evaluate("()=>{asPlayer=false;dispatch({type:'intgPick',mode:intgCands()[0]});render()}");chk(pg,tag+' host 偵訊中')
-            pg.evaluate("()=>{asPlayer=false;dispatch({type:'intgEnd'});render()}");chk(pg,tag+' host 偵訊後（換人）')
         for who in (["S.teams[S.judge].pa","S.teams.find((t,i)=>i!==S.judge).pa"] if mode=='solo' else ["S.teams[0].pa"]):
             asP(pg,who);chk(pg,tag+' player('+('judge' if 'S.judge].pa' in who else 'other')+') '+pg.evaluate("()=>S.phase"))
         pg.close()
 
     # 組隊、完全沒有手機：場地流程靠主持人代按
-    for f in ['yue','vote','school','intg']:
-        pg=new(b,1280,800);pg.evaluate("""(f)=>{dispatch({type:'cfgMode',mode:'couple'});S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=[f,'rev','qc','market'].includes(k));dispatch({type:'cfgDone'});dispatch({type:'start'});dispatch({type:'oath'});dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});dispatch({type:'draw'});S.anim=null;S.fieldOf[S.si]=f;S.fRev[S.si]=true;
+    for f in ['yue','school']:
+        pg=new(b,1280,800);pg.evaluate("""(f)=>{dispatch({type:'cfgMode',mode:'couple'});S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=[f,'rev','bid'].includes(k));dispatch({type:'cfgDone'});dispatch({type:'start'});dispatch({type:'oath'});dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});dispatch({type:'draw'});S.anim=null;S.fieldOf[S.si]=f;S.fRev[S.si]=true;
           {S.stage=1;S.q=0;S.order[S.si]=1;S.phase='reveal';S.teams.forEach(t=>t.base=0);dispatch({type:'confirmScore'})}render()}""",f)
         chk(pg,'無手機 '+f+' '+pg.evaluate("()=>S.phase"))
-        if f=='intg':
-            pg.evaluate("()=>{dispatch({type:'intgPick',mode:'team1a'});dispatch({type:'intgEnd'});render()}");chk(pg,'無手機 intg 偵訊後')
         pg.close()
     # 迴轉壽司店選卡、關卡結束丟牌、廟宇（主持人、手機、沒手機代按）
     G2="""(o)=>{dispatch({type:'cfgMode',mode:o.mode});if(o.mode!=='solo')S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['sushi','temple','rev','yue'].includes(k));dispatch({type:'cfgDone'});for(let i=0;i<(o.nb||0);i++)addBot();dispatch({type:'start'});bots=[];

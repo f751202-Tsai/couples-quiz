@@ -26,7 +26,7 @@ function fresh(mode){for(const k in store)delete store[k];bots=[];role='host';as
  const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有原生 confirm/prompt',!/\bconfirm\(|\bprompt\(/.test(src))}
 // 6. 用詞：房主／房主畫面／主持人
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有「本題主持人」',!src.includes('本題主持人'));ok('沒有「主持畫面」',!src.includes('主持畫面'));
- ok('等房主開始',L('lbWait')==='等房主開始');S.solo=true;ok('各自為營偵訊室等主持人',L('fIntgWait').includes('主持人'));S.solo=false;ok('組隊偵訊室等房主',L('fIntgWait').includes('房主'))}
+ ok('等房主開始',L('lbWait')==='等房主開始');S.solo=true;ok('各自為營學校等主持人',L('fSchoolWait').includes('主持人'));S.solo=false;ok('組隊學校等房主',L('fSchoolWait').includes('房主'))}
 // 7. 丟牌文字
 ok('丟牌寫「關卡結束」',L('trimQ',{n:1}).startsWith('關卡結束'));
 // 8. 12-08k：只有房主能按開始；組隊手機也能再玩一次；組隊房主可提早結束
@@ -42,7 +42,7 @@ ok('規則頁有離開畫面警報',(()=>{ui.rules=true;return rulesHTML?rulesHT
 // 9. 困難、專家題：兩邊各用設定的時間
 {fresh('friend');const v=configHTML();ok('組隊設定寫「被猜者、猜題者各」',v.includes('被猜者、猜題者各'));fresh('solo');ok('各自為營寫「主持人、其他人各」',configHTML().includes('主持人、其他人各'));ok('沒有 gtime',!('gtime' in S.cfg))}
 // 10. 12-08m
-{LANG='fr';S.solo=true;ok('法文各自為營偵訊室是 juge',L('fIntgWait').includes('juge'));S.solo=false;ok('法文組隊偵訊室是 animateur',L('fIntgWait').includes('animateur'));LANG='zh'}
+{LANG='fr';S.solo=true;ok('法文各自為營學校是 juge',L('fSchoolWait').includes('juge'));S.solo=false;ok('法文組隊學校是 animateur',L('fSchoolWait').includes('animateur'));LANG='zh'}
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有 blood 內部名稱',!/\bblood\b/.test(src));ok('沒有「卡片時間」',!src.includes('卡片時間'));ok('沒有「抽到卡」',!/抽到的卡片|抽到卡'/.test(src))}
 {fresh('friend');D({type:'cfgDone'});addBot();addBot();D({type:'backCfg'});ui.ask=null;handleLocal({type:'cfgMode',mode:'solo'});ok('換玩法會踢掉已坐好的人：先確認',!!ui.ask&&S.cfg.mode==='friend');handleLocal({type:'askNo'});
  ui.ask=null;const r=handleLocal({type:'cfgTeams',v:2});ok('減少隊伍沒踢到人就不問',!ui.ask&&r===false)}
@@ -79,7 +79,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
 {fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
  fresh('solo');ok('各自為營逆轉之丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
-{fresh('friend');ok('組隊失業補助寫隊伍',fds('dole').includes('最少的隊伍'));fresh('solo');ok('各自為營失業補助寫人',fds('dole').includes('最少的人（同分'));S.solo=true;
+{fresh('friend');ok('組隊競標場寫隊伍',fds('bid')==='答對的隊伍裡，送出最快的那隊 +1 分',fds('bid'));fresh('solo');ok('各自為營競標場寫人',fds('bid')==='答對的人裡面，送出最快的那位 +1 分',fds('bid'));fresh('friend');ok('組隊壽司店寫每隊、沒有扭蛋',fds('sushi')==='這關開始前每隊抽 1 張，再選 1 張手牌傳給下一隊，抽到和傳出的卡都公開',fds('sushi'));fresh('solo');S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
 {const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f',pq:2,pa:1});ok('手機的個人資料不會被濾掉',a.g==='f'&&a.pq===2&&a.pa===1,JSON.stringify(a))}

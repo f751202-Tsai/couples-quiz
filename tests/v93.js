@@ -12,7 +12,7 @@ const client=pid=>cleanState(JSON.parse(JSON.stringify(stateFor(pid))));
 function toIntro(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({type:'oath'});D({type:'deal'});D({type:'mapNext'});S.ack=ackNeed().slice();D({type:'deal'});
  if(S.phase==='field'){S.ack=ackNeed().slice();D({type:'fieldGo'})}if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}}
 // 1. 迴轉壽司店（關卡開始）：抽 1 張 → 選 1 張傳給下一隊 → 公開
-{newGame('friend',6,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';S.fieldUsed=[...new Set(S.fieldOf)];const n0=S.dealN;toIntro();
+{newGame('friend',6,{only:['sushi','rev','bid','yue']});S.fieldOf[0]='sushi';S.fieldUsed=[...new Set(S.fieldOf)];const n0=S.dealN;toIntro();
  ok('壽司店：關卡開始時進入選卡',S.phase==='stageIntro'&&S.win&&S.win.kind==='sushi',S.phase+' '+(S.win&&S.win.kind));
  ok('大家各抽 1 張',S.teams.every(t=>t.hand.length===n0+1),JSON.stringify(S.teams.map(t=>t.hand.length)));
  ok('抽牌動畫（公開）',S.anim&&S.anim.k==='sushiDraw'&&S.anim.cards.length===3);
@@ -28,25 +28,18 @@ function toIntro(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({typ
  D({type:'draw'});ok('之後可以抽題目',S.phase==='pre'||S.phase==='jintro',S.phase);
  ok('同一關不會再發動',!S.win||S.win.kind!=='sushi')}
 // 2. 時間到：沒選的隨機放
-{newGame('solo',4,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';toIntro();ok('各自為營也會選卡',S.win&&S.win.kind==='sushi');
+{newGame('solo',4,{only:['sushi','rev','bid','yue']});S.fieldOf[0]='sushi';toIntro();ok('各自為營也會選卡',S.win&&S.win.kind==='sushi');
  const o=S.jorder.slice();D({type:'sushiPick',team:o[0],card:S.teams[o[0]].hand[0]});const c0=S.sushiSel[o[0]];D({type:'winTimeout'});
  ok('時間到自動傳出',!S.win);ok('照座位順序傳給下一位',S.teams[o[1]].hand.includes(c0)&&S.anim.w[S.anim.teams.indexOf(o[0])]===o[1])}
 // 3. 組隊：被猜者的手機不能選（猜題者選）
-{newGame('friend',6,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';toIntro();const t=S.teams[0];
+{newGame('friend',6,{only:['sushi','rev','bid','yue']});S.fieldOf[0]='sushi';toIntro();const t=S.teams[0];
  dispatch({type:'sushiPick',team:0,card:t.hand[0],pid:t.pb},true);ok('被猜者不能選',!S.win.done[0]);
  dispatch({type:'sushiPick',team:0,card:t.hand[0],pid:t.pa},true);ok('猜題者可以選',S.win.done[0]);
  const c=client(t.pa);ok('手機收得到選卡視窗',c&&c.win&&c.win.kind==='sushi')}
-// 5. 扭蛋：兩隊以上答對才抽
-function gachaCase(right){newGame('friend',6,{only:['sushi','rev','bid','market','yue']});S.fieldOf[0]='sushi';toIntro();D({type:'winTimeout'});D({type:'draw'});
- const h0=S.teams.map(t=>t.hand.length);S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=right.includes(i)?2:0;S.judged[i]=1});
- D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
- const got=S.teams.map((t,i)=>t.hand.length-h0[i]);return got}
-{let g=gachaCase([0,1]);ok('兩隊答對：其中一隊開扭蛋 +1 張',g.filter(x=>x===1).length===1&&(g[0]===1||g[1]===1)&&g[2]===0,JSON.stringify(g));
- const an=JSON.stringify(S.anim);ok('有扭蛋動畫',an.includes('"gacha"'));ok('紀錄有扭蛋',S.log.some(e=>e.k==='gacha'));
- ok('手機收得到扭蛋動畫',JSON.stringify(client(S.teams[0].pa).anim).includes('gacha'));
- g=gachaCase([0]);ok('只有一隊答對：不抽',g.every(x=>x===0),JSON.stringify(g));}
+// 5. 扭蛋已拿掉（12-24）
+{ok('迴轉壽司店沒有扭蛋',!/扭蛋/.test(FIELDS.sushi.zh.d)&&!/capsule/.test(FIELDS.sushi.fr.d))}
 // 6. 手牌上限：每關結束超過 5 張先丟到剩 5 張，再抽這關結束的牌
-{newGame('friend',6,{only:['rev','bid','market','yue','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','swapQ','plus','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','swapQ','plus','mind'];/* 原本第 5 張是獨家卡（12-16 拿掉），換成加分卡 */
+{newGame('friend',6,{only:['rev','bid','yue','school']});toFirstQ();S.teams[0].hand=['double','plus','drawC','punish','swapQ','plus','mind','storm'];S.teams[1].hand=['double'];S.teams[2].hand=['plus','drawC','punish','swapQ','plus','mind'];/* 原本第 5 張是獨家卡（12-16 拿掉），換成加分卡 */
  S.qNum=S.counts[S.stage]-1;S.phase='result';const h2=S.teams[1].hand.length;D({type:'next'});
  ok('關卡結束：超過 5 張要丟牌',S.phase==='stageEnd'&&S.win&&S.win.kind==='trim',S.phase+' '+JSON.stringify(S.win));
  ok('沒超過的不用丟',S.win.done[1]===true&&S.win.done[0]===false&&S.win.done[2]===false);
@@ -58,7 +51,7 @@ function gachaCase(right){newGame('friend',6,{only:['sushi','rev','bid','market'
  ok('丟完才抽牌（第一隊 5 張 + 這關結束的抽牌）',S.teams[0].hand.length===5+(S.refill[S.stage]?S.refill[S.stage].all:0),S.teams[0].hand.length);
  ok('丟掉的卡進棄牌堆',(S.discard||[]).length>=4);ok('紀錄寫丟幾張',S.log.some(e=>e.k==='trim'))}
 // 7. 懲罰卡：沒有「扣不到改成 +1」；出卡的人不扣，其他答錯的扣
-{newGame('friend',6,{only:['rev','bid','market','yue','school']});toFirstQ();S.fieldOf[S.si]='market';S.teams.forEach(t=>t.score=0);S.teams[0].hand=['punish'];S.win=null;openWindow('pre');
+{newGame('friend',6,{only:['rev','bid','yue','school']});toFirstQ();S.fieldOf[S.si]='school';S.teams.forEach(t=>t.score=0);S.teams[0].hand=['punish'];S.win=null;openWindow('pre');
  D({type:'useCard',team:0,card:'punish'});ok('記下出懲罰卡的人',S.punish[0].by===0);
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=0;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
  ok('0 分扣不到也不會 +1',S.teams.every(t=>t.score===0),JSON.stringify(S.teams.map(t=>t.score)))}
@@ -80,7 +73,7 @@ for(const mode of ['friend','solo']){newGame(mode,mode==='solo'?5:6,{only:['sush
  ok(mode+'：整場跑完（壽司店、丟牌）',S.phase==='final',S.phase+' '+stuck+' g='+g);
 }
 // 10. 檢查報告的紅點
-{newGame('solo',4,{only:['rev','bid','market','yue']});toIntro();if(S.win)D({type:'winTimeout'});D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
+{newGame('solo',4,{only:['rev','bid','yue']});toIntro();if(S.win)D({type:'winTimeout'});D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
  S.used[S.stage]=S.pool[S.stage].map((_,k)=>k);const c=client(S.teams[0].pa);ok('手機知道哪些題目用過（換題卡判斷一致）',c.used[S.stage].length===S.used[S.stage].length);
  S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.picks={};const J=S.teams[S.judge];S.picks[J.pa]='t1';S.teams.forEach((t,i)=>{if(i!==S.judge)S.picks[t.pa]='t1'});D({type:'endAnswer'});S.jShown=true;
  const hv=hview();ok('各自為營普通題公布：寫出分數',/○ \+\d+ 分/.test(hv)&&!/○ \+ 分/.test(hv));

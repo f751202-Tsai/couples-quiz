@@ -27,8 +27,6 @@ with sync_playwright() as p:
     pg.wait_for_timeout(3500);pg.evaluate("()=>render()");shot(pg,'result_pc')
     # 3 學校：各自為營公布答案前（房主畫面）
     pg.evaluate(BASE,{'n':5,'st':2,'f':'school'});pg.evaluate("()=>{const J=S.judge;S.answers={};S.ansFrom=[];S.teams.forEach((t,i)=>{S.answers[t.pa]='珍珠奶茶';S.ansFrom.push(t.pa)});S.jready=true;S.jShown=false;S.phase='reveal';render()}");pg.wait_for_timeout(150);shot(pg,'school_solo_pc')
-    # 4 偵訊室：組隊猜題者翻完
-    pg.evaluate(BASE,{'mode':'friend','n':3,'bots':5,'st':2,'f':'intg'});pg.evaluate("()=>{S.answers={};S.ansFrom=[];S.revealed=[];S.teams.forEach(t=>{[t.pa,t.pb].forEach(id=>{if(id){S.answers[id]='火鍋';S.ansFrom.push(id)}})});S.jready=true;S.phase='reveal';S.teams.forEach(t=>{if(t.pa)S.revealed.push(t.pa)});render()}");pg.wait_for_timeout(150);shot(pg,'intg_team_pc')
     # 5 確認頁 3 秒、這題無人蓋卡、轉場卡換來投注站
     pg.evaluate(BASE,{'n':4,'st':1});pg.evaluate("()=>{blToConf();render()}");pg.wait_for_timeout(300);shot(pg,'qconf_pc')
     pg.evaluate(BASE,{'n':4,'st':1});pg.evaluate("()=>{openWindow('pre');blCheck();render()}");pg.wait_for_timeout(300);shot(pg,'none_pc')

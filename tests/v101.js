@@ -1,4 +1,4 @@
-// v101：月老廟、民調中心計分；預設牌組照 2026-12-18 的表；拿掉投注站、對答卡、禮物卡、陷阱卡
+// v101：月老廟計分（民調中心 12-24 已刪）；預設牌組照 2026-12-18 的表；拿掉投注站、對答卡、禮物卡、陷阱卡
 AUTOACK=true;LANG='zh';AUTOJ=true;testMode=true;global.AUTOMAP=false;
 const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
 function fresh(mode){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode})}
@@ -16,13 +16,6 @@ const others=()=>S.teams.map((_,i)=>i).filter(i=>!(S.solo&&i===S.judge));
 {const g=game('solo',4,'yue',()=>{});ok('月老廟：沒人答對不加',g.every(x=>x===0),g)}
 {const g=game('friend',3,'yue',()=>{S.teams[1].base=3});ok('月老廟：3 隊只有一隊答對 +1',g[1]===1&&g.reduce((a,b)=>a+b,0)===1,g)}
 {const g=game('friend',4,'yue',()=>{S.teams[2].base=3});ok('月老廟：4 隊只有一隊答對 +2',g[2]===2&&g.reduce((a,b)=>a+b,0)===2,g)}
-// 2 民調中心（各自為營、簡單普通題）
-function poll(n,picks){return game('solo',n,'poll',()=>{S.stage=0;S.picks={};S.pick2={};S.bet2={};S.pick3={};S.teams.forEach((t,i)=>{if(picks[i]!=null)S.picks[t.pa]=picks[i]})})}
-{const g=poll(4,['t1','t1','t2','t3']);ok('民調中心：最高票的兩位 +1（主持人也算）',g[0]===1&&g[1]===1&&g[2]===0&&g[3]===0,g)}
-{const g=poll(4,['t1','t1','t2','t2']);ok('民調中心：同票不給分',g.every(x=>x===0),g)}
-{const g=poll(3,['t1','t2','t0']);ok('民調中心：每個答案都 1 票（同票）不給分',g.every(x=>x===0),g)}
-{globalThis.__NOFIELDS=false;fresh('friend');ok('民調中心：組隊不能選',cfgFieldOff('poll')==='fSoloOnly');fresh('solo');ok('民調中心：各自為營可以選',!cfgFieldOff('poll'),cfgFieldOff('poll'));
- ok('民調中心：困難題不出現',!fieldOK('poll',1)&&!fieldOK('poll',2));globalThis.__NOFIELDS=true}
 // 3 說明照模式
 {fresh('solo');const a=fds0('yue');fresh('friend');const b=fds0('yue');ok('月老廟說明：各自為營、組隊不一樣',a.includes('一位玩家')&&a.includes('6 人')&&b.includes('一隊')&&b.includes('4 隊'),[a,b])}
 // 4 預設牌組照表：總數、每種張數
