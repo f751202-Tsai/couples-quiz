@@ -593,7 +593,6 @@ button.big,.ctrl button,.pausebig{font-size:18px}
 
 
 
-/* 連線卡每題最多 2 張：電腦固定兩格（跟答案列一樣的兩欄，1 張就放左格），名字和小字一行、按鈕一行 */
 
 @media (min-width:900px){.qlist.rgrid2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);gap:6px 12px}}
 
@@ -1391,7 +1390,7 @@ function blBack(it,why){const t=S.teams[it.t],p=t?t.hand.indexOf(it.c):-1;if(p>=
 /* 翻牌節奏：下一張移到中間 0.5 秒 → 翻牌 1 秒 → 卡片動畫（有的話）→ 停 2 秒 → 下一張 */
 const REV_REST=3500;
 function blOk(it){it.r='ok';S.rev.wl=REV_REST;S.rev.k++;
- /* 換人卡：先前已生效、現在變成主持人的雙倍／連線卡沒有作用 */
+ /* 換人卡：先前已生效、現在變成主持人的雙倍／加分／懲罰卡沒有作用 */
  if(S.solo&&it.c==='swapP')S.rev.list.forEach(x=>{if(x===it||x.r!=='ok')return;const T=S.teams[x.t];
   if(x.t===S.judge&&['double','plus','punish'].includes(x.c)){if(x.c==='double')T.double=false;if(x.c==='plus')T.plusOn=false;if(x.c==='punish')S.punish=(S.punish||[]).filter(p=>p.by!==x.t);blNo(x,L('nePromoted',{t:tn(x.t)}))}});
  if(S.solo&&it.c==='swapP')S.jSwap=null;
@@ -1555,7 +1554,7 @@ function fieldEnter(si){S.fRev=S.fRev||[];S.fRev[si]=true;const k=S.fieldOf[si];
  glog('field',{x:fnm(k),ic:FIELDS[k].icon})}
 function enterField(si,back){S.ack=[];S.phase='field';S.fShow=si;S.fBack=back;fieldEnter(si)}
 function doDeal(){S.deck=shuffle(buildDeck(S.deckDef));S.discard=[];const n=S.dealN;S.teams.forEach((t,i)=>{t.hand=[];for(let k=0;k<n;k++){const c=S.deck.pop();if(c){t.hand.push(c);gotCard(i,c)}}});S.ack=[];S.phase='deal'}
-/* 場地和裝備說的「答對」：只看自己的答案（不含連線卡） */
+/* 場地和裝備說的「答對」：只看自己的答案 */
 const rightOwn=i=>!(S.solo&&i===S.judge)&&S.teams[i]&&S.teams[i].base>0;
 /* 逆轉之丘：只有猜對的人能加；主持人沒有猜，不能加，但分數算在「誰最低」的比較裡 */
 const revOk=i=>rightOwn(i);
@@ -1639,7 +1638,6 @@ function bombStep(){const h=bombAt();if(h<0||(S.solo&&h===S.judge))return;const 
 function bombPass(to,auto){const b=S.bpass;if(!b)return false;const t=S.teams[b.t];const opts=S.teams.map((_,j)=>j).filter(j=>j!==b.t);if(to==null||!opts.includes(to))to=opts[Math.floor(Math.random()*opts.length)];
  if(!t.hand.includes('bomb')){S.bpass=null;return true}t.hand.splice(t.hand.indexOf('bomb'),1);S.teams[to].hand.push('bomb');glog('bombPass',{a:tn(b.t),b:tn(to),x:S.bombX|0,r:auto?1:0});setAnim({id:newId(),k:'bombFly',team:b.t,target:to});S.bpass=null;return true}
 /* 防呆：這些情況出卡只會白白浪費或害到自己，直接不給用 */
-/* 連線卡：我的答案跟場上任何人（自己隊伍以外）寫得一模一樣 → 回傳一樣的人 */
 /* 問答題（困難、專家）一律由主持人判斷，只提示誰寫得一樣；選擇題才自動算 */
 const guardWhy=(i,c)=>{const t=S.teams[i],C=CARDS[c];if(!t||!C)return null;const kind=S.win?S.win.kind:null;if(!kind)return null;
  const R=(k,p)=>[k,p||{}];
@@ -2185,7 +2183,7 @@ function musPlayId(id,force){if(!id||(!soundOn&&!force))return;musStop();const u
 function musWarmSlot(sl){MUS_K.forEach(k=>{const x=musOf(sl,k);if(x)musWarm(x.id)})}
 const musSlot=()=>S&&S.cfg&&S.cfg.cust!=null?modeStore().c[S.cfg.cust]:null;
 const musOf=(sl,k)=>sl&&sl.mus&&sl.mus[k]&&sl.mus[k].id?sl.mus[k]:null;
-/* 簡單、普通題：公布答案那一刻，有人（隊）自己答對就播答對音樂，沒有就播沒中音樂（連線卡不算答對） */
+/* 簡單、普通題：公布答案那一刻，有人（隊）自己答對就播答對音樂，沒有就播沒中音樂 */
 function musAns(){if(!PK(S.stage))return;const ok=S.teams.some((t,i)=>!(S.solo&&i===S.judge)&&(t.base|0)>0);S.mus={id:newId(),k:ok?'ok':'no'}}
 let musTryK=null;/* 正在試聽哪一首（按鈕變「停止」）；離開這一頁就停 */
 function musCheck(){if(musTryK!=null&&!document.querySelector('[data-act="musTry"][data-mode="'+musTryK+'"]')){musTryK=null;musStop()}/* 結算音樂只在結算畫面播：再玩一次、回首頁、結束房間就停 */if(musEndOn&&(!S||S.phase!=='final')){musEndOn=false;musStop()}if(role!=='host'||!S||(typeof LR!=='undefined'&&LR))return;if(S.phase!=='config')musWarmSlot(musSlot());const M=S.mus;if(!M||musPlayed.has(M.id))return;musPlayed.add(M.id);const x=musOf(musSlot(),M.k);if(x){musEndOn=false;musPlayId(x.id)}}
@@ -2372,7 +2370,7 @@ function playAnim(a){
  /* 加速：卡片動畫內部全部照比例變快（整體少 1 秒） */
  if(sp)try{const o=$('#fx .fx-ov');o.getAnimations({subtree:true}).forEach(x=>{if(x.effect&&x.effect.target!==o)x.playbackRate=sp})}catch(e){}
  clearTimeout(animT);animT=setTimeout(()=>$('#fx').innerHTML='',dur*1000);
- /* 接著播下一段（例如：逆轉之丘 → 連線卡 → 雙倍卡） */
+ /* 接著播下一段（例如：逆轉之丘 → 雙倍卡） */
  if(a.then)setTimeout(()=>playAnim(a.then),dur*1000+120);
 }
 /* ============ 結算：分數走勢動畫（15 秒，前段放大追箭頭，最後拉遠看全圖） ============ */
