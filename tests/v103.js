@@ -119,3 +119,23 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  S.solo=true;ok('各自為營：一隊換成一位玩家',jsTxt('robber')==='猜對的話，搶一位玩家 1 張牌'&&jsTxt('troll')==='選一位玩家，他猜錯就 −1');S.solo=false;ok('組隊：一隊',jsTxt('pol')==='猜對的話，搶一隊 1 分')}
 // 17 規則頁有職業段；結算 ③ 寫到職業
 {toQ('friend',3,1,['gam','troll','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('醫生的 +1 在這題最後'))}
+// 18 從手機按（動作經過手機那道檢查 cleanAct；資料被丟掉會記在 __LOSTACT）：選職業、蓋職業卡、選對象、占卜師、強盜給牌
+{globalThis.__LOSTACT=[];const PD=(pid,a)=>dispatch({...a,pid},true);
+ toPick('friend',3);const pa=i=>S.teams[i].pa;
+ PD(pa(0),{type:'jobPick',team:0,mode:'robber'});PD(pa(1),{type:'jobPick',team:1,mode:'pol'});PD(S.teams[2].pb,{type:'jobPick',team:2,mode:'seer'});
+ ok('手機選職業：三隊都收到（隊友也能選）',S.jpick.sel[0]==='robber'&&S.jpick.sel[1]==='pol'&&S.jpick.sel[2]==='seer',S.jpick.sel);
+ if(S.phase==='jobPick')D({type:'jobEnd'});D({type:'jobGo'});S.order[0]=1;S.stage=1;if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
+ S.teams.forEach(t=>t.score=5);
+ PD(pa(0),{type:'bPick',team:0,card:'job'});PD(pa(1),{type:'bPick',team:1,card:'job'});if(S.win&&!S.rev&&S.win.can[2]&&S.win.sel[2]==null)PD(pa(2),{type:'bPick',team:2,mode:'no'});
+ [0,1].forEach(i=>{if(S.win&&S.win.pend[i])PD(S.teams[i].pb,{type:'bAgree',team:i})});/* 組隊：隊友手機按同意 */
+ ok('手機蓋職業卡：收到「job」（不是不出）',S.rev?S.rev.list.filter(x=>x.c==='job').length===2:(S.win.sel[0]==='job'&&S.win.sel[1]==='job'),S.win&&S.win.sel);
+ let g=0,asked=0;while(S.rev&&g++<40){if(S.rev.ask){const t=S.rev.ask.t;asked++;PD(pa(t),{type:'rTarget',team:t,target:t===0?1:0});continue}D({type:'rStep'})}
+ ok('手機選對象：強盜、政客都選到',asked===2&&S.teams[0].jobT===1&&S.teams[1].jobT===0,[asked,S.teams[0].jobT,S.teams[1].jobT]);
+ ok('職業次數各扣 1',S.teams[0].jobN===2&&S.teams[1].jobN===2);
+ ok('從手機按：沒有資料被丟掉',globalThis.__LOSTACT.length===0,globalThis.__LOSTACT);
+ // 占卜師：困難題寫答案時，猜題者手機按
+ if(S.win&&S.win.none)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'});
+ const src=seerSrc(2);if(src!=null){S.answers=S.answers||{};S.answers[src]='珍珠奶茶';S.written=(S.written||[]).concat(src)}/* 被猜者寫好了 */
+ const n2=S.teams[2].jobN;PD(pa(2),{type:'seerUse',team:2});
+ ok('手機按占卜師：看到最後一個字、次數扣 1',S.phase==='answering'&&src!=null&&(S.teams[2].jobN===n2-1&&(S.priv[pa(2)]||[]).some(x=>x.k==='seer')),[S.phase,src,n2,S.teams[2].jobN]);
+ ok('從手機按（含占卜師）：沒有資料被丟掉',globalThis.__LOSTACT.length===0,globalThis.__LOSTACT);globalThis.__LOSTACT=null}

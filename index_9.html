@@ -2034,15 +2034,19 @@ const SOLO_CTRL=['jobGo','winSkip','fieldGo','fsGo','schoolPick','talkSel','topi
 function soloCtlOK(a){if(S&&a.type==='again')return S.phase==='final'&&a.pid===hostPid();if(!S||!S.solo||!SOLO_CTRL.includes(a.type)||!slotOf(a.pid))return false;if(S.phase==='lobby')return a.type==='start'&&a.pid===hostPid();const c=ctrlPid();return !!c&&c===a.pid}
 /* 手機送來的動作只留下認得的欄位（主持人自己也要玩時走同一條路，測試才測得到） */
 function cleanAct(x){const N=NT(),pid=validPid(x.pid);
- return {type:x.type,team:x.team===undefined?undefined:int(x.team,0,N-1,-1),card:card(x.card)||undefined,target:x.target===undefined?undefined:int(x.target,0,N-1,-1),field:typeof x.field==='string'?x.field:undefined,value:typeof x.value==='string'?x.value:undefined,
+ return {type:x.type,team:x.team===undefined?undefined:int(x.team,0,N-1,-1),card:x.card==='job'?'job'/* 🎭 職業卡不在 CARDS 裡，手機送來也要收 */:card(x.card)||undefined,target:x.target===undefined?undefined:int(x.target,0,N-1,-1),field:typeof x.field==='string'?x.field:undefined,value:typeof x.value==='string'?x.value:undefined,
     pid,name:typeof x.name==='string'?x.name.slice(0,12):undefined,slot:x.slot==='a'||x.slot==='b'?x.slot:undefined,old:validPid(x.old),av:validAv(x.av),give:card(x.give)||undefined,take:card(x.take)||undefined,text:typeof x.text==='string'?x.text.slice(0,120):undefined,v:typeof x.v==='string'&&validPick(x.v)?x.v:(typeof x.v==='number'||typeof x.v==='boolean'?x.v:undefined),id:typeof x.id==='number'?int(x.id,0,99,-1):undefined,sec:typeof x.sec==='number'?int(x.sec,0,3600,0):undefined,who:validPid(x.who),force:x.force===true?true:undefined,mode:typeof x.mode==='string'?x.mode.slice(0,40):undefined,qi:typeof x.qi==='number'?int(x.qi,0,199,0):undefined,g:typeof x.g==='string'?x.g.slice(0,1):undefined,pq:typeof x.pq==='number'?int(x.pq,-1,3,-1):undefined,pa:typeof x.pa==='number'?int(x.pa,0,1,0):undefined}}
 let asPlayer=false;const cli=()=>role==='client'||asPlayer;
 /* 上一步用的「畫面」：階段＋題目＋出卡視窗＋翻到第幾張…，任何一項變了就是新的畫面 */
 function stepKey(){if(!S)return'';const w=S.win,R=S.rev;return JSON.stringify([S.phase,S.si,S.qNum,S.stage,S.q,w?w.kind:0,w&&w.none?1:0,R?R.k:-1,R&&R.ask?1:0,S.jShown?1:0,S.jready?1:0,S.mapStep|0,S.endStep|0,S.fShow|0,S.bpass?1:0,S.steal?1:0,S.ordDone?1:0,S.fsDone?1:0])}
 /* 自動過場（這題無人蓋卡、確認頁 3 秒）不當作上一步要回去的畫面 */
 const stepTarget=()=>!!S&&!['config','qconf','final'].includes(S.phase)&&!(S.win&&S.win.none);
+/* 玩家動作過檢查；有資料被丟掉（例如手機送的卡片名稱不認得）＝真的手機也會按不動：自動跑記成問題，測試記在 __LOSTACT */
+function actChk(x){const c=cleanAct(x),lost=Object.keys(x).filter(k=>x[k]!==undefined&&JSON.stringify(x[k])!==JSON.stringify(c[k]));
+ if(lost.length){const m=x.type+'：'+lost.map(k=>k+'='+JSON.stringify(x[k])).join(', ');lrIssue('手機送的動作有資料被丟掉',m);if(globalThis.__LOSTACT)globalThis.__LOSTACT.push(m)}return c}
 function dispatch(a,fromClient,sys){
- if(role==='host'&&asPlayer&&!fromClient&&!sys){a=cleanAct({...a,pid:myPid});fromClient=true}
+ if(role==='host'&&asPlayer&&!fromClient&&!sys){a=actChk({...a,pid:myPid});fromClient=true}
+ else if(fromClient)a=actChk(a);/* 機器人（自動跑）、測試送的玩家動作也過同一道檢查，跟真的手機一樣 */
  if(role==='client'){a.pid=myPid;if(conn&&conn.open)conn.send({t:'act',a});else toast(L('notConn'));return}
  if(fromClient&&!CLIENT_ACTS.includes(a.type)&&!soloCtlOK(a))return;
  if(fromClient&&a.type==='resume'&&!slotOf(a.pid)&&a.pid!==hostPid())return;/* 觀眾不能解除暫停 */
