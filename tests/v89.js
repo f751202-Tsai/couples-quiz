@@ -12,6 +12,7 @@ function finish(){let g=0;
   else if(ph==='reveal'){if(fsHold()){if(!fsNow()){D({type:'revealNext'});continue}const f=curField();if(f==='school'&&!S.school)D({type:'schoolPick',mode:'none'});D({type:'fsGo'});continue}if(S.solo&&!S.jShown)D({type:'jShow'});D({type:'confirmScore'})}
   else if(ph==='fstep'){const f=curField();
    if(f==='school'&&!S.school)D({type:'schoolPick',mode:'none'});
+   if(f==='talk'&&S.talk&&S.talk.sel==null)D({type:'talkSel',mode:'none'});
    D({type:'fsGo'})}
   else if(ph==='post')D({type:'apply'});
   else break}
