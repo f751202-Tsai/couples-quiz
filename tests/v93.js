@@ -76,6 +76,6 @@ for(const mode of ['friend','solo']){newGame(mode,mode==='solo'?5:6,{only:['sush
 {newGame('solo',4,{only:['rev','bid','yue']});toIntro();if(S.win)D({type:'winTimeout'});D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
  S.used[S.stage]=S.pool[S.stage].map((_,k)=>k);const c=client(S.teams[0].pa);ok('手機知道哪些題目用過（換題卡判斷一致）',c.used[S.stage].length===S.used[S.stage].length);
  S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.picks={};const J=S.teams[S.judge];S.picks[J.pa]='t1';S.teams.forEach((t,i)=>{if(i!==S.judge)S.picks[t.pa]='t1'});D({type:'endAnswer'});S.jShown=true;
- const hv=hview();ok('各自為營普通題公布：寫出分數',/○ \+\d+ 分/.test(hv)&&!/○ \+ 分/.test(hv));
+ const hv=hview();ok('各自為營普通題公布：寫出分數（不加 ○／×）',/\+\d+ 分/.test(hv)&&!/\+ 分/.test(hv)&&!/[○×] /.test(hv.replace(/×\d/g,'')));
  ok('可寫多個答案的分數照關卡',noteFor(2,{multi:true}).includes(String(SP[2])));
  LANG='fr';ok('法文有「人到齊了，開始」',L('startAll_S')&&!/[一-鿿]/.test(L('startAll_S')));LANG='zh'}

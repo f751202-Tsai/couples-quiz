@@ -53,7 +53,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 
 ## 2c. Icon vs button colour
 - An icon/emoji on a button must contrast with the button colour (no red ❌ / ⭕ on a pink button). Prefer plain text glyphs that take the button's text colour.
-- ○ / × rule (one rule, everywhere): buttons that judge right / wrong or same / different carry ○ / × (○ 答對 +3 / × 答錯, ○ 一樣 / × 不一樣, ○ 是 / × 不是). Buttons that pick a person or an option, vote, or bet (脫口秀 answer cards, 命題中心 picking a question, solo picking players, scores 0~4) carry no ○ / ×. Result labels use the same glyph as the button that produced them.
+- Judge buttons and results (one rule, everywhere): no ○ / × anywhere. Judge buttons say only 答對 / 答錯 (no points; green / red when selected); auto-judged results say only the points (+1 分 / 0 分, 完全一樣，+3) in green / red text. Buttons that pick a person or an option, vote, or bet (脫口秀 answer cards, 命題中心 picking a question, solo picking players, scores 0~4) carry no ○ / × either.
 - Paired choice buttons are equal width and never wrap.
 
 ## 2d. Alignment (check with a script, fonts differ per device)
@@ -172,7 +172,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 - The game log shows each event once, at the moment it happened, in time order. Don't repeat it inside another line (e.g. 💣 炸彈爆炸 gets its own line after the score line, not merged into it).
 
 ## 3b7. Buttons people choose from
-- Choice buttons don't carry penalty text when the context already says it (說得出來 / 說不出來, not 說不出來（扣 1 分）). For ○/× see 2c.
+- Choice buttons don't carry penalty text when the context already says it (說得出來 / 說不出來, not 說不出來（扣 1 分）). For judge buttons see 2c.
 - Every data-* parameter on a button must be non-empty (an empty data-mode="" is dropped by the click handler and the button is dead). A test scans the source for empty data-* values.
 
 ## 3c. Avatars / icons line up with text
@@ -193,7 +193,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 These mistakes kept slipping through, so this check is mandatory before every delivery:
 - Run the screen-inventory script (tests/inv.py): it walks every stage (簡單／普通／困難／專家) × every step (作答前出卡、作答、公布前、公布後) for 4 and 8 players, saves a screenshot of each, writes every visible line into 畫面文字清單.txt and flags: (a) the same line twice outside the answer area, (b) the judge's name more than once outside the answer area, (c) any right/wrong result visible before the judge presses 公布我的答案, (d) card-usage lines such as 「X 用了懲罰卡」. 0 flags is required. Then open the screenshots and read them yourself.
 - Same thing, same component: when several stages show the same kind of data (answers + result), ONE function renders all of them; only the content (選項／選人／文字) and the result on the right differ. If two stages look different, merge them. The judge row is always first (on a phone the player's own row comes right after it).
-- Hidden information must not leak: nothing that depends on the judge's answer (○/×, 自動判分, points) appears before the judge reveals.
+- Hidden information must not leak: nothing that depends on the judge's answer (答對／答錯, 自動判分, points) appears before the judge reveals.
 - Waiting states: whenever the game waits for players (知道了, card windows, votes…), each player card on the host shows that player's state for THIS step, so the host knows who we are waiting for; never a stale state from another step (e.g. 「決定好了」 while waiting for 知道了). Check the host on a phone-sized screen and on desktop.
 - Names in the question, option buttons and revealed answers: name only, no avatar (avatars draw the eye and hide the name). Where an avatar is shown (player cards, seats, answer rows), it sits left of the name on the same line.
 - The host screen shows only what is needed right now. No rule hints (「猜對可以用加分卡…」) and no history (「X 用了懲罰卡」) — those belong in 規則 and 紀錄. (A player card may keep 「本題已用：🔀 換人卡」, so the host sees who has an effect this question.)

@@ -63,6 +63,8 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {fresh('solo');D({type:'cfgSoloN',v:6});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.stage=0;S.order[S.si]=0;S.q=0;S.phase='answering';S.jready=true;S.picks={};S.pick2={};S.pick3={};S.bet2={};S.pickLock=[];
  const J=S.teams[S.judge].pa;S.picks[J]='t1';const o=S.teams.map((t,i)=>i).filter(i=>i!==S.judge);const p=S.teams[o[0]].pa;D({type:'pick',pid:p,v:'t1'});D({type:'pick',pid:p,v:'t2'});D({type:'pick',pid:p,v:'t3'});
  ok('6 人最多押 2 人',picksOf(p).length===2,picksOf(p).join());ok('6 人押 2 人 +1',pickPts(o[0])===1)}
+// 判分按鈕只寫答對／答錯（不加 ○／×、不寫分數）
+{const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('判分按鈕只寫答對／答錯',src.includes("right:'答對',")||src.includes("right:'答對'"));ok('判分按鈕法文 Juste／Faux',src.includes('right:"Juste"')&&src.includes('wrong:"Faux"'));ok('程式文字沒有 ○',!/[:,]'○|[:,]"○/.test(src))}
 // 投注站沒有 ○／×；人數按鈕變灰
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('投注站按鈕沒有 ○／×',!/'○ '\+L\('fBetY'\)|○ \$\{L\('fBetY'\)\}/.test(src))}
 // 12. 12-08o
