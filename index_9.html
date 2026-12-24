@@ -461,7 +461,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 /* ===== 統一按鈕：只分「一般」「大」兩種；同一列的按鈕同高 ===== */
 button,.lang{font-size:15px;line-height:1.25}
 button.sm{font-size:15px;padding:.5em .9em;border-radius:10px}
-/* 主持人判斷列、偵訊室名單：只用兩種字級。重要的（隊名、答案、判斷按鈕）＝答案字級；其他說明＝題目下面那行規則的字級 */
+/* 主持人判斷列：只用兩種字級。重要的（隊名、答案、判斷按鈕）＝答案字級；其他說明＝題目下面那行規則的字級 */
 .anspanel.jp .tname,.anspanel.jp .atile .txt,.anspanel.jp .opt,.alist.ig .alabel,.alist.ig .atx,.alist.ig .ynbtns button,.fsbox .gprog button{font-size:clamp(16px,1.9vw,28px)!important}
 .fsbox .wlabel,.fsbox .wchip,.anspanel.jp .who,.anspanel.jp .small,.anspanel.jp .atile>span:not(.txt),.alist.ig .muted,.fsbox>b,.fsbox>.muted.small{font-size:clamp(13px,1.35vw,20px)!important}
 .alist.ig .alabel .avatar,.alist.ig .alabel img{--s:1em!important}
@@ -2029,7 +2029,7 @@ function cleanState(s){
 /* ============ 連線（PeerJS） ============ */
 /* 每支手機只收到自己的答案和已揭曉的答案，避免隊友從手機偷看 */
 function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.solo&&['reveal','fstep','post','result'].includes(S.phase));const jHide=S.solo&&!S.jShown&&S.teams[S.judge]?S.teams[S.judge].pa:null;const vc=S.phase==='fstep'&&S.talk?S.talk.c.flatMap(i=>S.teams[i]?[S.teams[i].pa,S.teams[i].pb]:[]).filter(Boolean):[];for(const k in A)if((seeAll&&k!==jHide)||rv.includes(k)||k===pid||vc.includes(k))a[k]=A[k];
- const pk={},P=S.picks||{};const pbH=fsHold();/* 學校、偵訊室做完才給手機看被猜者選的 */for(const k in P)if((S.picksShown&&!(jHide&&k===jHide)&&!(pbH&&isPb(k)))||k===pid)pk[k]=P[k];const pk2={},P2=S.pick2||{};for(const k in P2)if(S.picksShown||k===pid)pk2[k]=P2[k];const pk3={},P3=S.pick3||{};for(const k in P3)if(S.picksShown||k===pid)pk3[k]=P3[k];const b2={},B2=S.bet2||{};for(const k in B2)if(S.picksShown||k===pid)b2[k]=!!B2[k];
+ const pk={},P=S.picks||{};const pbH=fsHold();/* 學校做完才給手機看被猜者選的 */for(const k in P)if((S.picksShown&&!(jHide&&k===jHide)&&!(pbH&&isPb(k)))||k===pid)pk[k]=P[k];const pk2={},P2=S.pick2||{};for(const k in P2)if(S.picksShown||k===pid)pk2[k]=P2[k];const pk3={},P3=S.pick3||{};for(const k in P3)if(S.picksShown||k===pid)pk3[k]=P3[k];const b2={},B2=S.bet2||{};for(const k in B2)if(S.picksShown||k===pid)b2[k]=!!B2[k];
  const jp=S.solo&&S.teams[S.judge]?S.teams[S.judge].pa:null,pr={};if(S.priv&&S.priv[pid])pr[pid]=S.priv[pid];
  const gc={};if(S.gotC&&S.gotC[pid])gc[pid]=S.gotC[pid];
  /* 暗選：別人蓋了什麼看不到（只知道蓋了）；還沒翻開的牌也看不到 */
@@ -2526,10 +2526,9 @@ function fieldModal(){if(ui.fcfg&&FIELDS[ui.fcfg])return `<div class="bigov"><di
 const fGoLab=()=>S.fBack==='deal'?L(S.cardsOn?'mapDealBtn':'startStage',{s:sn(S.order[0])}):S.cardsOn?L('mapSeeCards'):L('gotoStage',{s:sn(S.order[S.si+1])});
 const fBtn=()=>{const f=curField();return f?`<button class="ghost sm" data-act="fieldView">${fLab(f)}</button>`:''};
 const fBadge=b=>{const x=fBtn();return x?`<div class="gprog" style="margin:0;align-items:center">${b}${x}</div>`:b};
-/* 手機：菜市場的提示 */
+/* 手機：作答時的場地提示（目前沒有場地用到） */
 function fieldPanelHTML(){const f=curField();if(!f||!isPlayer())return'';
  return''}
-/* 偵訊室（A 版）：名字、答案、○／× 合成一張清單；點一列就偵訊他，判斷按鈕出現在那一列下面，點別人就換人 */
 /* 公布答案後的場地步驟：學校、脫口秀 */
 function fstepHTML(ctl,H){const f=curField();if(S.phase!=='fstep'&&!(S.phase==='reveal'&&fsNow()))return'';
  const who=p=>/^team\d[ab]$/.test(p)?esc(candName(p)):`${avatarHTML(pav(p),26)} ${esc(pname(p))}`;
@@ -2560,7 +2559,7 @@ function topicHTML(ctl,H){const T=S.topic;if(!T)return'';const can=ctl&&!(H&&S.s
 function settleItems(i,noDole){const R=S.settle;if(!R||!R.it||!R.it[i])return[];
  const lab=x=>x.t?L(x.t)+(x.n>1?L('betNTag',{n:x.n}):''):x.c?CARDS[x.c].icon+' '+cn(x.c):x.f?FIELDS[x.f].icon+' '+fnm(x.f):'';
  const o=R.it[i].map(x=>[lab(x),x.p&&/−/.test(x.p)?x.p:x.d]);
-return o}/* 失業補助中心是抽牌、不是分數來源：不列在得分明細（有自己的動畫和紀錄） */
+return o}
 /* 用「・」分段的說明：換行只在分段處，而且兩行字數接近 */
 const segs=(s,re=/(・| · )/)=>{const p=String(s).split(re),o=[];for(let k=0;k<p.length;k+=2)o.push(`<span style="display:inline-block">${p[k]}${p[k+1]||''}</span>`);return o.join('')};
 const sgn=d=>typeof d!=='number'?d:d<0?'−'+(-d):'+'+d;
@@ -2579,7 +2578,7 @@ function rulesHTML(){
  const C=L('rCards'),F=L('rFields'),bomb=cardOn('bomb'),solo=!!(S&&S.solo);
  const flow=[['rF1',L('rF1d')],['rF2',hc?L('rF2d')+L(solo?'rRevS':'rRevT'):off(C)],['rF3',L('rF3d')],['rF4',L(solo?'rF4dS':'rF4dT')],['rF5',L('rF5d')],['rF8',bomb?L('rF8d'):off(cn('bomb'))]].map(([k,d],n)=>row(`${NUMC[n]} ${L(k)}`,d)).join('');
  const stage=[row(L('rS1'),L(solo?'rS1dS':'rS1dT')+(hc?L(solo?'rS1cS':'rS1cT'):'')),row(L('rS2'),hf?L('rS2d'):off(F)),row(L('rS3'),hc?L('rS3d'):off(C))].join('');
- const order=['rOrd1','rOrd2','rOrd3'].map((k,n)=>row(`${'①②③'[n]} ${L(k)}`,(k==='rOrd2'&&!hf)?off(F):(k==='rOrd3'&&!hc)?off(C):offTxt(L(k+'d')).replace(S&&S.solo?/^$/:/(、民調中心|, sondage)/,''))).join('');
+ const order=['rOrd1','rOrd2','rOrd3'].map((k,n)=>row(`${'①②③'[n]} ${L(k)}`,(k==='rOrd2'&&!hf)?off(F):(k==='rOrd3'&&!hc)?off(C):offTxt(L(k+'d')))).join('');
  const more=['rMore6','rMore7','rMore8','rMore1','rMore2','rMore3','rMore4','rMore5'].map(k=>`<li>${k==='rMore5'&&!hc?L('rMore5NC'):(['rMore7','rMore2'].includes(k)&&!hc)?L(k)+'（'+L('rOff',{x:C})+'）':(k==='rMore4'&&!hf)?L(k)+'（'+L('rOff',{x:F})+'）':L(k)}</li>`).join('');
  const sec=(id,t,b)=>`<details class="panel" ${ui.rOpen===id?'open':''}><summary><b>${t}</b></summary><div class="qlist">${b}</div></details>`;
  let no=1;const S2=[[1,L('rSecFlow'),flow],[2,L('rSec1'),[3,0,1,2].map(how).join('')],[3,L('rSecStage'),stage],[4,L('rSec2'),cards||`<div class="qrow">${off(C)}</div>`],[5,L('rSec3'),flds||`<div class="qrow">${off(F)}</div>`],[6,L('rSec4'),order],[7,L('rSec5'),`<ul class="qrow" style="flex-direction:column;padding-left:1.6em;margin:0">${more}</ul>`]];
@@ -2714,7 +2713,7 @@ function teamJudgeHTML(ro){
  const nextId=pk?null:ansOrder().find(id=>from.includes(id)&&!rv.includes(id)&&!(fsHold()&&isPb(id)));
  const pw=(t,v)=>pickName(v,t,0);
  const tile=(i,k)=>{const t=S.teams[i],id=t[k],hide=k==='pb'&&fsHold(),who=(k==='pa'?'🎯 '+L('guesser'):'💭 '+L('guessed'))+'・'+esc(id?pname(id):(k==='pa'?t.a:t.b)||'—')+awayTag(id);
-  if(hide&&(pk||from.includes(id)))return `<div class="atile"><span class="who">${who}</span><span class="txt">？</span></div>`;/* 學校、偵訊室做完才翻被猜者的答案 */
+  if(hide&&(pk||from.includes(id)))return `<div class="atile"><span class="who">${who}</span><span class="txt">？</span></div>`;/* 學校做完才翻被猜者的答案 */
   if(pk)return P[id]?`<div class="atile"><span class="who">${who}</span><span class="txt">👉 ${pw(t,P[id])}</span></div>`:`<div class="atile"><span class="who">${who}</span><span class="muted small">${L(id?'pickNone':'noAns')}</span></div>`;
   if(!id||!from.includes(id))return `<div class="atile"><span class="who">${who}</span><span class="muted small">${L('noAns')}</span></div>`;
   if(rv.includes(id))return `<div class="atile"><span class="who">${who}</span><span class="txt">${esc(A[id]||'')}</span></div>`;
@@ -2793,7 +2792,7 @@ function soloPanelHTML(ro){
   if(S.phase==='reveal'&&!pk)return scoreBtns(i,t.base,'setBase',az.base(i),ro);
   const v=pk?pickPts(i):t.base;return `<span class="sopts">${v>0?`<span class="okc">${pk?L('pickMatch',{v}):lab(v)}</span>`:`<span class="badc">${pk?L('pickMiss'):L('wrong')}</span>`}</span>`};
  const row=i=>{const id=S.teams[i].pa,isJ=i===S.judge,nm=`<span class="who">${isJ?`<span class="tag">👑 ${L('judgeShort')}</span> `:''}${esc(tn(i))}${awayTag(id)}</span>`;
-  if(isJ&&!shown)return `<div class="atile">${nm}<span class="muted">❓ ${fsHold()?L('jAfterFs',{f:fnm(curField())}):L('jNotYet')}</span>${ro?'':`<button class="sm" data-act="jShow" ${fsHold()?'disabled':''}>${L('jShowBtn')}</button>`/* 學校、偵訊室做完才能公布 */}</div>`;
+  if(isJ&&!shown)return `<div class="atile">${nm}<span class="muted">❓ ${fsHold()?L('jAfterFs',{f:fnm(curField())}):L('jNotYet')}</span>${ro?'':`<button class="sm" data-act="jShow" ${fsHold()?'disabled':''}>${L('jShowBtn')}</button>`/* 學校做完才能公布 */}</div>`;
   return `<div class="atile">${nm}${ans(i)}${isJ?'':res(i)}</div>`};
  const ord=[S.judge,...S.teams.map((_,i)=>i).filter(i=>i!==S.judge)],two=ord.length>5;
  const tp=topPicks();return `${tp?`<p class="note toppk">📊 ${topTxt(tp)}</p>`:''}<div class="anspanel ${two?'':'one'}"><div class="sologrid ${two?'two':''}" style="--r:${Math.ceil(ord.length/2)}">${ord.map(i=>`<div class="ansrow" style="--c:${TC[i]};grid-template-columns:1fr">${row(i)}</div>`).join('')}</div></div>`;
@@ -3544,7 +3543,7 @@ function lrCheckSettle(before){const g=LR.g,st=S.settle||{},it=st.it||[];g.q++;
  g.qa=new Set()}
 /* 卡片效果有沒有真的發生（跟出卡前的狀態比） */
 function lrCardEffect(a,B){const c=a.card,i=a.team,t=S.teams[i],b=B.teams[i],tg=a.target,bad=m=>lrIssue('卡片效果沒有發生',`${cn(c)}（${tn(i)}）：${m}`);
- if(!t||!b)return;if(B.phase===S.phase&&b.hand.filter(x=>x===c).length-t.hand.filter(x=>x===c).length<1&&c!=='steal')bad('手牌裡的卡沒有少');/* 同一個動作直接結算時，扭蛋／失業補助可能又抽到同一種卡 */
+ if(!t||!b)return;if(B.phase===S.phase&&b.hand.filter(x=>x===c).length-t.hand.filter(x=>x===c).length<1&&c!=='steal')bad('手牌裡的卡沒有少');
  const sw=(x,y)=>x.pa===y.pb&&x.pb===y.pa;
  switch(c){
   case'swapQ':if(S.q===B.q)bad('題目沒換');break;
