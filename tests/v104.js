@@ -33,7 +33,7 @@ ok('脫口秀只在困難、專家',FIELDS.talk&&FIELDS.talk.stages.join()==='1,
  finish();ok('都不加分：沒人 +1',fg().every(x=>x===0),fg());ok('都不加分：紀錄寫這題不加分',S.log.some(e=>e.k==='talk'&&!e.d.n&&!e.d.all))}
 // 4 大家都答對：跳過
 {toReveal('friend',3,[0,1,2]);D({type:'confirmScore'});ok('大家都答對：不用選，直接到出卡',S.phase!=='fstep',S.phase);finish();
- ok('大家都答對：紀錄寫不用選',S.log.some(e=>e.k==='talk'&&e.d.all));ok('紀錄文字',L('lgTalkAll')==='大家都答對，不用選')}
+ ok('大家都答對：紀錄寫不用選',S.log.some(e=>e.k==='talk'&&e.d.all));ok('紀錄文字',L('lgTalkAll')==='大家都猜對，不用選')}
 // 5 各自為營：主持人手機選；房主畫面要按代按；主持人不能被選
 {toReveal('solo',4,[]);const J=S.judge;D({type:'confirmScore'});ok('各自為營：主持人不在選項裡',S.phase==='fstep'&&!S.talk.c.includes(J)&&S.talk.c.length===3,S.talk);
  let H=hview();ok('房主畫面不能直接選、寫等主持人選、有代按',!H.includes('data-act="talkSel"')&&H.includes('等主持人選…')&&H.includes('data-act="talkPx"'));

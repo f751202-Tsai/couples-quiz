@@ -55,7 +55,7 @@ ok('沒有任何卡是公布答案後出',!Object.values(CARDS).some(c=>c.when==
  ok('沒人猜中：主持人 −1、出牌的人不扣、其他猜錯 −1',S.teams.map(t=>t.pen).join()==='1,0,1,1',S.teams.map(t=>t.pen));
  setup();S.teams[1].hand=['punish'];openWindow('pre');D({type:'useCard',team:1,card:'punish'});settle([0,0,2,0]);
  ok('有人猜中：主持人不扣',S.teams.map(t=>t.pen).join()==='0,0,0,1',S.teams.map(t=>t.pen));
- ok('各自為營動畫說明',L('an_punishSub',{t:'小明'})==='除了 小明，其他猜錯或沒被猜中的人 −1');}
+ ok('各自為營動畫說明',L('an_punishSub',{t:'小明'})==='除了 小明，其他猜錯或沒被猜對的人 −1');}
 // 9 懲罰卡：兩張疊加
 {setup();S.teams[1].hand=['punish'];S.teams[2].hand=['punish'];openWindow('pre');D({type:'useCard',team:1,card:'punish'});D({type:'useCard',team:2,card:'punish'});settle([0,0,0,0]);
  ok('兩張懲罰卡：別人的那張照扣、兩張都扣的人 −2',S.teams.map(t=>t.pen).join()==='2,1,1,2',S.teams.map(t=>t.pen));}

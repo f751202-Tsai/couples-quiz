@@ -80,7 +80,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
 {fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
  fresh('solo');ok('各自為營逆轉之丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
-{fresh('friend');ok('組隊競標場寫隊伍',fds('bid')==='答對的隊伍裡，送出最快的那隊 +1 分',fds('bid'));fresh('solo');ok('各自為營競標場寫人',fds('bid')==='答對的人裡面，送出最快的那位 +1 分',fds('bid'));fresh('friend');ok('組隊壽司店寫每隊、沒有扭蛋',fds('sushi')==='這關開始前每隊抽 1 張，再選 1 張手牌傳給下一隊，抽到和傳出的卡都公開',fds('sushi'));fresh('solo');S.solo=true;
+{fresh('friend');ok('組隊競標場寫隊伍',fds('bid')==='猜對的隊伍裡，送出最快的那隊 +1 分',fds('bid'));fresh('solo');ok('各自為營競標場寫人',fds('bid')==='猜對的人裡面，送出最快的那位 +1 分',fds('bid'));fresh('friend');ok('組隊壽司店寫每隊、沒有扭蛋',fds('sushi')==='這關開始前每隊抽 1 張，再選 1 張手牌傳給下一隊，抽到和傳出的卡都公開',fds('sushi'));fresh('solo');S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
 {const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f',pq:2,pa:1});ok('手機的個人資料不會被濾掉',a.g==='f'&&a.pq===2&&a.pa===1,JSON.stringify(a))}
