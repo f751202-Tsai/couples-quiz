@@ -53,7 +53,7 @@ ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.t
  ui.qst=3;ui.wzSub='qst';role='bank';render();role='host';ok('☆ 在勾選右邊',/data-act="cfgSel" data-stage="3" data-qi="7"[^]*?<\/button><button class="sm ghost" data-act="cfgStar" data-stage="3" data-qi="7"/.test(appEl.innerHTML));
  D({type:'cfgSel',stage:3,qi:2});ok('取消勾選會拿掉星星',S.cfg.st[3].star.join()==='0,5,7');
  D({type:'cfgAdd',stage:3,text:'自訂星星題'});const ci=S.cfg.st[3].custom.length-1,cid=S.cfg.st[3].custom[ci].id;D({type:'cfgStar',stage:3,qi:ci,mode:'c'});ok('自訂題也能打星（用 id 記）',!!cid&&S.cfg.st[3].cstar.includes(cid)&&starN(3)===4);
- modeStash();const sl=modeStore().c[S.cfg.cust];ok('星星存在玩法裡',sl.cfg.st[3].star.join()==='0,5,7'&&sl.cfg.st[3].cstar.includes(cid));
+ modeStash();const sl=modeStore().c[S.cfg.cust];ok('星星存在玩法裡（12-25 起存題目 ID）',sl.cfg.st[3].star.join()===[0,5,7].map(i=>BANKS[S.cfg.mode][3][i].id).join()&&sl.cfg.st[3].cstar.includes(cid));
  S.cfg.st[3].count=3;
  // 開局：星星題先出，換題卡不換成星星題
  D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];

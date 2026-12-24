@@ -18,5 +18,5 @@ S.pool[2].push({zh:'測試：每個 2 分',fr:'t',each:true,max:6,unit:2});S.q=S
 const cq=cleanState(JSON.parse(JSON.stringify(stateFor('pid0ax'))));console.log('client keeps unit/img flags:',cq.pool[2].some(q=>q.unit===2),cq.pool[2].some(q=>QID(q.img)));
 // saved selections survive the bank growth
 for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'friend'});D({type:'cfgSel',stage:0,qi:1});
-const saved=JSON.parse(store['cplq-cfg-v1']||localStorage.getItem('cplq-cfg-v1'));saved.st[0].sel=saved.st[0].sel.slice(0,13);localStorage.setItem('cplq-cfg-v1',JSON.stringify(saved));
+const saved=JSON.parse(store['cplq-cfg-v1']||localStorage.getItem('cplq-cfg-v1'));/* 做一份 12-25 以前的舊格式（照位置存、比現在題庫短） */delete saved.st[0].off;saved.st[0].sel=S.cfg.st[0].sel.slice(0,13);localStorage.setItem('cplq-cfg-v1',JSON.stringify(saved));
 const L2=loadCfg();console.log('old shorter selection kept:',L2.st[0].sel[1]===false,'| new ones on:',L2.st[0].sel.slice(13).every(Boolean),L2.st[0].sel.length);

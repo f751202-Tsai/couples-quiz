@@ -3,7 +3,7 @@ for(const k in store)delete store[k];
 startHost(false);
 console.log('cards',Object.keys(CARDS).join(','),'| total',deckTotal(),'| refill',JSON.stringify(S.cfg.cards.refill),'| dealPlan',JSON.stringify(dealPlan()));
 // persistence
-D({type:'cfgTeams',v:4});D({type:'cfgMode',mode:'friend'});D({type:'cfgAll',stage:0,mode:'a'});D({type:'cfgCardsAdv'});D({type:'cfgCardN',card:'swapQ',v:1});D({type:'cfgAdd',stage:2,text:'被猜者最怕什麼？'});
+D({type:'cfgTeams',v:4});D({type:'cfgMode',mode:'friend'});D({type:'cfgCardsAdv'});D({type:'cfgCardN',card:'swapQ',v:1});D({type:'cfgAdd',stage:2,text:'被猜者最怕什麼？'});
 const saved=JSON.stringify(S.cfg);startHost(false);
 console.log('settings remembered after reopen:',JSON.stringify(S.cfg)===saved,'| teams',S.teams.length,'| mode',S.cfg.mode,'| adv cards off',S.cfg.cards.advOn===false,'| easy adv unchecked',BANKS.friend[0].filter((q,i)=>q.adv&&S.cfg.st[0].sel[i]).length===0);
 render();console.log('config shows 進階題 / 進階卡 / 恢復預設:',appEl.innerHTML.includes('🔥 進階題'),appEl.innerHTML.includes('🔥 進階卡'),appEl.innerHTML.includes('恢復預設'));
