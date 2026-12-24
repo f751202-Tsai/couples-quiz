@@ -38,7 +38,8 @@ ok('丟牌寫「關卡結束」',L('trimQ',{n:1}).startsWith('關卡結束'));
  const keep=S;role='client';myPid=p;S=cleanState(JSON.parse(JSON.stringify(stateFor(p))));render();const v=appEl.innerHTML;S=keep;role='host';ok('（12-08o 起）組隊手機結束時沒有再玩一次',!/data-act="again"/.test(v));
  D({type:'again'});ok('房主按再玩一次有效',S.phase!=='final',S.phase)}
 ok('規則頁有離開畫面警報',(()=>{ui.rules=true;return rulesHTML?rulesHTML().includes('3 秒'):true})());
-{const so=S.solo;S.solo=false;const a=cdl('steal');S.solo=true;const b=cdl('steal');S.solo=so;ok('搶奪卡寫 15 秒隨機',a.includes('15 秒')&&b.includes('15 秒'))}
+{const so=S.solo;S.solo=false;const a=cdl('steal');S.solo=true;const b=cdl('steal');S.solo=so;ok('搶奪卡大卡不寫秒數（倒數照做，12-24 使用者決定）',!a.includes('秒')&&!b.includes('秒'))}
+{const m=S.cfg.mode;S.cfg.mode='friend';const t=otherPlay('swapP');S.cfg.mode='solo';const so=otherPlay('storm')&&otherPlay('mime')&&!otherPlay('swapP');S.cfg.mode=m;ok('這個模式沒有的卡不列出（組隊換人卡；各自為營大風吹、比手畫腳）',t&&so)}
 // 9. 困難、專家題：兩邊各用設定的時間
 {fresh('friend');const v=configHTML();ok('組隊設定寫「被猜者、猜題者各」',v.includes('被猜者、猜題者各'));fresh('solo');ok('各自為營寫「主持人、其他人各」',configHTML().includes('主持人、其他人各'));ok('沒有 gtime',!('gtime' in S.cfg))}
 // 10. 12-08m
