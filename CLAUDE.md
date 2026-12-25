@@ -20,9 +20,9 @@
 4. **規則衝突先問**：不自己決定哪條贏。
 
 ## 檔案位置
-- 主檔：`index_9.html`（規則文件裡寫的「index.html」指的就是這個檔案）。
+- 主檔：`index_9.html`。
 - `old/`：舊版本，只供參考，不要修改。
-- 測試：規則文件提到的 `t/` 資料夾（run_all.sh、human.py 等）目前不在這個資料夾；要跑測試前先問我放在哪裡。
+- 測試：`tests/` 資料夾。整套：在 tests 裡跑 `python run_all.py ../index_9.html`；deadbtn.py、human.py 等檢查工具先設 `HTML` 指到 index_9.html。
 
 ## 版本管理（git）
 - 改 code 前先確認沒有還沒存的修改；如果有，先問我怎麼處理。
