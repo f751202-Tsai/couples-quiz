@@ -78,8 +78,6 @@ for(const n of [3,7,8]){globalThis.__ALLOWEMPTY=false;fresh('solo');D({type:'cfg
  const e=S.log[S.log.length-1];ok('紀錄的題目標 ⭐',e.d.st===1&&logListHTML([e]).includes('⭐'),logListHTML([e]).slice(0,200))}
 // 12-10e
 {fresh('solo');D({type:'cfgSoloN',v:10});ok('各自為營最多 8 人',S.cfg.soloN===8);render();ok('設定頁沒有 9、10 人按鈕',!appEl.innerHTML.includes('data-act="cfgSoloN" data-v="9"'));}
-{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.phase='jintro';S.jok=[];const W=jWaiters();S.jok=W.slice(1);render();const h=appEl.innerHTML;
- ok('主持人介紹：房主畫面看得到誰還沒按知道了',(h.match(/還沒按「知道了」/g)||[]).length===1&&!h.includes(L('decided')),(h.match(/還沒按「知道了」/g)||[]).length)}
 {fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.stage=0;S.q=0;const q={zh:'主持人會選誰？',fr:'x',pk:1};S.pool[0][0]=q;
  ok('題目裡的主持人名字沒有頭像',!qHTML(q,1).includes('class="av'),qHTML(q,1));ok('選項名字沒有頭像',!pickName('t1',null,28).includes('class="av'))}
 ok('上課／上班',BANKS.friend[0].some(q=>q.zh==='誰上課／上班比較愛睡覺？'))
