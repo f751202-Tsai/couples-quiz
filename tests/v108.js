@@ -38,3 +38,17 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {fresh('solo');D({type:'custNew',mode:'normal',v:'solo'});S.cfg.st[3].star=[0];
  ui.wzSub='count';render();const H=appEl.innerHTML;ui.wzSub=null;ok('題數頁：每關有「必出題 n 題」',S.cfg.cust!=null&&(H.match(/必出題 \d+ 題/g)||[]).length===STAGES.filter(s=>S.cfg.st[s].on).length,S.cfg.cust)}
 {fresh('solo');ui.wzSub='count';render();const H=appEl.innerHTML;ui.wzSub=null;ok('基本／桌遊／派對沒有必出題，不寫',!H.includes('必出題'))}
+// 9 炸彈全場只有 1 張：各自為營派對 3～8 人預設牌庫都只有 1 張，牌庫張數照樣夠
+{[3,4,5,6,7,8].forEach(n=>{fresh('solo');D({type:'cfgSoloN',v:n});modeUse('adv');const k=S.cfg.cards.n;ok(`派對 ${n} 人：炸彈 1 張、牌庫夠（${deckTotal()}≥${deckNeed(n)}）`,(k.bomb|0)===1&&deckTotal()>=deckNeed(n),[k.bomb,deckTotal()])});
+ [2,3,4].forEach(n=>{fresh('friend');D({type:'cfgTeams',v:n});modeUse('adv');ok(`組隊派對 ${n} 隊：炸彈 1 張`,(S.cfg.cards.n.bomb|0)===1)})}
+// 10 分數走勢從 3 分畫起
+{ok('起始分數常數＝3',START_SC===3);ok('分數走勢第一點用起始分數',/s:\[START_SC,/.test(playRace.toString()))}
+// 11 規則頁：確認題目 3 秒自動開始；各自為營全部送出就公布；法文寫 juge；職業段只寫這場的模式
+{ok('確認題目：3 秒自動開始',zh.rF3d.includes('3 秒')&&!zh.rF3d.includes('✅')&&fr.rF3d.includes('3 s'));ok('各自為營作答：全部送出就公布',zh.rF4dS.includes('全部人都送出')&&/juge/.test(fr.rF4dS)&&!/animateur/.test(fr.rF4dS));
+ toQ('solo',4,1,['gam','gam','gam','gam']);let R=rulesHTML();ok('各自為營規則頁職業段寫「每人」不寫「每隊」',R.includes('每人一個職業')&&!R.includes('（各自為營'));
+ toQ('friend',3,1,['gam','gam','gam']);R=rulesHTML();ok('組隊規則頁職業段寫「每隊」',R.includes('每隊一個職業'))}
+// 12 組隊手機公布選擇題：不加 ○／×
+{toQ('friend',2,0,[]);const t=S.teams[0];S.picks={};S.picks[t.pa]='a';S.picks[t.pb]='a';S.picksShown=true;S.phase='reveal';const P=pview(t.pa);ok('組隊手機公布：沒有 ○／×',!/[○×]<\/span>/.test(P)&&!P.includes('bigmark'))}
+// 14 手機改名字頁：「✅ 儲存」＋左上角「‹ 返回」，下面沒有「↩ 返回」
+{fresh('solo');role='client';myName='小明';ui.nameEdit=true;ui.nameBak={n:'小明'};render();const H=appEl.innerHTML;role='host';ui.nameEdit=false;
+ ok('改名字頁：左上角 ‹ 返回、下面沒有 ↩ 返回',/<header class="cbar"><button class="ghost tslot" data-act="nameCancel">‹ 返回/.test(H)&&!H.includes('↩ 返回')&&H.includes('data-act="saveName"'))}
