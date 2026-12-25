@@ -127,6 +127,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 ## 3a2. Same words for the same thing, host and phone
 - The phone's 「目前在等 房主：…」 must quote the exact label of the host's button for that step.
 - One word per concept everywhere: see the list in section 2.
+- Say who, not which question: 「主持人不能用」, never 「主持人那題不能用」. Counts: 「剩 N 次」 only inside a game (the player's own cards); outside a game (my plays, rules page) write 「一場遊戲可以用 N 次」. When you add such a sentence, search the whole file (zh and fr) for the other form and fix it too.
 - Texts that differ by mode show only the current mode's version (team: 每隊; solo: 每人), never 「每人（每隊）」 during a game.
 - Icon-only buttons get a word (🔊 音效, ⇄ 對調, ⋯ 更多). Exceptions: see section 2 (the list lives in DESIGN_RULES.md).
 

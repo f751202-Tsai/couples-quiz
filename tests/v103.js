@@ -75,14 +75,15 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  D({type:'stealGive',team:1,card:'bomb'});ok('給了炸彈：炸彈跟著走（叉數還在）',t.hand.includes('bomb')&&!S.teams[1].hand.includes('bomb')&&S.bombX===2&&t.hand.length===n0+1,[S.bombX,t.hand]);
  ok('播強盜動畫、寫紀錄',S.log.some(e=>e.k==='jobRob')&&JSON.stringify(S.anim).includes('jobRob'));
  toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const r=S.teams[0];r.job='robber';r.jobOn=true;r.jobT=2;r.base=4;S.teams[2].hand=['plus'];applyScores();fxUntil=0;tick(16000);ok('15 秒沒選：隨機給',!S.steal&&r.hand.includes('plus'))}
-// 8 對象限制：不能自己、不能主持人；政客不能選 0 分；強盜不能選沒手牌；不能選的只變灰
+// 8 對象限制：不能自己；酸民不能選主持人（政客、強盜可以）；政客不能選 0 分；強盜不能選沒手牌；不能選的只變灰
 {toQ('solo',5,1,[]);const J=S.judge,me=(J+1)%5,t=S.teams[me];t.job='pol';S.teams.forEach(x=>x.score=3);S.teams[(J+2)%5].score=0;
- const o=blTargets(me,'job');ok('政客：不能自己、主持人、0 分的',!o.includes(me)&&!o.includes(J)&&!o.includes((J+2)%5)&&o.length===2,o);
- t.job='robber';S.teams[(J+3)%5].hand=[];const o2=blTargets(me,'job');ok('強盜：不能選沒手牌的',!o2.includes((J+3)%5));
+ const o=blTargets(me,'job');ok('政客：不能自己、0 分的；可以選主持人',!o.includes(me)&&o.includes(J)&&!o.includes((J+2)%5)&&o.length===3,o);
+ t.job='robber';S.teams[(J+3)%5].hand=[];S.teams[J].hand=['plus'];const o2=blTargets(me,'job');ok('強盜：不能選沒手牌的；可以選主持人',!o2.includes((J+3)%5)&&o2.includes(J));
  t.job='troll';const H=targetChooser(me,'job',false,'rTarget');ok('對象視窗：其他人都列出來，不能選的只變灰',(H.match(/data-act="rTarget"/g)||[]).length===4&&(H.match(/disabled/g)||[]).length===1&&!H.includes('原因'))}
-// 9 主持人那題不能用；次數用完
-{toQ('solo',4,1,['gam','gam','gam','gam']);const J=S.judge;ok('主持人那題不能用',jobWhy(J)==='jobJudge'&&!S.win.can[J]||!jobOk(J,'pre'));
- ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('主持人手機卡片頁：職業卡變灰寫「主持人那題不能用」（沒有手牌就是原本「沒有手牌」）',S.teams[J].hand.length?P.includes('主持人那題不能用'):P.includes('沒有手牌'));
+// 9 主持人不能用（醫生、探險家可以）；次數用完
+{toQ('solo',4,1,['gam','gam','gam','gam']);const J=S.judge;ok('賭徒：主持人不能用',jobWhy(J)==='jobJudge'&&!S.win.can[J]||!jobOk(J,'pre'));
+ ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('主持人手機卡片頁：職業卡變灰寫「主持人不能用」（沒有手牌就是原本「沒有手牌」）',S.teams[J].hand.length?P.includes('主持人不能用')&&!P.includes('那題'):P.includes('沒有手牌'));
+ ['doc','exp'].forEach(j=>{S.teams[J].job=j;S.teams[J].jobN=JOBS[j].n;ok(jn(j)+'：主持人也能用',jobWhy(J)===''&&jobOk(J,'pre'))});S.teams[J].job='gam';
  const o=(J+1)%4;S.teams[o].jobN=0;ok('次數用完：不能出',jobWhy(o)==='jobNoN');}
 // 10 🔮 占卜師：困難、專家題，主持人寫好後才有按鈕；看最後一個字；一題一次；跟情報卡合併成一行
 {toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);const J=S.judge,JP=S.teams[J].pa,o=(J+1)%4,OP=S.teams[o].pa;ok('占卜師不出現在選卡畫面',!S.log.some(e=>e.k==='job'));
@@ -165,14 +166,14 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const raw=JSON.stringify(S);applyScores();const after=S.teams.map(t=>t.score);
  ok('結算有動到分數（政客、酸民）',JSON.stringify(after)!==JSON.stringify(sc),[sc,after]);
  S=JSON.parse(raw);ok('還原到結算前：分數、手牌都回來',JSON.stringify(S.teams.map(t=>t.score))===JSON.stringify(sc)&&JSON.stringify(S.teams.map(t=>t.hand.length))===JSON.stringify(hd))}
-// 21 你遇到的情況：各自為營、政客＋懲罰卡、按上一步後重選對象：主持人不能選、其他人照分數／手牌判斷
+// 21 你遇到的情況：各自為營、政客＋懲罰卡、按上一步後重選對象：主持人可以選、其他人照分數／手牌判斷
 {toQ('solo',4,1,['pol','troll','doc','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=i===(J+2)%NT()?0:5;t.hand=['punish','plus']});
  S.teams[me].job='pol';S.teams[me].jobN=3;
  const order=[];S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:i===(me+1)%NT()&&i!==J?{type:'bPick',team:i,card:'punish'}:{type:'bPick',team:i,mode:'no'})});
  let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
- const exp=S.teams.map((t,j)=>j!==me&&j!==J&&t.score>0);
+ const exp=S.teams.map((t,j)=>j!==me&&t.score>0);
  const chk=lab=>{const P=pview(S.teams[me].pa),got=S.teams.map((_,j)=>j===me?false:new RegExp('data-target="'+j+'"[^>]*>').test(P)&&!new RegExp('data-target="'+j+'"[^>]*disabled').test(P));ok(lab,JSON.stringify(got)===JSON.stringify(exp),{能點:got,規則:exp,主持人:J})};
- ok('翻到政客要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('政客選對象：自己、主持人、0 分的不能點，其他都能點');
+ ok('翻到政客要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('政客選對象：自己、0 分的不能點，主持人和其他人都能點');
  D({type:'undo'});g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
  ok('上一步後又翻到政客',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('上一步之後：能點的人一樣')}
 // 22 上一步（續）：結算（政客拿分、酸民扣分、強盜要牌）、強盜給牌、占卜師、職訓局重選
@@ -190,3 +191,21 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed().slice();D({type:'fieldGo'});
  D({type:'jobPick',team:0,mode:'pol'});D({type:'jobPick',team:1,mode:'keep'});
  U('職訓局重選公布（職業、次數退回）',()=>D({type:'jobEnd'}))}
+// 23 主持人（12-25 改）：醫生、探險家主持人也能用，用了之後變主持人照樣有效；政客、強盜可以選主持人；酸民不能選主持人、賭徒主持人不能用
+{function ssc(setup){toQ('solo',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.jobT=null;t.job='gam';t.pen=0});const J=S.judge,o=(J+1)%4;setup(J,o);return [scorePass(),J,o]}
+ let [r,J,o]=ssc((J,o)=>{const d=S.teams[J];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:o}]});ok('醫生當主持人：擋下懲罰卡',r.s[J]===5&&r.dh[J],r.s);
+ [r,J,o]=ssc((J,o)=>{const d=S.teams[o];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:J}];S.judge=o});ok('醫生用了之後變成主持人：照樣有效',r.s[o]===5&&r.dh[o]&&!r.jlog.length,r);
+ const r0=ssc((J,o)=>{S.teams[o].base=4})[0];[r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('政客選主持人：猜對拿主持人 1 分',r.s[J]===r0.s[J]-1&&r.s[o]===r0.s[o]+1,[r0.s,r.s]);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='robber';t.jobOn=true;t.jobT=J;t.base=4});ok('強盜選主持人：猜對排進要牌',r.rob.length===1&&r.rob[0][1]===J,r.rob);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='troll';t.jobOn=true;t.jobT=J});ok('酸民：對象變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[J];t.job='gam';t.jobOn=true});ok('賭徒：變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
+ toQ('solo',4,1,['exp','exp','exp','exp']);J=S.judge;const h0=S.teams[J].hand.length,n0=S.teams[J].jobN;play(S.teams.map((_,i)=>i===J?'job':null),0);
+ ok('探險家當主持人：翻開就抽 1 張、扣 1 次',S.teams[J].hand.length===h0+1&&S.teams[J].jobN===n0-1&&!S.log.some(e=>e.k==='jobNoEff'),[h0,S.teams[J].hand.length,n0,S.teams[J].jobN]);
+ toQ('solo',4,1,['doc','doc','doc','doc']);J=S.judge;ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('醫生當主持人：手機卡片頁職業卡能按',/class="pcard live"[^>]*data-card="job"/.test(P))}
+// 24 職業翻開：畫面正上面跳提示（跟卡片一樣），要選對象的寫出指定了誰
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,1,['pol','pol','pol','pol']);const J=S.judge,me=(J+1)%4,o=(J+2)%4;S.teams.forEach(t=>t.score=5);
+ S.teams.forEach((_,i)=>{if(S.win&&!S.rev&&S.win.can[i]&&S.win.sel[i]==null)PD(S.teams[i].pa,i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
+ let g=0;while(S.rev&&!S.rev.ask&&g++<20)D({type:'rStep'});PD(S.teams[me].pa,{type:'rTarget',team:me,target:o});
+ const t=evText(S.event);ok('政客選好對象：提示寫誰用了政客、指定了誰',S.event&&S.event.k==='job'&&t.includes(tn(me))&&t.includes('政客')&&t.includes(tn(o)),t);
+ toQ('friend',3,1,['gam','doc','exp']);play(['job',null,null],0);const t2=evText(S.event);ok('賭徒（不用選對象）也有提示',t2.includes('賭徒')&&t2.includes('+2'),t2);
+ LANG='fr';ok('法文提示',/utilise « .+ » : /.test(evText(S.event)),evText(S.event));LANG='zh'}
