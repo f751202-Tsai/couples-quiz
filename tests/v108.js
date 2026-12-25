@@ -123,3 +123,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  S.cfg.cards.manual=true;S.cfg.cards.n.plus=7;modeStash();const d1=JSON.stringify(S.cfg.cards.n);handleLocal({type:'custModeSet',mode:'couple'});handleLocal({type:'askYes'});ok('卡片手動調過：照舊',S.cfg.mode==='couple'&&JSON.stringify(S.cfg.cards.n)===d1);
  ok('名稱照舊',sl.name===L('custDefName',{n:1}));
  ok('確認框的法文',!!fr.wmTypeChgOk)}
+// 28 我的題目：每關新增題目輸入框有範例字
+{for(const k in store)delete store[k];openMine();handleLocal({type:'bankGo'});const H=hview?(render(),appEl.innerHTML):'';
+ ok('四關的範例字',[['3','例：喜歡吃辣嗎？'],['0','例：誰最會唱歌？'],['1','例：最喜歡的食物是什麼？'],['2','例：最想去的 3 個國家']].every(([s,t])=>new RegExp('id="cust-'+s+'"[^>]*placeholder="'+t).test(H)));
+ ok('範例字的法文',[0,1,2,3].every(s=>fr['cfgCustomPh'+s]&&fr['cfgCustomPh'+s].startsWith('Ex.')))}
