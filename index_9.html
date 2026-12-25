@@ -2120,7 +2120,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_12';let verBad=false;
+const APP_VER='0.1_13';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3026,6 +3026,8 @@ function gotOverlay(){const g=S&&S.gotC&&isPlayer()&&S.gotC[myPid];if(!g||ui.got
  if(!ui.gotWait||ui.gotWait.id!==g.id){ui.gotWait={id:g.id,at:Date.now()+4600};setTimeout(render,4700)}if(Date.now()<ui.gotWait.at)return'';
  return `<div class="bigov"><div class="panel center-t gotbox"><h3 style="margin:0">${g.cards.length?L('youDrewN',{n:g.cards.length}):L('drewNone')}</h3><div class="hand">${g.cards.map(c=>`<div class="pcard tapview" data-act="cardView" data-card="${c}">${cardFace(c,me)}</div>`).join('')}</div><button class="big full" data-act="gotOk" data-mode="${esc(g.id)}">${L('ackGot')}</button></div></div>`}
 /* 挑戰清單：cur＝目前在第幾關（null＝全部亮），關卡只有 1～4 個時一樣大小，上下留白 */
+/* 挑戰清單每題幾分：各自為營普通題照押幾人（4 人以下押 1 人 2 分；5～7 人 1～2 分；8 人以上 1～3 分，12-25） */
+const mapPtsV=s=>s===0&&S.solo&&NT()>=5?(LANG==='fr'?'1–':'1～')+(NT()>=8?3:2):SP[s];
 function mapHTML(cur,big){const O=S.order||[],rows=[];const team=!S.solo;
  const refTxt=s=>{const r=(S.refill||{})[s]||{all:0,low:0};return r.all&&r.low?L(team?'mapRefT':'mapRef',{a:r.all,l:r.low}):r.all?L(team?'mapRefAT':'mapRefA',{a:r.all}):r.low?L('mapRefL',{l:r.low}):L('mapRefN')};
  const st=(k,txt)=>rows.push({k,step:true,txt});
@@ -3037,7 +3039,7 @@ function mapHTML(cur,big){const O=S.order||[],rows=[];const team=!S.solo;
   const ln=`<i class="ln up ${up}"></i><i class="ln dn ${dn}"></i>`;
   if(r.step)return `<div class="mprow mstep ${lit(r.k)?'':'off'}"><div class="mcol">${ln}<span class="sdot">${r.ico||'🃏'}</span></div><span class="stx">${r.txt}</span></div>`;
   const s=r.s,c=STAGE_COL[s][0],cls=cur==null?'':r.k===cur?'now':r.k<cur?'done':'off';
-  return `<div class="mprow mnode ${cls}" style="--k:${c}"><div class="mcol">${ln}<span class="dot">${cur!=null&&r.k<cur?'✓':r.k+1}</span></div><div class="info"><b>${sn(s)}</b> <span class="pts">${L('mapPts',{q:S.counts[s],p:SP[s]})}</span><div class="qd">${'<i></i>'.repeat(Math.min(12,S.counts[s]))}</div></div></div>`}).join('');
+  return `<div class="mprow mnode ${cls}" style="--k:${c}"><div class="mcol">${ln}<span class="dot">${cur!=null&&r.k<cur?'✓':r.k+1}</span></div><div class="info"><b>${sn(s)}</b> <span class="pts">${L('mapPts',{q:S.counts[s],p:mapPtsV(s)})}</span><div class="qd">${'<i></i>'.repeat(Math.min(12,S.counts[s]))}</div></div></div>`}).join('');
  const key=[S.phase,S.mapStep,S.endStep,S.si].join('|'),an=ui.mapKey!==key;ui.mapKey=key;
  const tq=O.reduce((a,s)=>a+(S.counts[s]|0),0);
  return `<div class="cmap ${big?'big':''} ${an?'mapan':''}"><div class="mtot"><span>${L('mapStages',{n:O.length})}</span><span>${L('mapQs',{n:tq})}</span></div><div class="mlist">${html}</div></div>`}
@@ -3996,7 +3998,7 @@ function renderClient(){
   /* 翻牌中：手機只放翻牌（題目、得分說明、答案都不顯示），作答前、公布答案後一樣 */
   if(blOn()&&S.rev){mid=`<div class="phase">${revHint()}</div>${blMyNotes()}`;break}
   const myBl=blOn()&&!S.rev&&S.win&&['pre','post'].includes(S.win.kind)?(S.win.none?L('blNone'):S.win.sel[me]!=null?L('blMeDone'):!S.win.can[me]?L('blNoCard'):''):'';
-  mid=`${invHTML(S.solo&&ctrlPid()===myPid)}<div class="cqtext${['reveal','post'].includes(S.phase)?' sm':''}">${qHTML(q)}</div>${privHTML()}${qImgHTML(q)}${S.phase==='answering'?'<div class="timer"></div>':''}<div class="phase">${myRole?myRole:S.phase==='answering'&&!jReady()?L(S.solo?'phaseJW':'phaseGW'):ph}${!S.rev&&S.win&&(blOn()&&['pre','post'].includes(S.win.kind))&&ph?' <span class="wtimer" style="color:#ffd36b"></span>'/* 出卡時間旁邊寫剩幾秒，沒卡可出的人也知道還要等多久 */:''}</div>${myBl?`<div class="hint">${myBl}</div>`:''}<div>${teamTags(me)}</div>${blMyNotes()}${(()=>{const ah=answerHTML();return busyHTML()+fieldPanelHTML()+pickHTML()+ah})()}${S.phase==='reveal'&&fsNow()?fstepHTML(S.solo&&ctrlPid()===myPid):''/* 學校：公布答案前 */}`;break}
+  mid=`${invHTML(S.solo&&ctrlPid()===myPid)}<div class="cqtext${['reveal','post'].includes(S.phase)?' sm':''}">${qHTML(q)}</div>${S.phase==='reveal'&&fsNow()?fstepHTML(S.solo&&ctrlPid()===myPid):''/* 學校：公布答案前；放題目正下方（跟公布答案後的場地步驟一樣），主持人不用往下滑才找到選人按鈕（12-25） */}${privHTML()}${qImgHTML(q)}${S.phase==='answering'?'<div class="timer"></div>':''}<div class="phase">${myRole?myRole:S.phase==='answering'&&!jReady()?L(S.solo?'phaseJW':'phaseGW'):ph}${!S.rev&&S.win&&(blOn()&&['pre','post'].includes(S.win.kind))&&ph?' <span class="wtimer" style="color:#ffd36b"></span>'/* 出卡時間旁邊寫剩幾秒，沒卡可出的人也知道還要等多久 */:''}</div>${myBl?`<div class="hint">${myBl}</div>`:''}<div>${teamTags(me)}</div>${blMyNotes()}${(()=>{const ah=answerHTML();return busyHTML()+fieldPanelHTML()+pickHTML()+ah})()}`;break}
  case'result':if(S.solo&&me===S.judge){const tj=S.teams[me];mid=`${busyHTML()}<p>${L('thisQme')}</p><div class="gv" style="--c:${TC[me]}">${sgn(tj.gained||0)}</div>${settleHTML(me)||`<p class="muted small">${L('jhNone')}</p>`}`;break}
   mid=`${busyHTML()}<p>${L(S.solo?'thisQme':'thisQ')}</p><div class="gv" style="--c:${TC[me]}">${(t.gained||0)<0?'−'+(-t.gained):'+'+(t.gained||0)}</div>${settleHTML(me)}${pickHTML()}${answerHTML()}`;break;
  case'stageEnd':{if(!S.endStep){mid=`${mapHTML(S.si+1)}${ackBtnHTML(L('ackKnow'))}`;break}const mine=(S.draws||[]).filter(d=>d.team===me);if(true){const got=mine.filter(d=>d.card).map(d=>d.card);mid=`${got.length?`<h3 style="margin:0">${L('youDrewN',{n:got.length})}</h3><div class="hand">${got.map(c=>`<div class="pcard tapview" data-act="cardView" data-card="${c}">${cardFace(c,me)}</div>`).join('')}</div>`:`<p class="muted">${L(S.cardsOn?'drewNone':'nextStageSoon')}</p>`}${ackBtnHTML(L(got.length?'ackGot':'ackReady'))}`;break}mid=`<p>${L('stageOver',{s:sn(st)})}</p>${mine.length?`<p>${L('youDrew')} <b>${mine.map(d=>d.card?CARDS[d.card].icon+' '+cn(d.card):L('deckEmpty')).join('、')}</b></p>`:''}`;break}

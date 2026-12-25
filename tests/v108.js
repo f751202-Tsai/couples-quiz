@@ -104,3 +104,8 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('房主代按：跳出視窗有選對象',/<div class="modal"[^>]*><div class="sheet ssheet">[\s\S]*data-act="rTarget"/.test(H)&&H.includes('data-act="proxyClose"'));
  ok('房主代按：玩家框裡沒有選對象清單',!/class="scores[\s\S]*data-act="rTarget"[\s\S]*<div class="modal" style="z-index:46/.test(H)&&(H.match(/data-act="rTarget"/g)||[]).length===NT()-1);
  ui.proxy=null;ok('關掉代按：沒有視窗',!hview().includes('data-act="rTarget"'))}
+// 26 挑戰清單普通題分數：各自為營照人數寫範圍；學校選人在題目正下方
+{fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];ok('8 人：普通題寫 1～3 分',mapHTML(null).includes('每題 1～3 分'));ok('8 人：簡單題照舊',mapPtsV(3)===1)}
+{fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];ok('5 人：普通題寫 1～2 分',mapPtsV(0)==='1～2')}
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];ok('4 人：普通題寫 2 分',mapPtsV(0)===2)}
+{fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];ok('組隊：普通題 2 分',mapPtsV(0)===2)}
