@@ -1,4 +1,4 @@
-// v102：2026-12-23 刪掉主持人卡、好友卡、翻開覆蓋、連線卡、國王的新卡、轉場卡；加分卡改作答前、答錯回手；懲罰卡新規則；組隊不能用換人卡
+// v102：2026-12-23 刪掉主持人卡、好友卡、翻開覆蓋、連線卡、國王的新卡、轉場卡；加分卡改作答前、答錯回手（12-25 改成不回手）；懲罰卡新規則；組隊不能用換人卡
 AUTOACK=true;LANG='zh';AUTOJ=true;testMode=true;global.AUTOMAP=false;
 const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
 const GONE=['judgeC','friend','nullify','link','king','trans'];
@@ -29,14 +29,16 @@ ok('沒有任何卡是公布答案後出',!Object.values(CARDS).some(c=>c.when==
 {setup();S.teams.forEach((t,i)=>t.score=i===2?3:5);S.teams[3].score=3;S.teams[2].hand=['plus'];openWindow('pre');D({type:'useCard',team:2,card:'plus'});
  ok('同分最低也算最低分',S.teams[2].plusLow===true);S.teams[2].score=9;settle([0,0,2,0]);
  ok('答對：+2（出牌時是最低分）',S.teams[2].plusG===2&&S.settle.it[2].some(x=>x.c==='plus'&&x.d===2),S.settle.it[2]);}
-// 4 加分卡：答錯 → 回到手上、不算用過、得分明細和紀錄都寫
-{setup();S.teams[1].hand=['plus'];openWindow('pre');D({type:'useCard',team:1,card:'plus'});const u0=S.teams[1].nUsed;
+// 4 加分卡：答錯 → 不回手（12-25 改：太拖慢節奏），用掉進棄牌堆、沒有回手的明細和紀錄
+{setup();S.teams[1].hand=['plus'];openWindow('pre');D({type:'useCard',team:1,card:'plus'});
  settle([0,0,2,0]);
- ok('答錯：加分卡回到手上',S.teams[1].hand.includes('plus')&&!S.discard.includes('plus'),S.teams[1].hand);
- ok('答錯：不算用過',S.teams[1].nUsed===u0-1,[u0,S.teams[1].nUsed]);
- ok('答錯：得分明細寫回到手上',settleItems(1).some(([l])=>l===L('stPlusBack')),settleItems(1));
- ok('答錯：紀錄寫回到手上',logs('plusBack').length===1);
- ok('答錯：本題 0 分',S.teams[1].gained===0,S.teams[1].gained);}
+ ok('答錯：加分卡不回手',!S.teams[1].hand.includes('plus')&&S.discard.includes('plus'),S.teams[1].hand);
+ ok('答錯：沒有回手的明細和紀錄',!settleItems(1).some(([l])=>/回到手上/.test(l))&&logs('plusBack').length===0,settleItems(1));
+ ok('答錯：本題 0 分',S.teams[1].gained===0,S.teams[1].gained);
+ ok('加分卡說明不再寫回手',!/回手|回到手上/.test(JSON.stringify(CARDS.plus)+L('ev_plus')+L('ev_plusLow'))&&!/revient/.test(JSON.stringify(CARDS.plus.fr)));}
+// 4b 牌庫表（12-25 照雲端卡片頁）：各自為營派對 6～8 人懲罰 3/4/5、搶奪 2；總數 18～43
+{const T=DECKS.solo.adv,sum=i=>Object.values(T).reduce((a,v)=>a+v[i],0);
+ ok('各自為營派對牌組照卡片頁',JSON.stringify(T.punish)==='[1,2,3,3,4,5]'&&JSON.stringify(T.steal)==='[1,1,1,2,2,2]'&&[0,1,2,3,4,5].map(sum).join()==='18,23,28,33,38,43',[0,1,2,3,4,5].map(sum));}
 // 5 加分卡＋雙倍卡：一題只能出一張
 {setup();S.teams[1].hand=['plus','double'];openWindow('pre');pick(1,'plus');const r=D({type:'bPick',team:1,card:'double'});pick(0,'no');pick(2,'no');pick(3,'no');run();
  ok('蓋了加分卡就不能再蓋雙倍卡（一題一張）',r!==true&&S.teams[1].plusOn&&!S.teams[1].double&&S.teams[1].hand.includes('double'),[r,S.teams[1].hand]);}
