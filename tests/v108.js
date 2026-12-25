@@ -52,3 +52,14 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 14 手機改名字頁：「✅ 儲存」＋左上角「‹ 返回」，下面沒有「↩ 返回」
 {fresh('solo');role='client';myName='小明';ui.nameEdit=true;ui.nameBak={n:'小明'};render();const H=appEl.innerHTML;role='host';ui.nameEdit=false;
  ok('改名字頁：左上角 ‹ 返回、下面沒有 ↩ 返回',/<header class="cbar"><button class="ghost tslot" data-act="nameCancel">‹ 返回/.test(H)&&!H.includes('↩ 返回')&&H.includes('data-act="saveName"'))}
+// 15 作答畫面：手機和房主畫面都沒有「已作答 n/m」；困難題手機寫一行自己的身分；「還沒作答」自己送出後才出現
+{toQ('friend',4,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const t=S.teams[0];
+ let P=pview(t.pa),H=hview();ok('房主畫面、手機都沒有「已作答」',!H.includes('已作答')&&!P.includes('已作答'));
+ ok('簡單題：自己還沒送出，手機沒有「還沒作答」',!P.includes('waitbox'));ok('房主畫面照樣列出還沒作答的人（⏳）',H.includes('⏳'));
+ S.pickLock=[t.pa];S.picks={[t.pa]:'a'};P=pview(t.pa);ok('送出後手機出現「還沒作答」',P.includes(zh.waitAns))}
+{toQ('friend',2,1,[]);if(S.phase!=='answering')D({type:'startAnswer'});const t=S.teams[0];let P=pview(t.pb);
+ ok('組隊困難題被猜者：寫「你是被猜者」，沒有角色兩行和輸入框說明',P.includes('你是被猜者')&&!P.includes('rolemini')&&!P.includes('先寫下你自己的答案'));
+ S.jready=true;P=pview(t.pa);ok('猜題者：寫「猜 搭檔 的答案」',P.includes('你是猜題者')&&P.includes(esc(t.b||pname(t.pb))))}
+{toQ('solo',4,1,[]);if(S.phase!=='answering')D({type:'startAnswer'});const J=S.teams[S.judge];let P=pview(J.pa);ok('各自為營困難題主持人：寫「你是主持人」',P.includes('你是主持人'));
+ S.jready=true;const o=S.teams[(S.judge+1)%S.teams.length];P=pview(o.pa);ok('其他人：寫「猜 👑 主持人 的答案」',P.includes('猜 👑 '+esc(tn(S.judge))));
+ ok('法文身分文字都有',['roleMeA','roleMeB','roleMeJ','roleMeS'].every(k=>fr[k]))}
