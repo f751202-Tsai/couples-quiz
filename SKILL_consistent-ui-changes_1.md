@@ -1,6 +1,6 @@
 ---
 name: "consistent-ui-changes"
-description: "Use whenever adding or changing any screen, panel, button or text in an existing app (e.g. the 默契大挑戰 HTML game) so new parts reuse the existing design instead of being bolted on."
+description: "Use whenever adding or changing any screen, panel, button or text in an existing app (e.g. the 讀心派對 HTML game, formerly 默契大挑戰) so new parts reuse the existing design instead of being bolted on."
 ---
 
 # Consistent UI changes (no 違章建築)
@@ -76,8 +76,8 @@ Goal: every new feature looks like it was designed together with the rest of the
 - Options in one group (mode tiles, team-count tiles…) are the same size and carry the same amount of text: an icon, a short name and at most one short line.
 - Pressing a button never moves that button or any other button. A state change stays in the same slot (⏸ 暫停 ↔ ▶️ 繼續); an action that can't be used now is greyed, not hidden; a message that appears must not push buttons.
 - On/off settings always use the existing green capsule switch (swHTML); never a new toggle style.
-- A menu opened from a top-bar button (e.g. ⋯) opens as a full page, not a half sheet from the bottom, and its 「✕ 關閉」 sits at the top left, the same place as 「‹ 返回」 on every other page (the user's decision).
-- A redesign keeps the app's existing identity (the logo on the home page) and labels every icon (「🌐 中文 ▾」, never a bare globe).
+- A menu opened from a top-bar button (e.g. ⋯) opens as a full page, not a half sheet from the bottom, and its 「✕ 關閉」 sits at the top left, the same place as 「‹ 返回」 on every other page (the user's decision). Exception: the home 「⋯ 更多」 on a phone still slides up from the bottom (DESIGN_RULES.md).
+- A redesign keeps the app's existing identity (the logo on the home page) and labels every icon (「⋯ 更多」, never a bare icon); the top-right language select says just 「中文 ▾」 with no globe (user's decision; 「🌐 語言」 inside ⋯ 更多 keeps it).
 
 ## 2h. UI basics every screen must pass (no exceptions, even when not asked)
 - Close / 取消 / 返回 goes back exactly ONE layer, to the layer it was opened from (⋯ 更多 → 規則 → 關閉 = back on 更多, never the game screen or home). Opening something from inside a layer keeps that layer underneath.
@@ -133,16 +133,16 @@ Goal: every new feature looks like it was designed together with the rest of the
 
 ## 3b. Buttons must say where they go
 - For every button: does its label describe what happens next? (e.g. a button that leads to the field reveal must say 翻開場地, not 開始抽卡.) Walk the whole flow phase by phase and write down `label → next screen` for each main button.
-- Editing something that already exists (name, profile, settings) uses ✅ 儲存 + ↩ 返回 (back to where you came from), never the first-time 下一步 / 回首頁.
+- Editing something that already exists (name, profile, settings) uses ✅ 儲存 at the bottom + 「‹ 返回」 at the top left (back to where you came from), never the first-time 下一步 / 回首頁.
 - The same control lives in ONE place on every screen (e.g. the view-switch badge 「🎤 房主視角 ⇄」: always at the same spot in the top bar, never also hidden inside the QR overlay or the ⋯ page).
 - A button that cannot work right now is shown disabled (greyed), never clickable-but-dead. Number steppers with a maximum disable ＋ at the maximum.
-- Multi-select with a fixed count (e.g. discard 2 cards): tapping another card when the selection is full replaces the oldest choice; it is never silently ignored.
+- Multi-select with a fixed count (e.g. discard 2 cards): tapping another card when the selection is full replaces the oldest choice; it is never silently ignored. (Exception written in DESIGN_RULES.md: solo 押人 replaces the LAST person picked.)
 - Any text or picture that describes the flow (challenge list / map, hints, rules) must follow the REAL order of the code (e.g. field reveal happens BEFORE dealing cards, so the map shows the field row first). After changing a flow, re-read every flow description and walk the game to compare.
 - Reordering seats: on both desktop and phone the user taps people in order to number them (1, 2, 3…; tap again to cancel), never ▲▼ arrows or long-press drag. Hint text may be shorter on the phone, but must describe the same action.
 
 ## 3b2. Choices must be visible without scrolling
 - The host's main next-step button is sticky at the bottom of the screen, so long pages (maps, intros, card catalogues) never hide it.
-- Anything the player has to press now (judge buttons, link/friend judging, vote, bet) must be on screen without scrolling; players don't know they should scroll. Put the choice right under the thing it judges, and auto-scroll the active item into view if it is off screen.
+- Anything the player has to press now (judge buttons, picking people, 押幾人, picking cards) must be on screen without scrolling; players don't know they should scroll. Put the choice right under the thing it judges, and auto-scroll the active item into view if it is off screen.
 - Before adding a confirm dialog like 還沒判…, check the thing is actually visible and judgeable on that device.
 
 ## 3b2b. One screen shows everyone (design the layout first, then the font size)
@@ -160,7 +160,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 ## 3b4. Game log = full story, in processing order
 - Each question's log follows the game flow: question → cards before answering → judge reveals own answer → everyone's answers → field result (學校、脫口秀、逆轉之丘、競標場…) → this question's score. Entries written earlier during the reveal are re-sorted into this order when the question is scored; a test checks the order.
 - Every field and card effect is written to the game log, with who did what and the result (脫口秀: who got +1, or 這題不加分; 命題中心: who picked the question; 學校 who; 迴轉壽司店 who passed what to whom).
-- A side effect of an action goes in brackets on the same line, not as a separate line: 💣 B 答對，把炸彈（❌❌）傳給 D（時間到，隨機）. A turned-over card that did not work gets its own short line under the card that caused it (✖ …（…）無效：…), written once.
+- A side effect of an action goes in brackets on the same line, not as a separate line: 💣 B 猜對，把炸彈（❌❌）傳給 D（時間到，隨機）. A turned-over card that did not work gets its own short line under the card that caused it (✖ …（…）無效：…), written once.
 - Score explanations list items in the order they are processed: answer → field → cards (雙倍、加分、懲罰). Points that a field or card gives during the question are counted in that question's 本題得分 and its log line.
 - An effect that changes score during an animation also shows on the animation.
 
@@ -202,7 +202,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - A host button that a hidden condition blocks is a dead button: grey it out with the reason visible. A button never silently changes meaning (no 「不等了」 hidden behind a normal label); waits end by a countdown instead.
 - The judge is shown by colouring the judge's name in the question yellow; no separate 「👑 主持人：X」 line (only when the question has no judge name, e.g. a custom question).
 - Question subject words: solo questions are written with 主持人 and show the judge's name in yellow. Team questions are written with 被猜者 (team mode has no 主持人; the 房主 only runs the big screen and does not guess): the host screen shows 「被猜者」 in yellow, each guesser's phone shows ITS OWN team's 被猜者 name in yellow, and the 被猜者 sees the 「我」 version (French without a 我 version: their own name). New questions must keep this: write 被猜者 in the team banks, 主持人 in the solo bank, and give a 我 version.
-- Phones receive a sanitized state WITHOUT the settings object. Anything a phone shows that comes from settings (player count, seat count, role swap…) must be sent explicitly. Test the phone render for several setting values (e.g. 3, 7, 10 players) — a test that only checks one value can pass by accident.
+- Phones receive a sanitized state WITHOUT the settings object. Anything a phone shows that comes from settings (player count, seat count, role swap…) must be sent explicitly. Test the phone render for several setting values (e.g. 3, 6, 8 players; solo has at most 8) — a test that only checks one value can pass by accident.
 - Test a feature by playing it end to end the way the user does (real bots using cards, 再玩一次, 回到設定), not only by calling one function: e.g. ⭐ 必出題 looked fine in a unit test, but in real play bots swapped the stars away.
 
 ## 4b. Test buttons the way real players press them
@@ -211,7 +211,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - Run the dead-button detector on each state: click every visible, enabled button; if state, ui and screen are all unchanged, it is a bug (either fix it or make it disabled with a reason).
 - When adding a new data-* field to a button, add it to the sanitizer and to a test.
 - The dead-button check must visit every sub-state of a flow, not just its first screen: e.g. 學校 after a person is picked and after 送出; 脫口秀 after a card is picked and after 確認; 迴轉壽司店 card picking and 丟牌 (host proxy and phone).
-- Test bots must perform every role's steps, including the judge/host who also votes; if bots get stuck in a field, players will too.
+- Test bots must perform every role's steps, including the judge who also picks or writes an answer and judges; if bots get stuck in a field, players will too.
 - Bots call actions directly and never press buttons, so they cannot see a button that stays grey. Also run the real-button test (tests/human.py): the host joins as a player and only presses visible, enabled buttons (switching to 房主畫面 when the phone says it waits for the host), bots fill the other seats; no progress for 60 s = stuck, with host and player screenshots. Run a full game for every mode × preset, with the human as judge and not as judge.
 
 ## 4c. Flows can't be skipped, and must survive a lost phone
