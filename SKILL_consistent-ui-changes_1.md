@@ -185,10 +185,10 @@ Goal: every new feature looks like it was designed together with the rest of the
 - After inserting the new part, re-plan the page's order, spacing and placement as a whole. Don't just fill an empty spot or overlay something.
 - Check narrow (phone) and wide (host) widths; nothing may cover the toolbar or other content.
 - Lay out by the SCREEN, not by a fixed grid: a group with few items is centred and sized to its content (3 answers = a centred block, not 3 cells of a 5-cell row). For grids of cards: up to 5 in one row; more than 5 → two rows split evenly (6 = 3+3, 8 = 4+4, 7 = 4+3). Cards in the same row have the same height.
-- Something that appears/disappears inside a card (e.g. 🔧 代按) sits on an existing line and is no taller than that line, so the card does not change height.
+- Something that appears/disappears inside a card (e.g. 「考慮用卡中…」) sits on an existing line and is no taller than that line, so the card does not change height.
 - Warnings and hints that appear because of a setting (e.g. the 題數公平性 or 勾的題目太少 warning) must never push the buttons the user is pressing. Put them where nothing the user is about to press sits below them (in 設定: at the very bottom, above 設定完成), or reserve their space. If neither works, drop the warning.
 - Pictures for every count: when a layout depends on how many players/teams there are, screenshot each count that changes the layout (e.g. 3, 4, 5, 6, 8 players; solo is 3–8 players) and look at all of them before sending.
-- Pictures for the worst case: example screenshots must show every feature that can appear on that screen at once, with the LONGEST content (12-character names, several used cards, all tags, 代按 buttons, long questions), at the user's screen size (host 2560 wide and 1280×800, phone 390). Check that nothing overflows, is cut off, or becomes too small.
+- Pictures for the worst case: example screenshots must show every feature that can appear on that screen at once, with the LONGEST content (12-character names, several used cards, all tags, long questions), at the user's screen size (host 2560 wide and 1280×800, phone 390). Check that nothing overflows, is cut off, or becomes too small.
 
 ## 4a. Screen inventory: check every screen's state, not only the changed one
 These mistakes kept slipping through, so this check is mandatory before every delivery:
@@ -216,7 +216,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 
 ## 4c. Flows can't be skipped, and must survive a lost phone
 - Everyone plays with a phone (no whiteboard mode): a game starts only when every seat is taken by a phone (solo: exactly the 人數 set in 設定, nobody beyond it can sit down), and the deck has at least 「人數（組隊：隊伍數）× 5 + 3」 cards. The start button says why it is disabled.
-- The host's proxy buttons (代按: 學校 picks, 脫口秀 answer, 命題中心 question, 調查局 問完了, card picks, 丟牌) stay as a backup for a phone that disconnects mid-game. Never silently skip a field step.
+- The host has no proxy (代按) buttons (removed 12-25): a disconnected phone reconnects by itself; timed steps resolve automatically on timeout. Never silently skip a field step.
 - A field step that needs input (學校, 脫口秀, 命題中心, 調查局) blocks the next button until done; the disabled button names who we are waiting for (e.g. 等房主選…).
 - Test each card and field with all phones and with a disconnected phone (host proxy), team and solo.
 

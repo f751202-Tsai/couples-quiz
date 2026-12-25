@@ -76,8 +76,6 @@ label{display:block;font-size:.9em;color:#e3cfee;margin-bottom:8px;text-align:le
 .howto h3{margin:0 0 4px}
 .rolemini{font-size:clamp(14px,1.6vw,20px);color:#bfe9ff}
 .scores{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;gap:12px;padding:0 18px 12px}
-/* 代按鈕跟「考慮用卡中…」同一行、同高度：有沒有代按鈕，隊伍卡都一樣高 */
-.team .pxin{display:inline-flex;margin:0 0 0 8px;vertical-align:baseline}.team .pxin .sm{padding:0 .6em;line-height:1.5;font-size:.85em}
 .team{background:rgba(255,255,255,.07);border-radius:16px;padding:10px 14px;border-top:6px solid var(--c);text-align:left}
 .scores .team{min-height:calc(var(--tl,4)*1.5em + 20px);box-sizing:border-box}
 .scores .team>div:not(.proxy):not(.tgtbox):not(.trow),.scores .team>.st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -465,7 +463,7 @@ button.sm{font-size:15px;padding:.5em .9em;border-radius:10px}
 .anspanel.jp .tname,.anspanel.jp .atile .txt,.anspanel.jp .opt,.alist.ig .alabel,.alist.ig .atx,.alist.ig .ynbtns button,.fsbox .gprog button{font-size:clamp(16px,1.9vw,28px)!important}
 .fsbox .wlabel,.fsbox .wchip,.anspanel.jp .who,.anspanel.jp .small,.anspanel.jp .atile>span:not(.txt),.alist.ig .muted,.fsbox>b,.fsbox>.muted.small{font-size:clamp(13px,1.35vw,20px)!important}
 .alist.ig .alabel .avatar,.alist.ig .alabel img{--s:1em!important}
-/* 主持人隊伍卡：猜題者／被猜者、手牌張數跟「代按」一樣大 */
+/* 主持人隊伍卡：猜題者／被猜者、手牌張數的字級 */
 .team>.roles.mem,.team>.small{font-size:max(1em,16.5px)}
 button.big,.ctrl button,.pausebig{font-size:18px}
 .bar button,.bar .lang,.bar .rolebadge,.cbar button,.cbar .lang,.cbar .rolebadge{height:36px;font-size:15px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box}
@@ -717,7 +715,7 @@ zh:{title:'讀心派對',invT:'現在可以問主持人一個問題<br>主持人
  raceTitle:'📈 分數走勢',raceFinal:'最終結果',overtake:'超車！',skip:'跳過 ⏭',host:'🎮 建立遊戲',joinBtn:'🔑 輸入房號加入',lnTag:'你們有多懂彼此？',lnResume:'繼續上次的遊戲',lnHost:'建立遊戲',lnHostSub:'我開房間，電腦或投影當房主畫面',lnJoin:'加入遊戲',lnJoinSub:'我是玩家，輸入房號或掃 QR',lnJoinSub2:'輸入大螢幕上的 6 位數房號',lnScan:'也可以直接用手機相機掃大螢幕上的 QR',lnHist:'遊戲紀錄',lnHistSub:'最近 10 場的答案和卡片紀錄（{n}）',lnMoreSub:'規則、音效、清除資料',resume:'▶️ 繼續上次的遊戲（房號 {c}）',joinHint:'其他人：掃房主畫面上的 QR，或輸入房號',room:'房號',join:'加入',code4:'請輸入 6 位數房號',phones:'{n} 支手機',
  roleHost:'🎤 房主畫面',roleSpec:'👀 觀眾',rolePlayer:'🎮 玩家',
  pause:'⏸ 暫停',resumeBtn:'▶ 繼續',undo:'↩ 上一步',paused:'暫停中',left:'剩下',team0:'第一隊',team1:'第二隊',team2:'第三隊',team3:'第四隊',guesser:'猜題者',guessed:'被猜者',ptsUnit:'分',
- noCards:'🃏 沒有手牌',handCount:'🃏 手牌 {n} 張',decided:'✓ 決定好了',deciding:'⏳ 考慮用卡中…',no:'不用',proxyBtn:'🔧 代按',close:'✕ 關閉',self:'（自己）',cancel:'取消',askYes:'確定',an_cardBy:'{t} 使用了「{c}」',lrTitle:'自動跑',lrNoCards:'🚫 不用卡片',lrHint:'機器人自動玩很多場，不播動畫；跑完會下載一份檢查報告（.txt），列出分數算錯、流程卡住、沒有動畫等問題。',lrRuns:'每種組合跑幾場',lrCount:'共 {n} 場',lrGo:'開始跑',lgRevNone:'沒有人加分',lgBidNone:'沒有人猜對',bidSec:'{s} 秒',seatKickQ:'已經坐好的 {n} 人會被請出座位，要重新選位置。確定嗎？',
+ noCards:'🃏 沒有手牌',handCount:'🃏 手牌 {n} 張',decided:'✓ 決定好了',deciding:'⏳ 考慮用卡中…',no:'不用',close:'✕ 關閉',self:'（自己）',cancel:'取消',askYes:'確定',an_cardBy:'{t} 使用了「{c}」',lrTitle:'自動跑',lrNoCards:'🚫 不用卡片',lrHint:'機器人自動玩很多場，不播動畫；跑完會下載一份檢查報告（.txt），列出分數算錯、流程卡住、沒有動畫等問題。',lrRuns:'每種組合跑幾場',lrCount:'共 {n} 場',lrGo:'開始跑',lgRevNone:'沒有人加分',lgBidNone:'沒有人猜對',bidSec:'{s} 秒',seatKickQ:'已經坐好的 {n} 人會被請出座位，要重新選位置。確定嗎？',
  wrong:'答錯',right:'答對',pts:'{v} 分',qof:'第 {n} / {m} 題',stageN:'第 {n} 關',total:'共 {n} 題',
  cfgTeams:'隊伍數',cfgMode:'玩法',modeCouple:'💑 情侶搭檔',modeFriend:'🍻 朋友組隊',cfgCount:'出 {n} 題',cfgAvail:'（已勾 {m} 題）',cfgAll:'全選／全不選',cfgCustomPh:'自訂題目…',cfgAdd:'＋ 新增',customTag:'自訂',
  typePts:'答對得 {v} 分',starHint:'⭐ 必出題 {k}／{n}',typeEach:'答對 1 個 {u} 分（最多 {m} 分）',cfgDone:'設定完成，開始邀請玩家 ▶',cfgNeedOne:'至少要有一關勾選而且有題目',backCfg:'⚙️ 回到設定',cfgWait:'房主正在設定遊戲…',cfgCards:'🃏 卡牌設定',cfgDealL:'開局每隊抽',cfgRefill:'{s}結束後：',refillAll:'每隊抽',refillLow:'最低分加抽',roEnd:'每關結束每隊抽',roEnd_S:'每關結束每人抽',deckTotal:'牌庫共 {n} 張',deckShort:'⚠️ 牌庫 {n} 張，不夠開局發 {m} 張',warnSwap:'⚠️ {s}：換題卡有 {k} 張，但這關已勾 {m} 題、要出 {n} 題，剩下的題目不夠換。',warnSwapBtn:'請多勾題目，或用下面的按鈕調整：',warnSwapGo:'請到「題目」多勾題目或減少題數。',fixCount:'出題數改成 {v} 題',fixSwap:'換題卡改成 {v} 張',cfgFixFirst:'請先處理設定裡的 ⚠️ 提醒',oathGo:'宣誓完畢 ▶',cfgEmpty:'請先輸入題目',
@@ -749,7 +747,7 @@ fr:{title:"Soirée Télépathie",invT:"Vous pouvez poser une question au juge<br
  raceTitle:"📈 Évolution des scores",raceFinal:"Résultat final",overtake:"Dépassement !",skip:"Passer ⏭",host:"🎮 Créer une partie",joinBtn:"🔑 Rejoindre avec un numéro",lnTag:"À quel point vous connaissez-vous ?",lnResume:"Reprendre la partie",lnHost:"Créer une partie",lnHostSub:"J'ouvre la salle sur le grand écran",lnJoin:"Rejoindre",lnJoinSub:"Numéro de salle ou QR",lnJoinSub2:"Le numéro à 6 chiffres affiché sur le grand écran",lnScan:"Tu peux aussi scanner le QR avec l'appareil photo",lnHist:"Parties précédentes",lnHistSub:"Les 10 dernières parties ({n})",lnMoreSub:"Règles, son, effacer les données",resume:"▶️ Reprendre la partie (salle {c})",joinHint:"Les autres : scannez le QR code de l'animateur ou entrez le numéro de salle",room:"Salle",join:"Rejoindre",code4:"Entrez un numéro de salle à 6 chiffres",phones:"{n} téléphone(s)",
  roleHost:"🎤 Écran animateur",roleSpec:"👀 Spectateur",rolePlayer:"🎮 Joueur",
  pause:"⏸ Pause",resumeBtn:"▶ Reprendre",undo:"↩ Étape précédente",paused:"Pause",left:"Reste",team0:"Équipe 1",team1:"Équipe 2",team2:"Équipe 3",team3:"Équipe 4",guesser:"Devineur",guessed:"Deviné(e)",ptsUnit:"pts",
- noCards:"🃏 Aucune carte en main",handCount:"🃏 Main : {n} carte(s)",decided:"✓ Prêt",deciding:"⏳ Réfléchit…",no:"Non",proxyBtn:"🔧 Aider",close:"✕ Fermer",self:" (nous)",cancel:"Annuler",askYes:"Confirmer",an_cardBy:"{t} joue « {c} »",lrTitle:"Auto-test",lrNoCards:"🚫 Sans cartes",lrHint:"Les robots jouent beaucoup de parties sans animation ; un rapport (.txt) est téléchargé à la fin : erreurs de score, blocages, animations manquantes.",lrRuns:"Parties par combinaison",lrCount:"{n} parties au total",lrGo:"Lancer",lgRevNone:"personne ne gagne de point",lgBidNone:"personne n'a trouvé",bidSec:"{s} s",seatKickQ:"Les {n} joueurs déjà installés devront rechoisir leur place. Continuer ?",
+ noCards:"🃏 Aucune carte en main",handCount:"🃏 Main : {n} carte(s)",decided:"✓ Prêt",deciding:"⏳ Réfléchit…",no:"Non",close:"✕ Fermer",self:" (nous)",cancel:"Annuler",askYes:"Confirmer",an_cardBy:"{t} joue « {c} »",lrTitle:"Auto-test",lrNoCards:"🚫 Sans cartes",lrHint:"Les robots jouent beaucoup de parties sans animation ; un rapport (.txt) est téléchargé à la fin : erreurs de score, blocages, animations manquantes.",lrRuns:"Parties par combinaison",lrCount:"{n} parties au total",lrGo:"Lancer",lgRevNone:"personne ne gagne de point",lgBidNone:"personne n'a trouvé",bidSec:"{s} s",seatKickQ:"Les {n} joueurs déjà installés devront rechoisir leur place. Continuer ?",
  wrong:"Faux",right:"Juste",pts:"{v} pt",qof:"Question {n} / {m}",stageN:"Manche {n}",total:"{n} questions",
  cfgTeams:"Équipes",cfgMode:"Mode",modeCouple:"💑 En couple",modeFriend:"🍻 Entre amis",cfgCount:"{n} questions",cfgAvail:" (sur {m} cochées)",cfgAll:"Tout / rien",cfgCustomPh:"Question personnalisée…",cfgAdd:"＋ Ajouter",customTag:"perso",
  typePts:"Juste : {v} pts",starHint:"⭐ Questions obligatoires {k}/{n}",typeEach:"{u} pt par réponse juste (max {m})",cfgDone:"Terminé, inviter les joueurs ▶",cfgNeedOne:"Il faut au moins une manche cochée avec des questions",backCfg:"⚙️ Réglages",cfgWait:"L'animateur prépare la partie…",cfgCards:"🃏 Cartes",cfgDealL:"Cartes de départ par équipe",cfgRefill:"Après « {s} » :",refillAll:"chaque équipe pioche",refillLow:"la dernière pioche en plus",roEnd:"Pioche après chaque niveau (par équipe)",roEnd_S:"Pioche après chaque niveau (par joueur)",deckTotal:"{n} cartes au total",deckShort:"⚠️ {n} cartes : pas assez pour en distribuer {m}",warnSwap:"⚠️ {s} : {k} carte(s) Changement, mais {m} questions cochées pour {n} posées : pas assez de questions de réserve.",warnSwapBtn:"Cochez-en plus ou ajustez :",warnSwapGo:"Dans « Questions », cochez-en plus ou posez-en moins.",fixCount:"Poser {v} questions",fixSwap:"Mettre {v} carte(s) Changement",cfgFixFirst:"Corrigez d'abord les ⚠️ dans les réglages",oathGo:"Serment prêté ▶",cfgEmpty:"Écris d'abord la question",
@@ -1203,7 +1201,7 @@ const cn=c=>CARDS[c][LANG].n, cd=c=>CARDS[c][LANG].d;
 
 /* ============ 狀態 ============ */
 let role=null,S=null,code=null,me=null,netMsg=null;
-let stepK=null,undoStack=[],lastEventId,lastAnimId,ui={pick:null,proxy:null,confirm:null};
+let stepK=null,undoStack=[],lastEventId,lastAnimId,ui={pick:null,confirm:null};
 let peer=null,conns=[],conn=null,peerOk=false;
 const app=document.getElementById('app');
 const $=s=>document.querySelector(s);
@@ -1637,7 +1635,7 @@ const candName=k=>{const m=/^team(\d)([ab])$/.exec(k||'');if(!m)return pname(k);
 const fsWait=()=>(curField()==='school'&&intgCands().length>0&&!S.school)||(curField()==='talk'&&S.phase==='fstep'&&!!S.talk&&S.talk.sel==null);
 /* 🎤 脫口秀：答錯的人（隊伍）才能被選；各自為營不含主持人（12-24） */
 const talkCands=()=>PK(S.stage)?[]:S.teams.map((t,i)=>i).filter(i=>!(S.solo&&i===S.judge)&&(!S.solo||S.teams[i].pa)&&!(S.teams[i].base>=fullPts()));
-const talkLock=()=>curField()==='talk'&&S.solo&&!!S.talk&&ui.talkPx!==S.talk;/* 各自為營：房主畫面要按「代按」才能選 */
+const talkLock=()=>curField()==='talk'&&S.solo&&!!S.talk;/* 各自為營：主持人手機選，房主畫面不能選（不能代按，12-25） */
 const fsLabT=()=>{if(curField()==='talk'&&S.talk){const v=S.talk.sel;return v==null?L('talkPick1'):v===-2?L('talkOkNone'):L('talkOk',{n:esc(tn(v))})}return L(fsLab())};
 const fsLab=()=>curField()==='school'?'fIntgSend':'fsGoBtn';
 const needFstep=()=>{const f=curField();return f==='school'&&intgCands().length>0&&!S.fsDone||f==='talk'&&!!S.talk&&S.talk.c.length>0&&S.talk.sel==null};
@@ -2120,7 +2118,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_13';let verBad=false;
+const APP_VER='0.1_14';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -2648,18 +2646,18 @@ function fstepHTML(ctl,H){const f=curField();if(S.phase!=='fstep'&&!(S.phase==='
   const cs=T.c.filter(i=>S.teams[i]).map(i=>{const t=S.teams[i];return card(i,TC[i],`<small style="color:${TC[i]};font-weight:700">${esc(tn(i))}</small>`,ans(t.pa),S.solo?'':`<small class="muted">${L('talkGd',{a:ans(t.pb)})}</small>`,T.sel===i,L('talkPlus'))});
   if(can)cs.push(card('none','#c9b3d6','<span style="font-size:1.6em">😐</span>',L('talkNone'),'',T.sel===-2,L('talkNoneOn')));
   const hint=S.solo&&S.teams[S.judge]?`<div class="muted small">${L('talkJ',{a:ans(S.teams[S.judge].pa)})}</div>`:'';
-  const px=H&&ctl&&!can?`<button class="sm ghost" data-act="talkPx">${L('proxyBtn')}</button>`:'';
+  const px='';
   return `<div class="panel center-t fsbox" style="width:100%"><b>${FIELDS.talk.icon} ${L('talkQ')}</b>${hint}<div style="display:grid;grid-template-columns:repeat(${ph?2:3},1fr);gap:10px;width:100%;margin-top:6px">${cs.join('')}</div>${can?'':`<div class="muted">${L('talkWait')}</div>`}${px}</div>`}
  return''}
-/* 🔎 調查局：視窗蓋在最上面；只有主持人（斷線時房主按代按）能按「問完了」 */
-function invHTML(ctl,H){if(!S.inv||S.phase!=='answering')return'';const can=ctl&&!(H&&ui.invPx!==S.log.length),jn=S.teams[S.judge]?esc(tn(S.judge)):'';
- const btm=can?`<button class="big full" data-act="invDone">${L('invBtn')}</button>`:`<div class="muted">${L('invWait',{n:jn})}</div>${H&&ctl?`<button class="sm ghost" data-act="invPx">${L('proxyBtn')}</button>`:''}`;
+/* 🔎 調查局：視窗蓋在最上面；只有主持人手機能按「問完了」（斷線要等手機連回來） */
+function invHTML(ctl,H){if(!S.inv||S.phase!=='answering')return'';const can=ctl&&!H/* 只有主持人手機能按「問完了」（不能代按，12-25） */,jn=S.teams[S.judge]?esc(tn(S.judge)):'';
+ const btm=can?`<button class="big full" data-act="invDone">${L('invBtn')}</button>`:`<div class="muted">${L('invWait',{n:jn})}</div>`;
  return `<div class="modal" style="z-index:80;align-items:center"><div class="sheet center-t"><h2>${FIELDS.inv.icon} ${fnm('inv')}</h2><p>${L('invT')}</p>${btm}</div></div>`}
 /* 🗂️ 命題中心：選題目的視窗（蓋在最上面；選的人才看得到兩題） */
-function topicHTML(ctl,H){const T=S.topic;if(!T)return'';const can=ctl&&!(H&&S.solo&&ui.topicPx!==T);
+function topicHTML(ctl,H){const T=S.topic;if(!T)return'';const can=ctl&&!(H&&S.solo)/* 各自為營：主持人手機選（不能代按，12-25） */;
  const opt=(m,i)=>{const q=(S.pool[S.stage]||[])[i];return q?`<button class="pick" style="--c:${STAGE_COL[S.stage][0]}" data-act="topicPick" data-mode="${m}"><span>${qHTML(q)}</span></button>`:''};
  const body=can?`<p>${L('topicPick')}　<b class="wtimer" style="color:#ffd36b"></b></p><div class="qlist" style="width:100%">${opt('a',T.a)}${opt('b',T.b)}</div><div class="muted small">${L('topicAuto')}</div>`
-  :`<p>${S.solo&&S.teams[S.judge]?L('topicWait_S',{n:esc(tn(S.judge))}):L('topicWait')}　<b class="wtimer" style="color:#ffd36b"></b></p>${H&&ctl?`<button class="sm ghost" data-act="topicPx">${L('proxyBtn')}</button>`:''}`;
+  :`<p>${S.solo&&S.teams[S.judge]?L('topicWait_S',{n:esc(tn(S.judge))}):L('topicWait')}　<b class="wtimer" style="color:#ffd36b"></b></p>`;
  return `<div class="modal" style="z-index:80;align-items:center"><div class="sheet center-t"><h2>${FIELDS.topic.icon} ${fnm('topic')}</h2>${body}</div></div>`}
 /* 房主畫面：這題的結算順序一步一步顯示 */
 /* 本題得分：每一隊（每個人）先看總共加幾分，下面小字才是原因（依結算順序） */
@@ -2778,37 +2776,20 @@ function teamCardHTML(i,ro){
  {let need=null,done=[];if(inAck()){need=ackNeed();done=S.ack||[]}
   if(need){const ps=(S.solo?[t.pa]:[t.pa,t.pb]).filter(p=>p&&need.includes(p)),left=ps.filter(p=>!done.includes(p));
    status=!ps.length?'':left.length?`<span class="st wait">${L('ackNot')}${S.solo?'':'：'+left.map(p=>esc(pname(p)||'')).join('、')}</span>`:`<span class="st ok">${L('ackGot')}</span>`}}
- let proxy='';
- if(!ro){
-  const stealing=S.steal&&S.steal.to===i;
-  const blAsk=S.rev&&S.rev.ask&&S.rev.ask.t===i;
-  const list=stealing?[...new Set(t.hand)]:blOn()?(!S.rev&&S.win.can[i]&&S.win.sel[i]==null?usable(i,S.win.kind):[]):S.win&&!S.win.done[i]?usable(i,S.win.kind):[];
-  if(stealing)status+=`<div class="st wait">${L('stealWait',{o:esc(tn(i)),t:esc(tn(S.steal.by))})}</div>`;
-  if(blAsk){if(ui.proxy!==i)proxy=`<span class="pxin"><button class="sm ghost" data-act="proxyOpen" data-team="${i}">${L('proxyBtn')}</button></span>`;else proxy=''/* 選對象：房主畫面跳出視窗（hostTgtModal），不塞在玩家框裡把整排撐高 */}
-  else if(list.length||(S.win&&!blOn()&&!S.win.done[i])){
-   if(ui.proxy!==i)proxy=`<span class="pxin"><button class="sm ghost" data-act="proxyOpen" data-team="${i}">${L('proxyBtn')}</button></span>`;
-   else if(ui.pick&&ui.pick.team===i)proxy='';
-   else if(S.win&&S.win.kind==='trim'&&!stealing)proxy=trimGrid(t,i,true)+`<div class="proxy"><button class="sm ghost" data-act="proxyClose">${L('close')}</button></div>`;
-   else proxy=`<div class="proxy">${list.map(c=>`<button class="sm" data-act="${stealing?'stealGive':S.win.kind==='sushi'?'sushiPick':'useCard'}" data-team="${i}" data-card="${c}">${CARDS[c].icon}${cn(c)}${cntTag(i,c)}</button>`).join('')}${S.win&&!['sushi','trim'].includes(S.win.kind)?`<button class="sm ghost" data-act="done" data-team="${i}">${L(blOn()?'blNo':'no')}</button>`:''}<button class="sm ghost" data-act="proxyClose">${L('close')}</button></div>`;
-  }
- }
+ /* 房主不能代按（12-25 使用者決定：斷線的手機自己連回來；出卡、選對象、給牌、傳牌、丟牌時間到都會自動處理） */
+ if(!ro&&S.steal&&S.steal.to===i)status+=`<div class="st wait">${L('stealWait',{o:esc(tn(i)),t:esc(tn(S.steal.by))})}</div>`;
  return `<div class="team" style="--c:${TC[i]}">
   <div class="trow"><div class="tname">${S.solo?avatarHTML(pav(t.pa),26):''}${esc(tn(i))}</div><div class="score">${S.phase==='result'&&!S.settle?`${t.score-(t.gained||0)}<span class="gainchip ${t.gained>0?'':t.gained<0?'neg':'zero'}">${t.gained<0?'−'+(-t.gained):'+'+(t.gained||0)}</span>`:t.score}</div></div>${S.phase==='result'&&!S.settle&&scoreTags(t)?`<div class="small muted" style="margin:-2px 0 4px">${scoreTags(t)}</div>`:''}
   ${S.solo?(i===S.judge&&!['lobby','intro','oath','map','deal','final'].includes(S.phase)?`<div class="roles mem"><span class="tag">👑 ${L('judgeShort')}</span></div>`:''):`<div class="roles mem">🎯 ${L('guesser')} ${t.pa?avatarHTML(pav(t.pa),22):''} ${esc(t.a||'—')}　💭 ${L('guessed')} ${t.pb?avatarHTML(pav(t.pb),22):''} ${esc(t.b||'—')}</div>`}
   ${fieldTeamLine(i)}${S.cardsOn?`<div class="muted small">${t.hand.length?L('handCount',{n:t.hand.length}):L('noCards')}${t.hand.includes('bomb')?'・'+L('bombTag',{x:S.bombX?bombXs(S.bombX):''}).trim():''}</div>`:''}
   ${(()=>{const u=(S.qCards||[]).filter(x=>x.t===i);return u.length&&['pre','answering','reveal','fstep','post','result'].includes(S.phase)?`<div class="small" style="margin-top:4px">${L('usedShort')} ${u.map(x=>CARDS[x.c].icon+cn(x.c)).join('、')}</div>`:''})()}
-  ${teamTags(i)}${status}${proxy}
+  ${teamTags(i)}${status}
  </div>`;
 }
 /* 選對象（搶奪卡、炸彈卡、強盜、政客、酸民）：跟分數頁排名一樣的列（名次、頭像、名字、主持人、職業、手牌、分數），照名次排；整列是按鈕，不能選的變灰不隱藏（12-25 使用者決定） */
 function tgtRank(i,okj,attr){const r=rankList(),hc=S.cardsOn,hj=S.jobsOn;
  return `<div class="rankbox" style="margin-top:0"><div class="rkrow rkhead"><span class="rn"></span>${hj?`<span class="rg"><small>${L('rkJob')}</small></span>`:''}${hc?`<span class="rg"><small>${L('rkHand')}</small></span>`:''}<span class="rs"><small>${L('tabScore')}</small></span></div>${r.filter(x=>x.i!==i).map(x=>{const ok=okj(x.i);
   return `<button class="rkrow" style="--c:${TC[x.i]};width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px;${ok?'':'opacity:.4'}" ${attr(x.i)} ${ok?'':'disabled'}><span class="rk">${x.rk}</span>${avatarHTML(pav(x.t.pa),28)}<b class="rn">${esc(tn(x.i))}${S.solo&&x.i===S.judge?` <span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?JOBS[x.t.job].icon:''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></button>`}).join('')}</div>`}
-/* 房主代按選對象：跳出跟手機一樣的視窗（12-25 使用者決定；原本塞在玩家框裡，整排框被撐高、要往下捲才看得到） */
-function hostTgtModal(){if(!S||ui.proxy==null)return'';const i=ui.proxy;let H='';
- if(S.rev&&S.rev.ask&&S.rev.ask.t===i)H=`<p class="mq"><span class="wtimer" style="color:#ffd36b"></span></p>${targetChooser(i,S.rev.ask.c,false,'rTarget')}<button class="ghost big full" data-act="proxyClose">${L('close')}</button>`;
- else if(ui.pick&&ui.pick.team===i)H=targetChooser(i,ui.pick.card,false);
- return H?`<div class="modal" style="z-index:46;align-items:center"><div class="sheet ssheet">${H}</div></div>`:''}
 function targetChooser(i,c,small,act){
  const opts=S.teams.map((_,j)=>j).filter(j=>j!==i&&S.teams[j].hand.length);
  const q='stealWhich';
@@ -3308,17 +3289,16 @@ function renderStage(ro){
   <main class="stage-main">${main}</main>
   ${scores?`<div class="scores" style="${scHide()?'visibility:hidden;':''}--n:${NT()<=5?NT():Math.ceil(NT()/2)};--tl:${teamLines()}">${S.teams.map((_,i)=>teamCardHTML(i,ro)).join('')}</div>`:''}
   ${ro||!ctrl?'':`<footer class="ctrl">${ctrl}</footer>`}
- </div>${moreFullHTML()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${!ro?hostTgtModal():''}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ui.logOpen&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:''}`;
+ </div>${moreFullHTML()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ui.logOpen&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:''}`;
 }
 /* 玩家目前能用哪些卡：出卡時間的彈窗，或作答中（情報卡、比手畫腳卡） */
 /* 迴轉壽司店選卡／關卡結束丟牌：沿用出卡視窗，只換標題和按鈕 */
-function trimGrid(t,ti,small){const sel=(ui.trimSel||{})[ti]||[],n=trimNeed(ti);
- return small?`<div class="proxy">${t.hand.map((c,k)=>c==='bomb'?'':`<button class="sm ${sel.includes(k)?'':'ghost'}" data-act="trimTog" data-team="${ti}" data-v="${k}">${CARDS[c].icon}${cn(c)}</button>`).join('')}<button class="sm" data-act="trimGo" data-team="${ti}" ${sel.length===n?'':'disabled'}>${L('trimGo',{n})}</button></div>`
- :`<div class="hand">${t.hand.map((c,k)=>c==='bomb'?`<button class="pcard" disabled>${cardFace(c,ti)}<span class="gwhy">${L('gwBomb',{x:bombXs(S.bombX|0)})}</span></button>`:`<button class="pcard live ${sel.includes(k)?'dim':''}" data-act="trimTog" data-team="${ti}" data-v="${k}">${cardFace(c,ti)}</button>`).join('')}</div><p class="mq">${L('trimPick',{k:sel.length,n})}</p><button class="big full" data-act="trimGo" data-team="${ti}" ${sel.length===n?'':'disabled'}>${L('trimGo',{n})}</button>`}
+function trimGrid(t,ti){const sel=(ui.trimSel||{})[ti]||[],n=trimNeed(ti);
+ return `<div class="hand">${t.hand.map((c,k)=>c==='bomb'?`<button class="pcard" disabled>${cardFace(c,ti)}<span class="gwhy">${L('gwBomb',{x:bombXs(S.bombX|0)})}</span></button>`:`<button class="pcard live ${sel.includes(k)?'dim':''}" data-act="trimTog" data-team="${ti}" data-v="${k}">${cardFace(c,ti)}</button>`).join('')}</div><p class="mq">${L('trimPick',{k:sel.length,n})}</p><button class="big full" data-act="trimGo" data-team="${ti}" ${sel.length===n?'':'disabled'}>${L('trimGo',{n})}</button>`}
 function spSheetHTML(t){const tm=' <span class="wtimer" style="color:#ffd36b;font-size:.8em"></span>';
  if(S.win.kind==='sushi')return `<h2 style="margin:0 0 4px">${FIELDS.sushi.icon} ${L('suPickQ',{n:esc(tn(sushiNext(me)))})}${tm}</h2><p class="mq">${L('suPublic')}</p><div class="tapnote">${L('suTap')}</div>${handHTML(t)}`;
- return `<h2 style="margin:0 0 4px">🗑️ ${L('trimQ',{n:trimNeed(me)})}${tm}</h2><div class="tapnote">${L('trimTap')}</div>${trimGrid(t,me,false)}`}
-/* 房主畫面：迴轉壽司店選卡、關卡結束丟牌的進度（沒手機的由隊伍框「代按」） */
+ return `<h2 style="margin:0 0 4px">🗑️ ${L('trimQ',{n:trimNeed(me)})}${tm}</h2><div class="tapnote">${L('trimTap')}</div>${trimGrid(t,me)}`}
+/* 房主畫面：迴轉壽司店選卡、關卡結束丟牌的進度（房主不能代按；時間到自動處理） */
 function spHostHTML(){if(!S.win||!['sushi','trim'].includes(S.win.kind))return'';const su=S.win.kind==='sushi';
  const ids=S.teams.map((_,i)=>i).filter(i=>su?S.teams[i].hand.length||!S.win.done[i]:trimNeed(i)||!S.win.done[i]);
  return `<div class="panel center-t fsbox" style="width:100%"><b>${su?FIELDS.sushi.icon+' '+fnm('sushi')+'：'+L(S.solo?'suHostS':'suHostT'):'🗑️ '+L(S.solo?'trimHostS':'trimHostT')}</b>${wchips(ids.map(i=>({n:tn(i),ok:!!S.win.done[i]})),L(su?'suWaitLab':'trimWaitLab'))}${S.solo?'':`<div class="muted small">${L('suProxy',{b:L('proxyBtn')})}</div>`}</div>`}
@@ -3741,7 +3721,7 @@ function lrPlay(){const g=LR.g,R=n=>Math.floor(Math.random()*n),m0=modeStore();m
  {const d=deckShort();if(d){lrLine(`🃏 ${L('needDeck',d)}（房間設置擋下；自動跑把差的 ${d.n-d.m} 張加到加分卡再開始）`);dispatch({type:'cfgCardN',card:'plus',v:d.n-d.m})}}
  g.play={off,cq};lrLine(`我的玩法：從${presetNm(base)}複製｜取消 ${off.map(x=>x.length).join('／')} 題｜⭐ ${stars.join('／')} 題｜自己寫 1 題（困難題）`)}
 function lrOneGame(combo,no){
- role='host';asPlayer=false;specMode=false;botView=null;bots=[];ui={pick:null,proxy:null,confirm:null};testMode=true;
+ role='host';asPlayer=false;specMode=false;botView=null;bots=[];ui={pick:null,confirm:null};testMode=true;
  const g=LR.g={no,combo,acts:0,rej:{},rejP:{},cov:{job:{},field:{}},en:{job:[],field:[],card:[]},cards:{},phases:{},q:0,needFieldAnim:null,anims:{}};const tag=`${combo.mode==='solo'?'各自為營':combo.mode==='friend'?'朋友組隊':'情侶搭檔'} ${combo.mode==='solo'?combo.n+' 人':combo.n+' 隊'}｜${combo.preset==='nocards'?L('lrNoCards'):combo.preset==='play'?'🛠️ '+L('wmMine'):presetNm(combo.preset)}`;
  LR.out.push('','='.repeat(70),`第 ${no} 場：${tag}`,'='.repeat(70));
  S=newState();autoCounts();applyDefaultDeck();S.cfg.cards.dflt=false;undoStack=[];lastEventId=null;lastAnimId=null;
@@ -4136,11 +4116,11 @@ function handleLocal(a){
  case'sushiPick':if(cli()&&!a.confirmed){ui.confirm={team:a.team,card:a.card,act:'sushiPick'};render();return true}return false;
  case'trimTog':{const tm=a.team!=null&&a.team>=0?a.team:me,k=Number(a.v);if(S.teams[tm]&&S.teams[tm].hand[k]==='bomb')return true;ui.trimSel=ui.trimSel||{};const s=ui.trimSel[tm]=(ui.trimSel[tm]||[]).slice();const x=s.indexOf(k);if(x>=0)s.splice(x,1);else{s.push(k);if(s.length>trimNeed(tm))s.shift()/* 選滿了再點別張：換掉最早選的那張 */}render();return true}
  case'trimGo':{const tm=a.team!=null&&a.team>=0?a.team:me,s=((ui.trimSel||{})[tm]||[]);if(s.length!==trimNeed(tm))return true;ui.trimSel[tm]=[];cardDone();dispatch({type:'trimPick',team:tm,mode:s.join(',')});render();return true}
- case'proxyOpen':ui.proxy=a.team;ui.pick=null;render();return true;
- case'talkPx':ui.talkPx=S.talk;render();return true;
- case'topicPx':ui.topicPx=S.topic;render();return true;
- case'invPx':ui.invPx=S.log.length;render();return true;
- case'proxyClose':ui.proxy=null;ui.pick=null;render();return true;
+ 
+ 
+ 
+ 
+ 
  case'reset':if(!askOk(a,L('resetConfirm')))return true;return false;
  case'again':if(!askOk(a,L('againConfirm')))return true;dispatch({type:'again'});return true;
  case'clearData':{if(!askOk(a,L('clearConfirm')))return true;
@@ -4183,7 +4163,7 @@ function handleLocal(a){
   ui.ask=null;if(!handleLocal(x))dispatch(x);render();return true}
  case'judgeDoneBtn':{const el=$('#ansIn'),v=((el&&el.value)||ui.draft||'').trim().slice(0,80);if(!v){toast(L('jEmpty'));return true}clearTimeout(ansT);ui.draft=null;dispatch({type:'judgeDone',text:v});return true}
  case'useCard':
-  if(blOn()&&!S.rev&&a.target===undefined){if(cli()){if(S.win.sel[a.team]!=null)return true;ui.confirm={team:a.team,card:a.card,act:'bPick'};render();return true}dispatch({type:'bPick',team:a.team,card:a.card});ui.proxy=null;render();return true}
+  if(blOn()&&!S.rev&&a.target===undefined){if(cli()){if(S.win.sel[a.team]!=null)return true;ui.confirm={team:a.team,card:a.card,act:'bPick'};render();return true}dispatch({type:'bPick',team:a.team,card:a.card});render();return true}
   if(cli()&&S.win&&S.win.done[a.team]&&!a.target&&a.target!==0){dispatch({type:'reopenWin',team:a.team});ui.sheet=null}
   if(a.card==='steal'&&a.target!==undefined&&a.give===undefined){
    if(cli()){ui.pick=null;dispatch({type:'useCard',team:a.team,card:'steal',target:a.target});render();return true}

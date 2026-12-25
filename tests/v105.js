@@ -24,12 +24,11 @@ const draw=()=>{D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:tru
  D({type:'topicPick',mode:'b'});ok('選第二題：這題變第二題',S.q===T.b&&S.phase!=='topic',S.phase);ok('沒選的放回題庫',!S.used[S.stage].includes(T.a)&&S.used[S.stage].includes(T.b));
  ok('紀錄寫房主從兩題中選了這題',S.log.some(e=>e.k==='topic'&&!e.d.n&&!e.d.t));
  const qi=S.log.findIndex(e=>e.k==='q'&&e.q===S.log.find(x=>x.k==='topic').q);ok('選完才寫題目紀錄',qi>S.log.findIndex(e=>e.k==='topic'))}
-// 3 各自為營：主持人手機選；房主畫面代按
+// 3 各自為營：主持人手機選；房主畫面不能選（沒有代按，12-25）
 {toDraw('solo',4);draw();ok('各自為營：到選題目',S.phase==='topic');const J=S.judge,JP=S.teams[J].pa;
  ok('主持人手機可以選',(pview(JP).match(/data-act="topicPick"/g)||[]).length===2);
  const oth=S.teams.find((t,i)=>i!==J).pa;const P=pview(oth);ok('其他人手機寫 👑 X 正在選題目',!P.includes('data-act="topicPick"')&&P.includes('正在選題目…')&&P.includes(esc(tn(J))));
- let H=hview();ok('房主畫面不能直接選、有代按',!H.includes('data-act="topicPick"')&&H.includes('data-act="topicPx"'));
- handleLocal({type:'topicPx'});H=hview();ok('按代按後可以選',(H.match(/data-act="topicPick"/g)||[]).length===2);
+ let H=hview();ok('房主畫面不能選、沒有代按',!H.includes('data-act="topicPick"')&&!H.includes('代按'));
  ok('主持人手機送來的收得到',soloCtlOK({type:'topicPick',mode:'a',pid:JP})&&!soloCtlOK({type:'topicPick',mode:'a',pid:oth}));
  const a=S.topic.a;D({type:'topicPick',mode:'a'});ok('選第一題',S.q===a);ok('紀錄寫主持人名字',S.log.some(e=>e.k==='topic'&&e.d.n===tn(J)))}
 // 4 時間到：用第一題

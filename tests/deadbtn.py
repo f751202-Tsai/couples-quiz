@@ -63,27 +63,26 @@ with sync_playwright() as p:
     pg=new(b);pg.evaluate(J0,{'mode':'friend','nb':6});pg.evaluate("()=>{['gam','troll','doc'].forEach((j,i)=>dispatch({type:'jobPick',team:i,mode:j}));dispatch({type:'jobGo'});S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed();dispatch({type:'fieldGo'});S.anim=null;S.wleft=1e9;render()}")
     chk(pg,'friend 職訓局重選 host');asP(pg,"S.teams[0].pa");chk(pg,'friend 職訓局重選 手機');pg.close()
 
-    # 組隊、完全沒有手機：場地流程靠主持人代按
+    # 組隊、完全沒有手機：學校、月老廟由房主畫面選
     for f in ['yue','school']:
         pg=new(b,1280,800);pg.evaluate("""(f)=>{dispatch({type:'cfgMode',mode:'couple'});S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=[f,'rev','bid'].includes(k));dispatch({type:'cfgDone'});dispatch({type:'start'});dispatch({type:'oath'});dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});dispatch({type:'draw'});S.anim=null;S.fieldOf[S.si]=f;S.fRev[S.si]=true;
           {S.stage=1;S.q=0;S.order[S.si]=1;S.phase='reveal';S.teams.forEach(t=>t.base=0);dispatch({type:'confirmScore'})}render()}""",f)
         chk(pg,'無手機 '+f+' '+pg.evaluate("()=>S.phase"))
         pg.close()
-    # 迴轉壽司店選卡、關卡結束丟牌、廟宇（主持人、手機、沒手機代按）
+    # 迴轉壽司店選卡、關卡結束丟牌、廟宇（房主畫面、手機）
     G2="""(o)=>{dispatch({type:'cfgMode',mode:o.mode});if(o.mode!=='solo')S.cfg.teams=3;FIELD_KEYS.forEach(k=>S.cfg.fields.sel[k]=['sushi','temple','rev','yue'].includes(k));dispatch({type:'cfgDone'});for(let i=0;i<(o.nb||0);i++)addBot();dispatch({type:'start'});bots=[];
      S.fieldOf[0]='sushi';S.fieldUsed=[...new Set(S.fieldOf)];if(S.solo){dispatch({type:'ordDone'})}S.ack=ackNeed();dispatch({type:'oath'});S.ack=ackNeed();dispatch({type:'deal'});dispatch({type:'mapNext'});S.ack=ackNeed();dispatch({type:'deal'});S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});S.anim=null;render()}"""
     for mode,nb in [('solo',4),('friend',6),('couple',0)]:
         pg=new(b,1280,800) if nb==0 else new(b);pg.evaluate(G2,{'mode':mode,'nb':nb});pg.evaluate("()=>{S.anim=null;lastPhaseAt=0;render()}")
         chk(pg,mode+' 壽司店選卡 host '+pg.evaluate("()=>S.phase+'/'+(S.win&&S.win.kind)"))
-        pg.evaluate("()=>{ui.proxy=0;render()}");chk(pg,mode+' 壽司店代按');pg.evaluate("()=>{ui.proxy=null;render()}")
         if nb:
             for who in ["S.teams[0].pa","S.teams[1].pb||S.teams[1].pa"]:
                 asP(pg,who);pg.evaluate("()=>{ui.sheet='cards';render()}");chk(pg,mode+' 壽司店手機 '+who[:16])
             pg.evaluate("()=>{asPlayer=false;render()}")
         pg.evaluate("()=>{S.teams.forEach((t,i)=>{if(S.win&&!S.win.done[i])dispatch({type:'sushiPick',team:i,card:t.hand[0]})});dispatch({type:'draw'});if(S.phase==='jintro')dispatch({type:'jdraw',force:true});S.fieldOf[S.si]='temple';S.anim=null;S.win=null;openWindow('pre');render()}")
         chk(pg,mode+' 廟宇 pre host')
-        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','mime','punish','swapQ','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();ui.proxy=0;render()}")
-        chk(pg,mode+' 丟牌 host 代按')
+        pg.evaluate("()=>{S.teams.forEach((t,i)=>t.hand=i===0?['double','mime','punish','swapQ','intel','plus']:['double']);S.phase='stageEnd';S.endStep=0;S.anim=null;trimStart();render()}")
+        chk(pg,mode+' 丟牌 host')
         pg.evaluate("()=>{ui.trimSel={0:[0,1]};render()}");chk(pg,mode+' 丟牌 host 選好')
         if nb:
             asP(pg,"S.teams[0].pa");pg.evaluate("()=>{ui.sheet='cards';render()}");chk(pg,mode+' 丟牌手機')

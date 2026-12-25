@@ -96,14 +96,14 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('搶奪卡：沒手牌的列出來但不能按',/data-target="2"[^>]*disabled/.test(H)&&!/data-target="1"[^>]*disabled/.test(H));
  ok('選對象用分數頁的排名列',H.includes('class="rkrow"')&&H.includes(zh.tabScore)&&!H.includes('pickbtn tgt'));
  const B=tgtRank(me,()=>true,j=>`data-act="bombPass" data-target="${j}"`);ok('炸彈：其他人都能選、不列自己',!B.includes('data-target="0"')&&(B.match(/data-act="bombPass"/g)||[]).length===3&&!B.includes('disabled'))}
-// 25 房主代按選對象：跳出視窗，不塞在玩家框裡（玩家框不被撐高）
+// 25 房主不能代按（12-25 拿掉）：選對象時房主畫面沒有代按、沒有選對象視窗；時間到隨機選
 {toQ('solo',4,0,['pol','gam','gam','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=5;t.hand=['plus']});S.teams[me].job='pol';S.teams[me].jobN=3;
+ let H0=hview();ok('出卡時間：房主畫面沒有代按',!H0.includes('代按')&&!H0.includes('data-act="proxyOpen"'));
  S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
- let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到政客要選對象（代按測試）',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
- ui.proxy=me;const H=hview(),box=H.slice(H.indexOf('class="scores'));
- ok('房主代按：跳出視窗有選對象',/<div class="modal"[^>]*><div class="sheet ssheet">[\s\S]*data-act="rTarget"/.test(H)&&H.includes('data-act="proxyClose"'));
- ok('房主代按：玩家框裡沒有選對象清單',!/class="scores[\s\S]*data-act="rTarget"[\s\S]*<div class="modal" style="z-index:46/.test(H)&&(H.match(/data-act="rTarget"/g)||[]).length===NT()-1);
- ui.proxy=null;ok('關掉代按：沒有視窗',!hview().includes('data-act="rTarget"'))}
+ let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到政客要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
+ const H=hview();ok('選對象：房主畫面沒有代按、沒有選對象按鈕',!H.includes('代按')&&!H.includes('data-act="rTarget"'));
+ ok('選對象：手機有選對象視窗',pview(S.teams[me].pa).includes('data-act="rTarget"'));
+ hview();dispatch({type:'rAuto'},false,true)/* 計時器到 0 時送的動作 */;ok('選對象：時間到自動隨機選',!(S.rev&&S.rev.ask&&S.rev.ask.t===me)&&S.teams[me].jobT!=null&&S.teams[me].jobT!==me,S.teams[me].jobT)}
 // 26 挑戰清單普通題分數：各自為營照人數寫範圍；學校選人在題目正下方
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];ok('8 人：普通題寫 1～3 分',mapHTML(null).includes('每題 1～3 分'));ok('8 人：簡單題照舊',mapPtsV(3)===1)}
 {fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];ok('5 人：普通題寫 1～2 分',mapPtsV(0)==='1～2')}
