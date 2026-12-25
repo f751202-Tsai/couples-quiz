@@ -31,7 +31,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {fresh('solo');S.cfg.st[3].on=false;S.cfg.st[0].on=false;role='bank';ui.wzSub='bank';ui.qopen={0:true,1:true,2:true,3:true};render();const H=appEl.innerHTML;role='host';ui.wzSub=null;
  ok('我的題目：關掉的關卡沒有變灰',!/cfgstage off/.test(H));ok('簡單、普通都有新增題目的框',has(H,'id="cust-3"')&&has(H,'id="cust-0"'))}
 // 6 選職業：選了是綠框
-{toPick('solo',4);D({type:'jobPick',team:0,mode:'gam'});const P=pview(S.teams[0].pa);ok('選了的職業是綠框',/data-mode="gam" style="outline:4px solid #7dffb0/.test(P))}
+{toPick('solo',4);D({type:'jobPick',team:0,mode:'gam'});const P=pview(S.teams[0].pa);ok('選了的職業是綠框、卡片不能再按',/style="outline:4px solid #7dffb0;outline-offset:3px">/.test(P)&&!P.includes('data-act="jobPick"'))}
 // 7 改名、派對說明
 {ok('名稱：讀心派對',zh.title==='讀心派對'&&zh.lnTag==='你們有多懂彼此？'&&fr.title&&fr.lnTag);ok('派對：場地職業全開',zh.wmd_adv==='場地職業全開')}
 // 8 題數頁：我的玩法每關寫必出題幾題
@@ -69,3 +69,23 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 17 題號下面只寫自己的角色，不寫搭檔；「個人／團體」改名「組隊方式」
 {toQ('friend',2,1,[]);const t=S.teams[0];const P=pview(t.pb);ok('題號下面沒有「搭檔：」',!P.includes('搭檔：')&&P.includes('💭 '+zh.guessed));
  ok('組隊方式改名（房間設置、編輯玩法、提示）',zh.wzPlay==='組隊方式'&&zh.wmType==='組隊方式'&&zh.modeOther.includes('組隊方式')&&!JSON.stringify(zh).includes('個人／團體'))}
+// 18 情報卡：出了情報卡後被換人卡換成主持人 → 情報卡無效，也收不到自己答案的提示
+{toQ('solo',4,1,[]);const J0=S.judge,ord=blOrder(),Y=ord[ord.length-1];S.teams.forEach((t,i)=>{t.hand=i===Y?['swapP']:i===J0?[]:['intel']});openWindow('pre');
+ const sel=S.teams.map((_,i)=>i===Y?'swapP':i===J0?null:'intel');play(sel);const J=S.judge,TJ=S.teams[J];
+ ok('換人卡後主持人換人',J!==J0,[J0,J]);ok('新主持人的情報卡無效',!TJ.intelUsed&&S.log.some(e=>e.k==='cardNoEff'&&e.d.c==='intel'));
+ S.answers={[TJ.pa]:'蘋果'};S.jready=true;intelSend();ok('新主持人收不到提示',!((S.priv||{})[TJ.pa]||[]).some(x=>x.k==='intel'));
+ const o=S.teams.findIndex((t,i)=>i!==J&&i!==Y&&t.intelUsed);ok('其他人照樣收到第一個字',o>=0&&((S.priv||{})[S.teams[o].pa]||[]).some(x=>x.k==='intel'&&x.ch==='蘋'))}
+// 19 黃色提示：雙倍卡不寫「最多 +4」；占卜師用了大家都看到黃色提示（不寫是哪個字）
+{ok('雙倍卡黃色提示不寫最多 +4',!zh.ev_double.includes('4')&&!fr.ev_double.includes('4'));
+ toQ('solo',4,1,['seer','seer','seer','seer']);if(S.phase!=='answering')D({type:'startAnswer'});const J=S.judge,i=(J+1)%S.teams.length;S.teams[i].job='seer';S.teams[i].jobN=2;S.answers={[S.teams[J].pa]:'香蕉'};S.jready=true;
+ D({type:'seerUse',team:i});ok('占卜師：跳黃色提示',S.event&&S.event.k==='job'&&S.event.j==='seer'&&evText(S.event).includes('占卜師')&&!evText(S.event).includes('蕉'),S.event&&evText(S.event))}
+// 20 主持人順序：還沒編號時不標「先開始」，點了 1 號才標
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];ui.ordPk=[];
+ let H=orderHTML(true);ok('還沒編號：沒有「先開始」',!H.includes(zh.ordFirst));ui.ordPk=[S.jorder[0]];H=orderHTML(true);ok('點了 1 號：標「先開始」',H.includes(zh.ordFirst));
+ ok('不能操作的手機：座位確認前沒有「先開始」',!orderHTML(false).includes(zh.ordFirst))}
+// 21 得分說明只在房主畫面；手機不寫
+{toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const H=hview(),P=pview(S.teams[0].pa),n=qNote();ok('房主畫面有得分說明',H.includes(n));ok('手機沒有得分說明',!P.includes(n))}
+// 22 職訓局不換：次數 +1；選職業按了先確認
+{toPick('solo',4);ok('選職業寫「選了就不能改」',zh.jobPickQ.includes('不能改'));ok('確認框文字',zh.jobPickOk.includes('{j}')&&fr.jobPickOk&&zh.jobKeepOk.includes('+1'))}
+// 23 音樂：房主切到玩家視角，照自己有沒有猜對
+{toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});S.teams[0].base=1;S.teams[1].base=0;musAns();ok('答對音樂：記每隊對錯',S.mus.k==='ok'&&S.mus.r[0]===true&&S.mus.r[1]===false)}

@@ -27,11 +27,11 @@ const zh=I18N.zh,fr=I18N.fr;
 {toPick('friend',3);ok('挑戰清單之後到選職業',S.phase==='jobPick'&&S.jpick&&!S.jpick.re,S.phase);
  const H=hview();ok('房主畫面：標題、規則含倒數、每隊 ⏳、按鈕「等大家選職業…」',H.includes('🎭 選職業')&&H.includes('wtimer')&&(H.match(/⏳ /g)||[]).length>=3&&H.includes('等大家選職業… ⏳'));
  const P=pview(S.teams[0].pb);ok('手機：七張職業卡可以點',(P.match(/data-act="jobPick"/g)||[]).length===7&&P.includes('jobpin'));
- D({type:'jobPick',team:0,mode:'gam',pid:S.teams[0].pb});ok('被猜者也能選',S.jpick.sel[0]==='gam');D({type:'jobPick',team:0,mode:'pol',pid:S.teams[0].pa});ok('最後按的算',S.jpick.sel[0]==='pol');
- ok('隊友手機看得到選了政客',pview(S.teams[0].pb).includes('已選：🎩 政客'));
- ok('別隊看不到選了什麼',stateFor(S.teams[1].pa).jpick.sel[0]==='x'&&stateFor(S.teams[0].pb).jpick.sel[0]==='pol');
+ D({type:'jobPick',team:0,mode:'gam',pid:S.teams[0].pb});ok('被猜者也能選',S.jpick.sel[0]==='gam');D({type:'jobPick',team:0,mode:'pol',pid:S.teams[0].pa});ok('選了就不能改（12-25）',S.jpick.sel[0]==='gam');
+ ok('隊友手機看得到選了賭徒',pview(S.teams[0].pb).includes('已選：🎲 賭徒'));
+ ok('別隊看不到選了什麼',stateFor(S.teams[1].pa).jpick.sel[0]==='x'&&stateFor(S.teams[0].pb).jpick.sel[0]==='gam');
  D({type:'jobPick',team:1,mode:'doc'});ok('還沒全選：不公布',S.phase==='jobPick');
- tick(31000);ok('30 秒到：一起公布，沒選的隨機',S.phase==='jobIntro'&&S.teams.every(t=>JOBS[t.job])&&S.teams[0].job==='pol'&&S.teams[1].job==='doc',S.teams.map(t=>t.job));
+ tick(31000);ok('30 秒到：一起公布，沒選的隨機',S.phase==='jobIntro'&&S.teams.every(t=>JOBS[t.job])&&S.teams[0].job==='gam'&&S.teams[1].job==='doc',S.teams.map(t=>t.job));
  ok('次數照職業',S.teams.every(t=>t.jobN===JOBS[t.job].n));ok('紀錄寫職業（隨機的有標）',S.log.some(e=>e.k==='jobs'&&e.d.l[2][2]===1));
  const I=hview();ok('職業介紹：標題＋每隊名稱＋職業小卡（固定 126px 的 deckgrid）',I.includes('🎭 職業介紹')&&(I.match(/jobpin/g)||[]).length===3&&I.includes('class="deckgrid"'));
  ok('手機：你們的職業',pview(S.teams[0].pa).includes('你們的職業'));
@@ -105,7 +105,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');ok('職訓局按鈕寫重選職業',fGoLab()==='🎭 重選職業 ▶');S.ack=ackNeed().slice();D({type:'fieldGo'});ok('翻開職訓局：大家重選',S.phase==='jobPick'&&S.jpick.re);
  const P=pview(S.teams[0].pa);ok('手機：多一個「不換」，現在的職業變灰',P.includes('data-mode="keep"')&&P.includes('現在的職業'));
  ok('不能選同一個',D({type:'jobPick',team:0,mode:'gam'})===false||S.jpick.sel[0]==null);D({type:'jobPick',team:0,mode:'keep'});D({type:'jobPick',team:1,mode:'pol'});tick(31000);
- ok('不換：次數不變',S.teams[0].job==='gam'&&S.teams[0].jobN===1);ok('換新的：次數重算',S.teams[1].job==='pol'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
+ ok('不換：次數 +1（12-25）',S.teams[0].job==='gam'&&S.teams[0].jobN===2);ok('換新的：次數重算',S.teams[1].job==='pol'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
  ok('紀錄寫重選',S.log.some(e=>e.k==='jobs'&&e.d.re));D({type:'jobGo'});ok('下一步回到場地之後的流程',S.phase==='stageEnd'||S.phase==='stageIntro',S.phase)}
 // 14 手機排名：職業欄只放圖示＋ⓘ 說明；房主玩家框不顯示職業
 {toQ('friend',3,1,['gam','troll','doc']);ui.sheet='score';const P=pview(S.teams[0].pa);ui.sheet=null;ok('排名有職業欄（圖示）',P.includes('<small>職業</small>')&&P.includes('🎲')&&P.includes('ⓘ 職業圖示代表什麼'));
