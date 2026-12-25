@@ -89,3 +89,10 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {toPick('solo',4);ok('選職業寫「選了就不能改」',zh.jobPickQ.includes('不能改'));ok('確認框文字',zh.jobPickOk.includes('{j}')&&fr.jobPickOk&&zh.jobKeepOk.includes('+1'))}
 // 23 音樂：房主切到玩家視角，照自己有沒有猜對
 {toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});S.teams[0].base=1;S.teams[1].base=0;musAns();ok('答對音樂：記每隊對錯',S.mus.k==='ok'&&S.mus.r[0]===true&&S.mus.r[1]===false)}
+// 24 選對象：跟分數頁一樣的排名列（照名次排、沒手牌的變灰不隱藏）
+{toQ('solo',4,1,[]);const me=0;S.cardsOn=true;S.teams.forEach((t,i)=>{t.score=[1,6,3,0][i];t.hand=i===2?[]:['plus']});
+ const H=targetChooser(me,'steal',false,'rTarget'),rows=[...H.matchAll(/data-target="(\d)"/g)].map(m=>+m[1]);
+ ok('搶奪卡：照分數排（6、3、0 分）',JSON.stringify(rows)===JSON.stringify([1,2,3]),rows);
+ ok('搶奪卡：沒手牌的列出來但不能按',/data-target="2"[^>]*disabled/.test(H)&&!/data-target="1"[^>]*disabled/.test(H));
+ ok('選對象用分數頁的排名列',H.includes('class="rkrow"')&&H.includes(zh.tabScore)&&!H.includes('pickbtn tgt'));
+ const B=tgtRank(me,()=>true,j=>`data-act="bombPass" data-target="${j}"`);ok('炸彈：其他人都能選、不列自己',!B.includes('data-target="0"')&&(B.match(/data-act="bombPass"/g)||[]).length===3&&!B.includes('disabled'))}
