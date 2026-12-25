@@ -51,7 +51,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {toQ('friend',2,0,[]);const t=S.teams[0];S.picks={};S.picks[t.pa]='a';S.picks[t.pb]='a';S.picksShown=true;S.phase='reveal';const P=pview(t.pa);ok('組隊手機公布：沒有 ○／×',!/[○×]<\/span>/.test(P)&&!P.includes('bigmark'))}
 // 14 手機改名字頁：「✅ 儲存」＋左上角「‹ 返回」，下面沒有「↩ 返回」
 {fresh('solo');role='client';myName='小明';ui.nameEdit=true;ui.nameBak={n:'小明'};render();const H=appEl.innerHTML;role='host';ui.nameEdit=false;
- ok('改名字頁：左上角 ‹ 返回、下面沒有 ↩ 返回',/<header class="cbar"><button class="ghost tslot" data-act="nameCancel">‹ 返回/.test(H)&&!H.includes('↩ 返回')&&H.includes('data-act="saveName"'))}
+ ok('改名字頁：左上角 ‹ 返回（跟我的自訂同一條標題列，12-25）、下面沒有 ↩ 返回',/<div class="host"><header class="bar"><button class="ghost tslot" data-act="nameCancel">‹ 返回/.test(H)&&!H.includes('↩ 返回')&&H.includes('data-act="saveName"'))}
 // 15 作答畫面：手機和房主畫面都沒有「已作答 n/m」；困難題手機寫一行自己的身分；「還沒作答」自己送出後才出現
 {toQ('friend',4,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const t=S.teams[0];
  let P=pview(t.pa),H=hview();ok('房主畫面、手機都沒有「已作答」',!H.includes('已作答')&&!P.includes('已作答'));
@@ -100,7 +100,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {toQ('solo',4,0,['pol','gam','gam','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=5;t.hand=['plus']});S.teams[me].job='pol';S.teams[me].jobN=3;
  let H0=hview();ok('出卡時間：房主畫面沒有代按',!H0.includes('代按')&&!H0.includes('data-act="proxyOpen"'));
  S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
- let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到政客要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
+ let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到強盜要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
  const H=hview();ok('選對象：房主畫面沒有代按、沒有選對象按鈕',!H.includes('代按')&&!H.includes('data-act="rTarget"'));
  ok('選對象：手機有選對象視窗',pview(S.teams[me].pa).includes('data-act="rTarget"'));
  hview();dispatch({type:'rAuto'},false,true)/* 計時器到 0 時送的動作 */;ok('選對象：時間到自動隨機選',!(S.rev&&S.rev.ask&&S.rev.ask.t===me)&&S.teams[me].jobT!=null&&S.teams[me].jobT!==me,S.teams[me].jobT)}
@@ -127,3 +127,13 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {for(const k in store)delete store[k];openMine();handleLocal({type:'bankGo'});const H=hview?(render(),appEl.innerHTML):'';
  ok('四關的範例字',[['3','例：喜歡吃辣嗎？'],['0','例：誰最會唱歌？'],['1','例：最喜歡的食物是什麼？'],['2','例：最想去的 3 個國家']].every(([s,t])=>new RegExp('id="cust-'+s+'"[^>]*placeholder="'+t).test(H)));
  ok('範例字的法文',[0,1,2,3].every(s=>fr['cfgCustomPh'+s]&&fr['cfgCustomPh'+s].startsWith('Ex.')))}
+// 29 職業改名（12-25）：拿牌的叫政客 🎩、拿分的叫強盜 🗡️、酸民改成獵人 🪤；新動畫；押人提示；遊戲紀錄返回在左上
+{ok('政客＝要牌、強盜＝拿分、獵人',zh.job_robber==='政客'&&zh.job_pol==='強盜'&&zh.job_troll==='獵人'&&JOBS.robber.icon==='🎩'&&JOBS.pol.icon==='🗡️'&&JOBS.troll.icon==='🪤');
+ ok('法文名稱跟著換',fr.job_robber==='Politicien'&&fr.job_pol==='Bandit'&&fr.job_troll==='Chasseur');
+ ok('動畫文字中法都有',['an_jobRobPls','an_jobTroll','an_jobTrollSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
+ const bh=n=>{fresh('solo');D({type:'cfgSoloN',v:n});D({type:'cfgDone'});for(let i=0;i<n;i++)addBot();D({type:'start'});bots=[];S.stage=0;return betHint()};
+ ok('8 人：押 1 人 +3｜2 人 +2｜3 人 +1',bh(8)==='👉 押 1 人 +3｜2 人 +2｜3 人 +1',bh(8));
+ ok('5～7 人：押 1 人 +2｜2 人 +1',bh(6)==='👉 押 1 人 +2｜2 人 +1',bh(6));
+ ok('4 人以下：選 1 人 +滿分',bh(4)==='👉 選 1 人 +2',bh(4));
+ ok('不再有「還沒送出，可以再改」',!zh.pickNotSent&&!fr.pickNotSent);
+ for(const k in store)delete store[k];ui.hist=-1;const H=histHTML();ui.hist=null;ok('遊戲紀錄：返回在左上角的標題列',/^<div class="host"><header class="bar"><button class="ghost tslot" data-act="histClose">‹ 返回<\/button>/.test(H),H.slice(0,120))}
