@@ -41,13 +41,19 @@ def run(b,mode,preset,n,seed):
         pg.evaluate("(n)=>{for(let i=0;i<n*2-1;i++)addBot()}",n)
     pg.clock.run_for(500)
     pg.evaluate("()=>{dispatch({type:'start'});asPlayer=true;myPid=hostPid();render()}")
-    last=pg.evaluate(SIG);nowait=[];still=0;clicks=[];stalls=[];t=0
+    last=pg.evaluate(SIG);nowait=[];still=0;clicks=[];stalls=[];t=0;rej=[];rejN=0
     while t<3000000:
         pg.clock.run_for(400);t+=400
         try:c=pg.evaluate(HUMAN)
         except Exception as e:c='ERR '+str(e)[:80]
         if c and c.startswith('NOWAIT'):nowait.append(c);c=''
         if c:clicks.append(c)
+        # 我按了卻被擋下（例如手機蓋職業卡被丟掉）：記下按了什麼、在哪個畫面
+        r=pg.evaluate("()=>{const w=globalThis.__REJ||[];const n=w.length;return [n,w.filter(x=>x.pid===hostPid())]}")
+        if r[0]>rejN:
+            mine=r[1][len([x for x in rej]):]
+            for x in mine:rej.append(x)
+            rejN=r[0]
         if c=='NO_BADGE':stalls.append(('沒有切換徽章',pg.evaluate(INFO)));break
         s=pg.evaluate(SIG)
         if s==last:still+=400
@@ -61,7 +67,9 @@ def run(b,mode,preset,n,seed):
             pg.evaluate("()=>{asPlayer=true;myPid=hostPid();render()}");pg.screenshot(path=O+tag+'_我.png')
             stalls.append((tag,i,hostTxt,clicks[-8:]));break
     ph=pg.evaluate("()=>S&&S.phase");q=pg.evaluate("()=>S&&S.qNum")
-    pg.close();return ph,q,stalls+[('沒寫在等什麼',x) for x in nowait[:3]],errs[:3],t//1000
+    jn=pg.evaluate("()=>(S.log||[]).filter(e=>e.k==='job'||e.k==='jobNoEff').length")
+    if pg.evaluate("()=>!!S.jobsOn") and jn==0:stalls.append(('有開職業卻整場一次都沒用到（可能按了被擋掉）',ph))
+    pg.close();return ph,q,stalls+[('沒寫在等什麼',x) for x in nowait[:3]]+[('我按了被擋下',x) for x in rej[:5]],errs[:3],t//1000,jn
 if __name__=='__main__':
     combos=[('solo','basic',3),('solo','normal',4),('solo','adv',4),('friend','basic',2),('friend','normal',2),('friend','adv',3),('couple','adv',2),('solo','adv',6)]
     sel=sys.argv[1:] and [combos[int(x)] for x in sys.argv[1].split(',')] or combos
@@ -70,8 +78,8 @@ if __name__=='__main__':
         b=p.chromium.launch(args=['--no-sandbox'])
         for k,(m,pr,n) in enumerate(sel):
             for seed in [1,2]:
-                ph,q,st,er,sec=run(b,m,pr,n,seed)
-                print(f'{m} {pr} {n}人 seed{seed}: 結束在 {ph} 第{q}題 模擬{sec}秒', '卡住:'+json.dumps(st,ensure_ascii=False)[:900] if st else '', 'ERR:'+str(er) if er else '',flush=True)
+                ph,q,st,er,sec,jn=run(b,m,pr,n,seed)
+                print(f'{m} {pr} {n}人 seed{seed}: 結束在 {ph} 第{q}題 模擬{sec}秒 職業用了{jn}次', '卡住:'+json.dumps(st,ensure_ascii=False)[:900] if st else '', 'ERR:'+str(er) if er else '',flush=True)
                 if st or er or ph!='final':bad+=1
         b.close()
     print('BAD',bad)

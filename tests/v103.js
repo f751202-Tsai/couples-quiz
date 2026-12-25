@@ -139,3 +139,54 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const n2=S.teams[2].jobN;PD(pa(2),{type:'seerUse',team:2});
  ok('手機按占卜師：看到最後一個字、次數扣 1',S.phase==='answering'&&src!=null&&(S.teams[2].jobN===n2-1&&(S.priv[pa(2)]||[]).some(x=>x.k==='seer')),[S.phase,src,n2,S.teams[2].jobN]);
  ok('從手機按（含占卜師）：沒有資料被丟掉',globalThis.__LOSTACT.length===0,globalThis.__LOSTACT);globalThis.__LOSTACT=null}
+// 19 上一步：職業的每一步按了再按上一步，都要完整還原（職業、次數、對象、分數、手牌、私訊、出卡選擇）
+{const snap=()=>JSON.stringify({ph:S.phase,tm:S.teams.map(t=>[t.job,t.jobN|0,t.jobT==null?null:t.jobT,!!t.jobOn,t.score,t.hand.slice().sort().join()]),pv:S.priv||{},jp:S.jpick&&S.jpick.sel,st:!!S.steal,ws:S.win&&S.win.sel,rk:S.rev&&[S.rev.k,!!S.rev.ask]});
+ const U=(lab,act)=>{const a=snap();act();const b=snap();D({type:'undo'});const c=snap();ok('上一步：'+lab,b!==a&&c===a,b===a?'按了沒變化':c===a?'':{before:a,after:c})};
+ toPick('friend',3);D({type:'jobPick',team:0,mode:'pol'});D({type:'undo'});ok('選職業畫面按上一步：回到上一個畫面（抽牌），選的清掉（選職業本來就能改，不記上一步）',S.phase==='map'&&!S.jpick,S.phase);
+ toPick('friend',3);D({type:'jobPick',team:0,mode:'pol'});D({type:'jobPick',team:1,mode:'troll'});
+ U('時間到公布（沒選的隨機）',()=>{tick(31000)});
+ D({type:'jobPick',team:2,mode:'robber'});if(S.phase==='jobPick')D({type:'jobEnd'});
+ U('職業介紹按下一步',()=>D({type:'jobGo'}));
+ D({type:'jobGo'});S.order[0]=1;S.stage=1;if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
+ S.teams.forEach(t=>{t.score=5;if(!t.hand.length)t.hand.push('plus')});
+ {const raw=JSON.stringify(S),U0=undoStack.slice();D({type:'bPick',team:0,card:'job'});D({type:'undo'});const pj=S.phase;S=JSON.parse(raw);undoStack=U0.slice();D({type:'bPick',team:0,card:S.teams[0].hand[0]});D({type:'undo'});const pc=S.phase;S=JSON.parse(raw);undoStack=U0;
+  ok('蓋職業卡按上一步：跟蓋手牌一樣（'+pc+'）',pj===pc,[pj,pc])}
+ D({type:'bPick',team:0,card:'job'});D({type:'bPick',team:1,card:'job'});D({type:'bPick',team:2,card:'job'});
+ let g=0;while(S.rev&&!S.rev.ask&&g++<20)D({type:'rStep'});
+ ok('翻到要選對象的職業',!!(S.rev&&S.rev.ask));
+ const A=S.rev&&S.rev.ask;if(A)U('選對象（次數、對象還原）',()=>D({type:'rTarget',team:A.t,target:A.t===1?2:1}));
+ g=0;while(S.rev&&g++<40){if(S.rev.ask){const t=S.rev.ask.t;D({type:'rTarget',team:t,target:t===1?2:1});continue}D({type:'rStep'})}
+ if(S.win&&S.win.none)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'});
+ ok('三個職業都用掉 1 次',S.teams.every(t=>JOBS[t.job]&&t.jobN===(JOBS[t.job].n-1)),S.teams.map(t=>[t.job,t.jobN]))}
+// 20 結算後上一步：政客拿分、酸民扣分、強盜給牌都要退回
+{toQ('friend',3,1,['pol','troll','robber']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});play(['job','job','job'],0);
+ const sc=S.teams.map(t=>t.score),hd=S.teams.map(t=>t.hand.length);
+ S.teams.forEach((t,i)=>{t.base=i===1?0:fullPts()});S.teams.forEach(t=>t.pen=0);S.revealed=Object.keys(S.answers||{});
+ const raw=JSON.stringify(S);applyScores();const after=S.teams.map(t=>t.score);
+ ok('結算有動到分數（政客、酸民）',JSON.stringify(after)!==JSON.stringify(sc),[sc,after]);
+ S=JSON.parse(raw);ok('還原到結算前：分數、手牌都回來',JSON.stringify(S.teams.map(t=>t.score))===JSON.stringify(sc)&&JSON.stringify(S.teams.map(t=>t.hand.length))===JSON.stringify(hd))}
+// 21 你遇到的情況：各自為營、政客＋懲罰卡、按上一步後重選對象：主持人不能選、其他人照分數／手牌判斷
+{toQ('solo',4,1,['pol','troll','doc','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=i===(J+2)%NT()?0:5;t.hand=['punish','plus']});
+ S.teams[me].job='pol';S.teams[me].jobN=3;
+ const order=[];S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:i===(me+1)%NT()&&i!==J?{type:'bPick',team:i,card:'punish'}:{type:'bPick',team:i,mode:'no'})});
+ let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
+ const exp=S.teams.map((t,j)=>j!==me&&j!==J&&t.score>0);
+ const chk=lab=>{const P=pview(S.teams[me].pa),got=S.teams.map((_,j)=>j===me?false:new RegExp('data-target="'+j+'"[^>]*>').test(P)&&!new RegExp('data-target="'+j+'"[^>]*disabled').test(P));ok(lab,JSON.stringify(got)===JSON.stringify(exp),{能點:got,規則:exp,主持人:J})};
+ ok('翻到政客要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('政客選對象：自己、主持人、0 分的不能點，其他都能點');
+ D({type:'undo'});g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
+ ok('上一步後又翻到政客',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('上一步之後：能點的人一樣')}
+// 22 上一步（續）：結算（政客拿分、酸民扣分、強盜要牌）、強盜給牌、占卜師、職訓局重選
+{const snap=()=>JSON.stringify({ph:S.phase,tm:S.teams.map(t=>[t.job,t.jobN|0,t.score,t.hand.slice().sort().join()]),pv:S.priv||{},st:S.steal?[S.steal.to,S.steal.by]:null});
+ const U=(lab,act)=>{const a=snap();act();const b=snap();D({type:'undo'});const c=snap();ok('上一步：'+lab,b!==a&&c===a,b===a?'按了沒變化':c===a?'':{before:a,after:c});return b};
+ toQ('friend',3,1,['pol','troll','robber']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});S.bombX=0;
+ S.teams.forEach((t,i)=>{t.jobOn=true;t.jobT=i===0?1:i===1?0:1;t.base=i===1?0:fullPts();t.pen=0});S.teams[0].jobN=2;S.teams[1].jobN=3;S.teams[2].jobN=2;
+ S.phase='post';S.win=null;S.rev=null;S.revealed=Object.keys(S.answers||{});fxUntil=0;
+ U('結算（政客拿分、酸民扣分、強盜要牌都退回）',()=>D({type:'apply'}));
+ D({type:'apply'});ok('強盜等對方給牌',!!(S.steal&&S.steal.job),S.steal);
+ if(S.steal)U('強盜：對方給牌（手牌退回、又等給牌）',()=>D({type:'stealGive',team:S.steal.to,card:S.teams[S.steal.to].hand[0]}));
+ toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);const J=S.judge,o=(J+1)%4,OP=S.teams[o].pa;D({type:'judgeDone',pid:S.teams[J].pa,text:'珍珠奶茶'});if(S.inv)D({type:'invDone'});
+ U('占卜師（次數、看到的字都退回）',()=>D({type:'seerUse',team:o,pid:OP}));
+ toPick('friend',3);['gam','troll','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;
+ S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed().slice();D({type:'fieldGo'});
+ D({type:'jobPick',team:0,mode:'pol'});D({type:'jobPick',team:1,mode:'keep'});
+ U('職訓局重選公布（職業、次數退回）',()=>D({type:'jobEnd'}))}

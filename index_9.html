@@ -1373,7 +1373,7 @@ function event(e){S.event={id:newId(),...e}}
 /* 換動畫時，如果上一個動畫還沒在房主畫面播（例如最後一個人出卡後馬上就結算），把新的接在它後面，不要蓋掉 */
 function setAnim(A){if(!A)return;const P=S.anim;if(P&&P.id&&lastAnimId!==undefined&&P.id!==lastAnimId){const c={...P,id:newId()};let x=c;while(x.then){x.then={...x.then};x=x.then}x.then=A;S.anim=c}else S.anim=A}
 /* 📜 遊戲紀錄：每題的題目、主持人、出卡順序、答案、得分（存在遊戲狀態裡，所以「上一步」也會一起退回） */
-function glog(k,d){S.log=S.log||[];const e={k,q:(S.qNum|0)+1,s:S.stage|0,d:d||{}};if(['reveal','fstep','post'].includes(S.phase))e.r=1;S.log.push(e);if(S.log.length>400)S.log.splice(0,S.log.length-400)}
+function glog(k,d){if(LR&&LR.g)lrCov(k,d||{});S.log=S.log||[];const e={k,q:(S.qNum|0)+1,s:S.stage|0,d:d||{}};if(['reveal','fstep','post'].includes(S.phase))e.r=1;S.log.push(e);if(S.log.length>400)S.log.splice(0,S.log.length-400)}
 /* 存進紀錄的文字不能帶 HTML（紀錄顯示時會再跳脫一次） */
 const plainTxt=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 const qtxt=()=>{const q=curQ();return q?q.zh:''};
@@ -2055,7 +2055,7 @@ function dispatch(a,fromClient,sys){
  if(a.stage!==undefined&&!(a.stage>=0&&a.stage<4))return;
  const before=JSON.stringify(S);
  const lrB=LR&&S?{phase:S.phase,scores:S.teams.map(t=>t.score),anim:S.anim&&S.anim.id,ev:S.event&&S.event.id,raw:a.type==='useCard'?before:null}:null;
- if(reduce(a)===false){if(LR)lrHook(a,fromClient,false,lrB);return}
+ if(reduce(a)===false){if(LR)lrHook(a,fromClient,false,lrB);if(testMode&&fromClient){const w=globalThis.__REJ=globalThis.__REJ||[];if(w.length<200)w.push({a:a.type,pid:a.pid,card:a.card,mode:a.mode,target:a.target,ph:S.phase+(S.win?'/'+S.win.kind:'')})}/* 測試模式：記下玩家按了被擋下（human.py、deadbtn.py 讀） */return}
  if(LR)lrHook(a,fromClient,true,lrB);
  if(!NO_HIST.includes(a.type)&&a.type!=='reset'){undoStack.push(before);if(undoStack.length>60)undoStack.shift()}
  /* 進到新的畫面：記下這個畫面的開頭，上一步可以回到這裡（自動過場的畫面不記） */if(a.type!=='undo'&&a.type!=='reset'){const k=stepKey();if(k!==stepK){stepK=k;if(stepTarget()){undoStack.push({k,s:JSON.stringify(S)});if(undoStack.length>60)undoStack.shift()}}}
@@ -3631,7 +3631,7 @@ function judgeCtrlHTML(){
   case'pre':{if(spOn()){x=spSkipBtn(1);break}x='';break}
   case'answering':x='';break;
   case'reveal':{const nx=!PK(st)&&ansOrder().find(id=>(S.ansFrom||[]).includes(id)&&!(S.revealed||[]).includes(id));
-   x=fsNow()?(fsWait()?g:b)(L(fsLab()),'fsGo'):S.jShown?b(L('confirm'),'confirmScore'):b(L('jShowBtn'),'jShow');break}
+   x=fsNow()?(fsWait()?`<button class="big full" disabled>${L(fsLab())}</button>`/* 學校還沒選人：一律灰（g 只看「知道了」，各自為營沒有這步會亮著） */:b(L(fsLab()),'fsGo')):S.jShown?b(L('confirm'),'confirmScore'):b(L('jShowBtn'),'jShow');break}
   case'post':case'qconf':case'topic':x='';break;
   case'result':x=bwPend()?'':b(L(S.qNum+1<cnt?'next':'stageDone'),'next');break;
   case'stageEnd':x=spOn()?spSkipBtn(1):!S.endStep&&fieldPending(S.si+1)?g(L('mapFieldBtn'),S.cardsOn?'mapNext':'nextStage'):!S.endStep&&S.cardsOn?g(L('mapSeeCards'),'mapNext'):g(L('gotoStage',{s:sn(S.order[S.si+1])}),'nextStage');break;
@@ -3658,11 +3658,13 @@ function lrCombos(o){const out=[];for(const mode of o.modes)for(const preset of 
 function lrLine(s){if(!LR)return;const sec=(LR.t/1000).toFixed(1).padStart(7);LR.out.push(`[${sec}s] ${s}`)}
 function lrIssue(kind,msg){if(!LR)return;const g=LR.g;LR.issues.push({g:g.no,combo:g.combo,kind,msg,t:(LR.t/1000).toFixed(1)});lrLine(`❌ ${kind}：${msg}`)}
 function lrWarn(kind,msg){if(!LR)return;LR.warns.push({g:LR.g.no,combo:LR.g.combo,kind,msg,t:(LR.t/1000).toFixed(1)});lrLine(`⚠️ ${kind}：${msg}`)}
+/* 自動跑：記下這場真的發生過的職業、場地（報告最後列出「開了卻一次都沒發生」的功能） */
+function lrCov(k,d){const c=LR.g.cov;if(!c)return;if(k==='job'||k==='jobNoEff'){if(d.j)c.job[d.j]=(c.job[d.j]|0)+1}else if(k==='jobSeer')c.job.seer=(c.job.seer|0)+1;else if(k==='field'&&d.x)c.field[d.x]=(c.field[d.x]|0)+1;else if(k==='jobs'&&d.re)c.field['🏢 重選職業']=(c.field['🏢 重選職業']|0)+1}
 const lrScores=()=>S.teams.map((t,i)=>`${tn(i)} ${t.score}`).join('｜');
 const lrAct=a=>{const o=[];for(const k of Object.keys(a))if(!['type','_m'].includes(k)&&a[k]!==undefined&&a[k]!==null&&a[k]!=='')o.push(k+'='+(typeof a[k]==='string'&&a[k].length>30?a[k].slice(0,30)+'…':JSON.stringify(a[k])));return a.type+(o.length?'（'+o.join(' ')+'）':'')};
 /* 每次 dispatch 都經過這裡：記下動作，結算後檢查分數 */
 function lrHook(a,fromClient,ok,before){if(!LR||!S)return;const g=LR.g;
- if(!ok){g.rej[a.type]=(g.rej[a.type]|0)+1;return}
+ if(!ok){g.rej[a.type]=(g.rej[a.type]|0)+1;if(fromClient){g.rejP[a.type]=(g.rejP[a.type]|0)+1;lrLine(`🙅 ${a.pid?(pname(a.pid)||a.pid):'手機'} 按了被擋下：${lrAct(a)}（${S.phase}${S.win?'/'+S.win.kind:''}）`)}/* 玩家（機器人）按了被擋下 */return}
  g.acts++;const who=a.pid?(pname(a.pid)||a.pid):a.team!=null&&S.teams[a.team]?tn(a.team):fromClient?'手機':'房主';
  if(!['ack','jok','jsAck','pickLock'].includes(a.type))lrLine(`▸ ${who}：${lrAct(a)}`);
  /* 用過的卡：照每題結算記下的出卡（暗選翻牌出的卡都在裡面） */{const H=S.hist||[];if(g.histN==null||g.histN>H.length)g.histN=H.length;for(let k=g.histN;k<H.length;k++)(H[k].c||[]).forEach(x=>{if(CARDS[x.c])g.cards[x.c]=(g.cards[x.c]|0)+1});g.histN=H.length}
@@ -3712,7 +3714,16 @@ function lrCardEffect(a,B){const c=a.card,i=a.team,t=S.teams[i],b=B.teams[i],tg=
  }}
 /* 房主（組隊）該按的按鈕 */
 /* 動畫、提示、紀錄：每個動作後馬上記（沒有畫面，動畫當作立刻播完） */
-function lrCapture(){const g=LR.g;
+/* 🎭 職業選對象：照規則自己算一次「誰能選」，跟選人畫面亮著／灰著的按鈕比對（不能點的要有道理，能點的要真的合規則）
+   規則：不能選自己；各自為營不能選主持人；政客不能選 0 分；強盜不能選沒有（沒蓋著的）手牌的 */
+function lrJobTgtChk(){const A=S.rev&&S.rev.ask;if(!A||A.c!=='job')return;const key=[S.qNum,S.stage,A.t,S.undoN|0].join('|');if(LR.g.tgtK===key)return;LR.g.tgtK=key;
+ const i=A.t,J=S.teams[i].job,H=targetChooser(i,'job')||'',R=S.rev;
+ const cover=j=>R.list.filter((x,k)=>k!==R.k&&!x.r&&x.t===j&&x.c&&x.c!=='job').length;
+ const rule=S.teams.map((x,j)=>j!==i&&!(S.solo&&j===S.judge)&&(J!=='pol'||x.score>0)&&(J!=='robber'||x.hand.length-cover(j)>0));
+ const shown=S.teams.map((_,j)=>{const m=H.match(new RegExp('<button[^>]*data-target="'+j+'"[^>]*>'));return !!m&&!/\bdisabled\b/.test(m[0])});
+ if(JSON.stringify(rule)!==JSON.stringify(shown))lrIssue('職業選對象：能點／不能點跟規則不同',`${jn(J)}（${tn(i)}）畫面 ${shown.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}｜規則 ${rule.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}`);
+ LR.g.tgtN=(LR.g.tgtN|0)+1}
+function lrCapture(){const g=LR.g;try{lrJobTgtChk()}catch(e){lrIssue('程式錯誤（檢查職業對象）',String(e).slice(0,200))}
  if(S.anim&&S.anim.id!==lastAnimId){const ks=[];let x=S.anim;while(x){ks.push(x.k);g.anims[x.k]=(g.anims[x.k]|0)+1;x=x.then}lastAnimId=S.anim.id;lrLine(`🎬 動畫：${ks.join(' → ')}`);g.animSeen=true;ks.forEach(k=>(g.qa=g.qa||new Set()).add(k));
   if(g.needFieldAnim){const need=LR_FIELD_ANIM[g.needFieldAnim.f];if(ks.some(k=>need.includes(k)))g.needFieldAnim=null}}
  if(S.event&&S.event.id!==lastEventId){lastEventId=S.event.id;try{lrLine(`💬 提示：${lrTxt(evText(S.event))}`)}catch(e){}}
@@ -3746,7 +3757,7 @@ function lrPlay(){const g=LR.g,R=n=>Math.floor(Math.random()*n),m0=modeStore();m
  g.play={off,cq};lrLine(`我的玩法：從${presetNm(base)}複製｜取消 ${off.map(x=>x.length).join('／')} 題｜⭐ ${stars.join('／')} 題｜自己寫 1 題（困難題）`)}
 function lrOneGame(combo,no){
  role='host';asPlayer=false;specMode=false;botView=null;bots=[];ui={pick:null,proxy:null,confirm:null};testMode=true;
- const g=LR.g={no,combo,acts:0,rej:{},cards:{},phases:{},q:0,needFieldAnim:null,anims:{}};const tag=`${combo.mode==='solo'?'各自為營':combo.mode==='friend'?'朋友組隊':'情侶搭檔'} ${combo.mode==='solo'?combo.n+' 人':combo.n+' 隊'}｜${combo.preset==='nocards'?L('lrNoCards'):combo.preset==='play'?'🛠️ '+L('wmMine'):presetNm(combo.preset)}`;
+ const g=LR.g={no,combo,acts:0,rej:{},rejP:{},cov:{job:{},field:{}},en:{job:[],field:[],card:[]},cards:{},phases:{},q:0,needFieldAnim:null,anims:{}};const tag=`${combo.mode==='solo'?'各自為營':combo.mode==='friend'?'朋友組隊':'情侶搭檔'} ${combo.mode==='solo'?combo.n+' 人':combo.n+' 隊'}｜${combo.preset==='nocards'?L('lrNoCards'):combo.preset==='play'?'🛠️ '+L('wmMine'):presetNm(combo.preset)}`;
  LR.out.push('','='.repeat(70),`第 ${no} 場：${tag}`,'='.repeat(70));
  S=newState();autoCounts();applyDefaultDeck();S.cfg.cards.dflt=false;undoStack=[];lastEventId=null;lastAnimId=null;
  dispatch({type:'cfgMode',mode:combo.mode});if(combo.mode==='solo')dispatch({type:'cfgSoloN',v:combo.n});else dispatch({type:'cfgTeams',v:combo.n});dispatch({type:'cfgPreset',mode:combo.preset==='nocards'?'basic':combo.preset==='play'?'adv':combo.preset});if(combo.preset==='nocards')dispatch({type:'cfgCards'});if(combo.preset==='play')lrPlay();
@@ -3756,6 +3767,7 @@ function lrOneGame(combo,no){
  const seats=combo.mode==='solo'?combo.n:combo.n*2;for(let k=0;k<seats;k++)addBot();
  lrLine(`設定：卡片 ${S.cardsOn?'開（牌庫 '+deckTotal()+' 張）':'關'}｜場地 ${S.fieldsOn?S.fieldPool.map(fnm).join('、'):'關'}｜關卡 ${S.order.map(s=>sn(s)+'×'+S.counts[s]).join('、')}｜角色互換 ${S.swapRoles!==false?'開':'關'}`);
  dispatch({type:'start'});if(S.phase==='lobby'){lrIssue('開始失敗',JSON.stringify(startBlock()));return}
+ g.en={job:S.jobsOn?JOB_KEYS.filter(j=>S.cardsOn||!JOBS[j].cards):[],field:(S.fieldPool||[]).map(fnm).concat(S.jobsOn&&(S.fieldPool||[]).includes('jobc')?['🏢 重選職業']:[]),card:S.cardsOn?Object.keys(S.deckDef||{}).filter(c=>S.deckDef[c]>0&&c!=='bomb'/* 炸彈是傳的，不是出的 */):[]};
  let last='',same=0;const total=S.order.reduce((a,s)=>a+S.counts[s],0);
  for(let step=0;step<20000&&S.phase!=='final';step++){
   LR.t+=200;try{mainTick()}catch(e){lrIssue('程式錯誤（計時）',String(e&&e.stack||e).slice(0,300))}
@@ -3776,9 +3788,18 @@ function lrOneGame(combo,no){
   lrLine(`🏁 結束｜${lrScores()}｜共 ${g.acts} 個動作`)}
  /* 每張用過的卡都要有自己的動畫（雙倍卡只在真的加到分時播） */
  {const ak=c=>S.solo&&c==='swapP'?'skipJudge':LR_CARD_ANIM[c];const miss=Object.keys(g.cards).filter(c=>ak(c)&&(g.anims[ak(c)]|0)<g.cards[c]);if(miss.length)lrIssue('出卡沒有動畫',miss.map(c=>`${cn(c)} 用了 ${g.cards[c]} 次，動畫 ${g.anims[ak(c)]|0} 次`).join('、'))}
- LR.sum.push({no,tag,ok:S.phase==='final',q:(S.hist||[]).length,cards:g.cards,anims:g.anims,phases:g.phases,rej:g.rej});
+ LR.sum.push({no,tag,ok:S.phase==='final',q:(S.hist||[]).length,cards:g.cards,anims:g.anims,phases:g.phases,rej:g.rej,rejP:g.rejP,cov:g.cov,en:g.en});
 }
-function lrReport(){const R=LR,o=[];const time=new Date().toLocaleString('zh-TW');
+/* 涵蓋檢查：開了的職業、場地、卡片，整次自動跑一次都沒發生＝功能可能沒接上（例如手機按了被擋掉）
+   開了 10 場以上還是 0 次 → ❌ 問題；場數少 → ⚠️ 注意（可能只是運氣）。玩家（機器人）按了被擋下 → ⚠️ 注意 */
+function lrCovReport(R){const L2=[],sum=(f)=>{const n={},e={};R.sum.forEach(s=>{if(!s.en)return;(s.en[f]||[]).forEach(k=>e[k]=(e[k]|0)+1);const c=f==='card'?s.cards:(s.cov||{})[f]||{};for(const k in c)n[k]=(n[k]|0)+c[k]});return{n,e}};
+ const nm={job:k=>JOBS[k]?JOBS[k].icon+jn(k):k,field:k=>k,card:k=>CARDS[k]?cn(k):k},lab={job:'🎭 職業',field:'🎪 場地',card:'🃏 卡片'};
+ ['job','field','card'].forEach(f=>{const {n,e}=sum(f),ks=Object.keys(e);if(!ks.length)return;L2.push(`${lab[f]} 涵蓋（發生次數／有開的場數）：`+ks.map(k=>`${nm[f](k)} ${n[k]|0}/${e[k]}`).join('、'));
+  ks.filter(k=>!(n[k]|0)).forEach(k=>{const x={g:'-',combo:null,kind:`${lab[f]}開了卻一次都沒發生`,msg:`${nm[f](k)}（有開 ${e[k]} 場）`,t:'-'};(e[k]>=10?R.issues:R.warns).push(x)})});
+ const rp={};R.sum.forEach(s=>{for(const k in s.rejP||{})rp[k]=(rp[k]|0)+s.rejP[k]});const rk=Object.keys(rp);
+ L2.push('🙋 玩家（機器人）按了被擋下：'+(rk.map(k=>k+'×'+rp[k]).join('、')||'0'));if(rk.length)R.warns.push({g:'-',combo:null,kind:'玩家按了被擋下（手機上可能按不動）',msg:rk.map(k=>k+'×'+rp[k]).join('、'),t:'-'});
+ R.covLines=L2}
+function lrReport(){const R=LR,o=[];lrCovReport(R);const time=new Date().toLocaleString('zh-TW');
  o.push(`默契大挑戰 自動跑報告（${APP_VER}）`,`產生時間：${time}`,`共 ${R.sum.length} 場，完成 ${R.sum.filter(x=>x.ok).length} 場`,'');if(R.stars)o.push(`⭐ 必出題測試：共 ${R.starN|0} 題打星，${R.starSw|0} 題出現後被換題卡換掉`,'');
  o.push(`❌ 問題 ${R.issues.length} 個`);const grp={};R.issues.forEach(x=>{(grp[x.kind]=grp[x.kind]||[]).push(x)});Object.keys(grp).forEach(k=>{o.push(`  ・${k}：${grp[k].length} 次`);grp[k].slice(0,8).forEach(x=>o.push(`      第 ${x.g} 場 ${x.t}s：${x.msg}`))});
  o.push('',`⚠️ 注意 ${R.warns.length} 個`);const gw={};R.warns.forEach(x=>{(gw[x.kind]=gw[x.kind]||[]).push(x)});Object.keys(gw).forEach(k=>{o.push(`  ・${k}：${gw[k].length} 次`);gw[k].slice(0,8).forEach(x=>o.push(`      第 ${x.g} 場 ${x.t}s：${x.msg}`))});
@@ -3786,6 +3807,7 @@ function lrReport(){const R=LR,o=[];const time=new Date().toLocaleString('zh-TW'
  o.push('','🃏 用過的卡：'+(Object.keys(allC).map(k=>cn(k)+'×'+allC[k]).join('、')||'—'));
  const never=Object.keys(CARDS).filter(c=>!allC[c]);if(never.length)o.push('   這次沒用到的卡：'+never.map(cn).join('、'));
  o.push('🎬 播過的動畫：'+Object.keys(allA).map(k=>k+'×'+allA[k]).join('、'));
+ o.push(...R.covLines);
  o.push('🚫 被擋下的動作（正常的防呆也會算）：'+(Object.keys(allR).map(k=>k+'×'+allR[k]).join('、')||'—'));
  o.push('','每場摘要：');R.sum.forEach(s=>o.push(`  第 ${s.no} 場 ${s.tag}：${s.ok?'✅ 完成':'❌ 沒完成'}，${s.q} 題`));
  o.push('','','詳細過程（每個動作、畫面切換、動畫、提示、紀錄、結算明細）：');return o.concat(R.out).join('\n')}
@@ -3843,7 +3865,7 @@ function botAct(pid,sl){const i=sl.team,t=S.teams[i],ph=S.phase,isJ=S.solo&&S.ju
   if(ph==='stageIntro')return bd({type:'draw'},pid);if(ph==='jintro'&&jAllOk())return bd({type:'jdraw'},pid);if(ph==='jobIntro')return bd({type:'jobGo'},pid);
   if(ph==='reveal'){if(!S.jShown)return bd({type:'jShow'},pid);const az=autoScored(),JD=S.judged||{};const pend=S.teams.map((_,j)=>j).filter(j=>j!==S.judge&&!az.base(j)&&!JD[j]);
    if(pend.length){const j=pend[0],o=scoreOpts();return bd({type:'setBase',team:j,v:Math.random()<.3?o[o.length-1]:0},pid)}return bd({type:'confirmScore'},pid)}
-  if(ph==='result')return bd({type:'next'},pid);if(ph==='stageEnd')return bd({type:!S.endStep&&S.cardsOn?'mapNext':'nextStage'},pid);
+  if(ph==='result'){if(bwPend())return;return bd({type:'next'},pid)}/* 跟手機一樣：等炸彈、強盜給牌時沒有「下一題」 */if(ph==='stageEnd')return bd({type:!S.endStep&&S.cardsOn?'mapNext':'nextStage'},pid);
  }
  if(ph==='jintro'&&!isJ&&!(S.jok||[]).includes(pid))return bd({type:'jok'},pid);
  /* 🎭 選職業：隨機選（職訓局偶爾不換） */
