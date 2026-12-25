@@ -63,3 +63,6 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {toQ('solo',4,1,[]);if(S.phase!=='answering')D({type:'startAnswer'});const J=S.teams[S.judge];let P=pview(J.pa);ok('各自為營困難題主持人：寫「你是主持人」',P.includes('你是主持人'));
  S.jready=true;const o=S.teams[(S.judge+1)%S.teams.length];P=pview(o.pa);ok('其他人：寫「猜 👑 主持人 的答案」',P.includes('猜 👑 '+esc(tn(S.judge))));
  ok('法文身分文字都有',['roleMeA','roleMeB','roleMeJ','roleMeS'].every(k=>fr[k]))}
+// 16 修改資料頁：沒有自我介紹；性別第三個寫「中性」；別人點頭像也不顯示自我介紹
+{fresh('solo');role='client';myName='小明';ui.nameEdit=true;ui.nameBak={n:'小明'};render();const H=appEl.innerHTML;role='host';ui.nameEdit=false;
+ ok('修改資料頁沒有自我介紹',!H.includes('自我介紹')&&!H.includes('pickPQ'));ok('性別第三個寫「中性」',H.includes('>中性<')&&fr.gX==='Neutre')}

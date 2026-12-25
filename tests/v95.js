@@ -85,7 +85,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {fresh('friend');ok('組隊競標場寫隊伍',fds('bid')==='猜對的隊伍裡，送出最快的那隊 +1 分',fds('bid'));fresh('solo');ok('各自為營競標場寫人',fds('bid')==='猜對的人裡面，送出最快的那位 +1 分',fds('bid'));fresh('friend');ok('組隊壽司店寫每隊、沒有扭蛋',fds('sushi')==='這關開始前每隊抽 1 張，再選 1 張手牌傳給下一隊，抽到和傳出的卡都公開',fds('sushi'));fresh('solo');S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
-{const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f',pq:2,pa:1});ok('手機的個人資料不會被濾掉',a.g==='f'&&a.pq===2&&a.pa===1,JSON.stringify(a))}
+{const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f'});ok('手機的個人資料（性別）不會被濾掉',a.g==='f',JSON.stringify(a))}/* 12-25 自我介紹拿掉 */
 {globalThis.__NOFIELDS=false;fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]='rev';S.fRev[S.si]=true;S.teams.forEach((t,i)=>t.score=i===0?1:5);S.win=null;
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=2;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post'){for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'})}
  const e=(S.log||[]).filter(x=>x.k==='rev');ok('逆轉之丘有自己的紀錄',e.length===1&&(e[0].d.l||[]).length===1,JSON.stringify(e)+curField());globalThis.__NOFIELDS=true}
