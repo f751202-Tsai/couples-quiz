@@ -66,3 +66,6 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 16 修改資料頁：沒有自我介紹；性別第三個寫「中性」；別人點頭像也不顯示自我介紹
 {fresh('solo');role='client';myName='小明';ui.nameEdit=true;ui.nameBak={n:'小明'};render();const H=appEl.innerHTML;role='host';ui.nameEdit=false;
  ok('修改資料頁沒有自我介紹',!H.includes('自我介紹')&&!H.includes('pickPQ'));ok('性別第三個寫「中性」',H.includes('>中性<')&&fr.gX==='Neutre')}
+// 17 題號下面只寫自己的角色，不寫搭檔；「個人／團體」改名「組隊方式」
+{toQ('friend',2,1,[]);const t=S.teams[0];const P=pview(t.pb);ok('題號下面沒有「搭檔：」',!P.includes('搭檔：')&&P.includes('💭 '+zh.guessed));
+ ok('組隊方式改名（房間設置、編輯玩法、提示）',zh.wzPlay==='組隊方式'&&zh.wmType==='組隊方式'&&zh.modeOther.includes('組隊方式')&&!JSON.stringify(zh).includes('個人／團體'))}
