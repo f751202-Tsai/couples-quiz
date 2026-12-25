@@ -15,7 +15,7 @@ HUMAN=r"""()=>{
  document.querySelectorAll('textarea,input:not([type]),input[type=text]').forEach(e=>{if(vis(e)&&!e.value&&e.id!=='botView'){e.value='珍奶'+Math.floor(Math.random()*3);e.dispatchEvent(new Event('input',{bubbles:true}))}});
  const skip=new Set(['undo','goHome','pause','resume','moreOpen','moreClose','hostView','playMe','ordEdit','editName','toggleLog','showQR','delBot','addBot','lrOpen','reset','backCfg','leaveSlot','tabs','sheet','sheetClose','cview','cardView','fieldView','zoomPid','zoomMine','zoomImg','zoomAns','viewImg','upAv','upQImg','proxyOpen','ynForceEnd','ynCancel','kingForceEnd','skipFx','rulesOpen','langOpen','titleTap','profOpen','qImg','ynStart','kingStart','reopenWin','swapRoles','tnEdit','switchMe','leaveSpec','pickSpec','bUndo','bReject']);
  if(asPlayer&&(/目前在等[\s\S]{0,40}房主：/.test(document.body.innerText)||/房主 …/.test((document.querySelector('.waitbox')||{}).innerText||''))&&Math.random()<.5){bad.click();return 'badge→房主'}
- const all=[...document.querySelectorAll('[data-act]')].filter(vis).filter(b=>!skip.has(b.dataset.act)&&!(b.closest('header')));
+ const all=[...document.querySelectorAll('[data-act]')].filter(vis).filter(b=>(!skip.has(b.dataset.act)||(b.dataset.act==='sheet'&&b.classList.contains('hot'))||(b.dataset.act==='cardView'&&b.classList.contains('live')))&&!(b.closest('header')));/* 卡片欄亮框「可以用卡」、亮著的卡：真人會去點（占卜師 12-25 改成從卡片欄用） */
  const inModal=all.filter(b=>b.closest('.modal'));
  const big=all.filter(b=>b.classList.contains('big')&&!b.classList.contains('ghost'));
  const pool=inModal.length?inModal:big.length&&Math.random()<.6?big:all;
