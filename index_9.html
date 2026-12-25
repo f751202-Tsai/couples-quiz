@@ -3660,7 +3660,7 @@ function addBot(){if(role!=='host'||!S||!['config','lobby'].includes(S.phase))re
  if(slotOf(pid))bots.push(pid);render()}
 /* ============ 🔁 自動跑（long run，測試用）：機器人自動玩很多場，沒有動畫，最後產生檢查報告 ============ */
 let LR=null;
-const lrTxt=h=>String(h==null?'':h).replace(/<br\s*\/?>/g,' ').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
+const lrTxt=h=>String(h==null?'':h).replace(/<br\s*\/?>/g,' ').replace(/<li>/g,'｜')/* 清單一項一段，報告才讀得出誰是誰 */.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 const LR_CARD_ANIM={swapQ:'swap',swapP:'skipJudge',storm:'storm',intel:'intel',mime:'mime',punish:'punish',steal:'steal'};
 const LR_FIELD_ANIM={bid:['bidRes'],rev:['rev'],yue:['rev'],school:['schoolRes'],sushi:['sushiDraw','sushiPass'],talk:['rev']};
 function lrCombos(o){const out=[];for(const mode of o.modes)for(const preset of o.presets){const ns=mode==='solo'?o.soloN:o.teamN;for(const n of ns)out.push({mode,preset,n})}return out}
@@ -3689,7 +3689,7 @@ function lrPhase(before){const g=LR.g;g.phases[S.phase]=(g.phases[S.phase]|0)+1;
 function lrCheckSettle(before){const g=LR.g,st=S.settle||{},it=st.it||[];g.q++;
  lrLine(`📊 結算（${sn(S.stage)} 第 ${(S.qNum|0)+1} 題）：`);
  S.teams.forEach((t,i)=>{const items=it[i]||[],sum=items.filter(x=>!x.x).reduce((s,x)=>s+(x.d|0),0),prev=before.scores[i];
-  lrLine(`   ${tn(i)}：${prev} → ${t.score}（${t.gained>=0?'+':''}${t.gained}）｜${items.map(x=>(x.t?L(x.t):x.c?cn(x.c):x.f?fnm(x.f):'?')+(x.d!=null&&x.d!==''?(x.d>=0?' +':' ')+x.d:'')).join('、')||'—'}`);
+  lrLine(`   ${tn(i)}：${prev} → ${t.score}（${t.gained>=0?'+':''}${t.gained}）｜${items.map(x=>(x.t?L(x.t):x.c?cn(x.c):x.j?jn(x.j):x.f?fnm(x.f):'?')+(x.d!=null&&x.d!==''?(x.d>=0?' +':' ')+x.d:'')).join('、')||'—'}`);
   if(t.score<0)lrIssue('分數變負的',`${tn(i)} ${t.score}`);
   if(prev+t.gained!==t.score)lrIssue('分數對不上',`${tn(i)} 原本 ${prev} + 本題 ${t.gained} ≠ ${t.score}`);
   if(sum!==t.gained&&!(prev+sum<0&&t.score===0))lrIssue('明細加起來跟本題得分不同',`${tn(i)} 明細合計 ${sum}，本題 ${t.gained}`)});
@@ -3862,7 +3862,7 @@ function botAct(pid,sl){const i=sl.team,t=S.teams[i],ph=S.phase,isJ=S.solo&&S.ju
  /* 迴轉壽司店選卡、關卡結束丟牌：猜題者（各自為營：自己）隨機選 */
  if(S.win&&['sushi','trim'].includes(S.win.kind)){if(S.win.done[i]||(!S.solo&&sl.slot!=='a'))return false;
   if(S.win.kind==='sushi')return bd({type:'sushiPick',team:i,card:rnd(t.hand)},pid);
-  return bd({type:'trimPick',team:i,mode:shuffle(t.hand.map((_,k)=>k)).slice(0,trimNeed(i)).join(',')},pid)}
+  return bd({type:'trimPick',team:i,mode:shuffle(t.hand.map((_,k)=>k).filter(k=>t.hand[k]!=='bomb')/* 炸彈不能丟 */).slice(0,trimNeed(i)).join(',')},pid)}
  if(isJ){
   if(ph==='field')return bd({type:'fieldGo'},pid);
   if(ph==='topic')return bd({type:'topicPick',mode:Math.random()<.5?'a':'b'},pid);
