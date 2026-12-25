@@ -2120,7 +2120,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_11';let verBad=false;
+const APP_VER='0.1_12';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -2784,10 +2784,10 @@ function teamCardHTML(i,ro){
   const blAsk=S.rev&&S.rev.ask&&S.rev.ask.t===i;
   const list=stealing?[...new Set(t.hand)]:blOn()?(!S.rev&&S.win.can[i]&&S.win.sel[i]==null?usable(i,S.win.kind):[]):S.win&&!S.win.done[i]?usable(i,S.win.kind):[];
   if(stealing)status+=`<div class="st wait">${L('stealWait',{o:esc(tn(i)),t:esc(tn(S.steal.by))})}</div>`;
-  if(blAsk){if(ui.proxy!==i)proxy=`<span class="pxin"><button class="sm ghost" data-act="proxyOpen" data-team="${i}">${L('proxyBtn')}</button></span>`;else proxy=targetChooser(i,S.rev.ask.c,true,'rTarget')}
+  if(blAsk){if(ui.proxy!==i)proxy=`<span class="pxin"><button class="sm ghost" data-act="proxyOpen" data-team="${i}">${L('proxyBtn')}</button></span>`;else proxy=''/* 選對象：房主畫面跳出視窗（hostTgtModal），不塞在玩家框裡把整排撐高 */}
   else if(list.length||(S.win&&!blOn()&&!S.win.done[i])){
    if(ui.proxy!==i)proxy=`<span class="pxin"><button class="sm ghost" data-act="proxyOpen" data-team="${i}">${L('proxyBtn')}</button></span>`;
-   else if(ui.pick&&ui.pick.team===i)proxy=targetChooser(i,ui.pick.card,true);
+   else if(ui.pick&&ui.pick.team===i)proxy='';
    else if(S.win&&S.win.kind==='trim'&&!stealing)proxy=trimGrid(t,i,true)+`<div class="proxy"><button class="sm ghost" data-act="proxyClose">${L('close')}</button></div>`;
    else proxy=`<div class="proxy">${list.map(c=>`<button class="sm" data-act="${stealing?'stealGive':S.win.kind==='sushi'?'sushiPick':'useCard'}" data-team="${i}" data-card="${c}">${CARDS[c].icon}${cn(c)}${cntTag(i,c)}</button>`).join('')}${S.win&&!['sushi','trim'].includes(S.win.kind)?`<button class="sm ghost" data-act="done" data-team="${i}">${L(blOn()?'blNo':'no')}</button>`:''}<button class="sm ghost" data-act="proxyClose">${L('close')}</button></div>`;
   }
@@ -2804,6 +2804,11 @@ function teamCardHTML(i,ro){
 function tgtRank(i,okj,attr){const r=rankList(),hc=S.cardsOn,hj=S.jobsOn;
  return `<div class="rankbox" style="margin-top:0"><div class="rkrow rkhead"><span class="rn"></span>${hj?`<span class="rg"><small>${L('rkJob')}</small></span>`:''}${hc?`<span class="rg"><small>${L('rkHand')}</small></span>`:''}<span class="rs"><small>${L('tabScore')}</small></span></div>${r.filter(x=>x.i!==i).map(x=>{const ok=okj(x.i);
   return `<button class="rkrow" style="--c:${TC[x.i]};width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px;${ok?'':'opacity:.4'}" ${attr(x.i)} ${ok?'':'disabled'}><span class="rk">${x.rk}</span>${avatarHTML(pav(x.t.pa),28)}<b class="rn">${esc(tn(x.i))}${S.solo&&x.i===S.judge?` <span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?JOBS[x.t.job].icon:''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></button>`}).join('')}</div>`}
+/* 房主代按選對象：跳出跟手機一樣的視窗（12-25 使用者決定；原本塞在玩家框裡，整排框被撐高、要往下捲才看得到） */
+function hostTgtModal(){if(!S||ui.proxy==null)return'';const i=ui.proxy;let H='';
+ if(S.rev&&S.rev.ask&&S.rev.ask.t===i)H=`<p class="mq"><span class="wtimer" style="color:#ffd36b"></span></p>${targetChooser(i,S.rev.ask.c,false,'rTarget')}<button class="ghost big full" data-act="proxyClose">${L('close')}</button>`;
+ else if(ui.pick&&ui.pick.team===i)H=targetChooser(i,ui.pick.card,false);
+ return H?`<div class="modal" style="z-index:46;align-items:center"><div class="sheet ssheet">${H}</div></div>`:''}
 function targetChooser(i,c,small,act){
  const opts=S.teams.map((_,j)=>j).filter(j=>j!==i&&S.teams[j].hand.length);
  const q='stealWhich';
@@ -3301,7 +3306,7 @@ function renderStage(ro){
   <main class="stage-main">${main}</main>
   ${scores?`<div class="scores" style="${scHide()?'visibility:hidden;':''}--n:${NT()<=5?NT():Math.ceil(NT()/2)};--tl:${teamLines()}">${S.teams.map((_,i)=>teamCardHTML(i,ro)).join('')}</div>`:''}
   ${ro||!ctrl?'':`<footer class="ctrl">${ctrl}</footer>`}
- </div>${moreFullHTML()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ui.logOpen&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:''}`;
+ </div>${moreFullHTML()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${!ro?hostTgtModal():''}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ui.logOpen&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:''}`;
 }
 /* 玩家目前能用哪些卡：出卡時間的彈窗，或作答中（情報卡、比手畫腳卡） */
 /* 迴轉壽司店選卡／關卡結束丟牌：沿用出卡視窗，只換標題和按鈕 */

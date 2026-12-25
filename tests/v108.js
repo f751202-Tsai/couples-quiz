@@ -96,3 +96,11 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('搶奪卡：沒手牌的列出來但不能按',/data-target="2"[^>]*disabled/.test(H)&&!/data-target="1"[^>]*disabled/.test(H));
  ok('選對象用分數頁的排名列',H.includes('class="rkrow"')&&H.includes(zh.tabScore)&&!H.includes('pickbtn tgt'));
  const B=tgtRank(me,()=>true,j=>`data-act="bombPass" data-target="${j}"`);ok('炸彈：其他人都能選、不列自己',!B.includes('data-target="0"')&&(B.match(/data-act="bombPass"/g)||[]).length===3&&!B.includes('disabled'))}
+// 25 房主代按選對象：跳出視窗，不塞在玩家框裡（玩家框不被撐高）
+{toQ('solo',4,0,['pol','gam','gam','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=5;t.hand=['plus']});S.teams[me].job='pol';S.teams[me].jobN=3;
+ S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
+ let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到政客要選對象（代按測試）',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
+ ui.proxy=me;const H=hview(),box=H.slice(H.indexOf('class="scores'));
+ ok('房主代按：跳出視窗有選對象',/<div class="modal"[^>]*><div class="sheet ssheet">[\s\S]*data-act="rTarget"/.test(H)&&H.includes('data-act="proxyClose"'));
+ ok('房主代按：玩家框裡沒有選對象清單',!/class="scores[\s\S]*data-act="rTarget"[\s\S]*<div class="modal" style="z-index:46/.test(H)&&(H.match(/data-act="rTarget"/g)||[]).length===NT()-1);
+ ui.proxy=null;ok('關掉代按：沒有視窗',!hview().includes('data-act="rTarget"'))}
