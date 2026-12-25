@@ -109,3 +109,17 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];ok('5 人：普通題寫 1～2 分',mapPtsV(0)==='1～2')}
 {fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];ok('4 人：普通題寫 2 分',mapPtsV(0)===2)}
 {fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];ok('組隊：普通題 2 分',mapPtsV(0)===2)}
+// 27 編輯玩法可以改組隊方式：題目重設（照預設勾、⭐ 清掉），名稱卡片照舊
+{for(const k in store)delete store[k];openMine();handleLocal({type:'custType',mode:'solo'});ui.custBase='normal';handleLocal({type:'custNewGo'});
+ ok('建好一組各自為營玩法',modeStore().c.length===1&&modeStore().c[0].mode==='solo'&&S.cfg.cust===0);
+ S.cfg.st[0].sel[0]=false;S.cfg.st[0].star=[1];S.cfg.cards.n=S.cfg.cards.n;const deck0=JSON.stringify(S.cfg.cards);modeStash();
+ ok('編輯頁組隊方式可以點',custEditHTML().includes('data-mode="custMode"'));
+ handleLocal({type:'custModeSet',mode:'friend'});ok('選不一樣的先跳確認框',!!ui.ask&&ui.ask.msg.includes('朋友組隊')&&modeStore().c[0].mode==='solo');
+ handleLocal({type:'askNo'});ok('取消：不變',modeStore().c[0].mode==='solo'&&!ui.ask);
+ handleLocal({type:'custModeSet',mode:'friend'});handleLocal({type:'askYes'});
+ const sl=modeStore().c[0],B=BANKS.friend[0];ok('確定：改成朋友組隊',sl.mode==='friend'&&S.cfg.mode==='friend'&&!S.solo);
+ ok('題目照預設全部勾（歡樂題照複製來源）、⭐ 清掉',S.cfg.st[0].sel.every((v,i)=>v===!(B[i].adv||B[i].gone)||B[i].gone)&&S.cfg.st[0].star.length===0);
+ ok('卡片沒手動調過：換成組隊的固定牌庫（沒有換人卡）',!S.cfg.cards.manual&&(S.cfg.cards.n.swapP|0)===0);
+ S.cfg.cards.manual=true;S.cfg.cards.n.plus=7;modeStash();const d1=JSON.stringify(S.cfg.cards.n);handleLocal({type:'custModeSet',mode:'couple'});handleLocal({type:'askYes'});ok('卡片手動調過：照舊',S.cfg.mode==='couple'&&JSON.stringify(S.cfg.cards.n)===d1);
+ ok('名稱照舊',sl.name===L('custDefName',{n:1}));
+ ok('確認框的法文',!!fr.wmTypeChgOk)}
