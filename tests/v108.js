@@ -150,3 +150,11 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  const hl=handleLocal.toString();ok('兩個「寫好了」都先 blur',/case'ansDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl)&&/case'judgeDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl));}
 // 33 調查局視窗主詞（12-26）：主持人手機寫「其他玩家會問你一個問題」，其他人照舊
 {ok('主持人手機的調查局說明用「你」',zh.invTJ==='其他玩家會問你一個問題<br>你只能點頭或搖頭'&&!!fr.invTJ&&invHTML.toString().includes("L(can?'invTJ':'invT')"));}
+// 34 雲端藍字新題 29 題（12-26）：簡單題三種模式、困難題朋友＋各自為營；有 ID、標籤、法文，各自為營沒有「被猜者」
+{const all=[];for(const m in BANKS)BANKS[m].forEach((b,s)=>b.forEach(q=>all.push([m,s,q])));const f=(id)=>all.filter(([m,s,q])=>q.id===id);
+ ok('E-0088～E-0104 在情侶、朋友、各自為營簡單題',Array.from({length:17},(_,i)=>'E-'+String(88+i).padStart(4,'0')).every(id=>f(id).map(([m,s])=>m+s).sort().join()==='couple3,friend3,solo3'));
+ ok('H-2067～H-2076、H-3024、H-3025 在朋友、各自為營困難題',[...Array.from({length:10},(_,i)=>'H-'+(2067+i)),'H-3024','H-3025'].every(id=>f(id).map(([m,s])=>m+s).sort().join()==='friend1,solo1'));
+ const nw=all.filter(([m,s,q])=>/^(E-00(8[89]|9\d)|E-010[0-4]|H-20(6[7-9]|7[0-6])|H-302[45])$/.test(q.id));
+ ok('新題都有法文和「我」的版本',nw.length===75&&nw.every(([m,s,q])=>q.fr&&q.me&&q.mefr&&!/je [aeéiou]/.test(q.mefr)));
+ ok('各自為營沒有「被猜者」、法文沒有 personne devinée',nw.filter(([m])=>m==='solo').every(([m,s,q])=>!/被猜者/.test(q.zh)&&!/personne devinée/.test(q.fr)));
+ ok('標籤照試算表',f('E-0088')[0][2].tag==='私密'&&f('E-0094')[0][2].tag==='熟人'&&f('H-2069')[0][2].tag==='熟人'&&f('H-2067')[0][2].tag==='一般'&&f('H-3024')[0][2].adv);}
