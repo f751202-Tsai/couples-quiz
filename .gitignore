@@ -3,3 +3,7 @@ tests/build/
 tests/out/
 tests/ui60/
 index_8_出卡介紹.html
+tests/__pycache__/
+MUSIC/
+CLAUDE_game_stats.md
+CLAUDE_game_stats_decoder.md
