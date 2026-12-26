@@ -137,3 +137,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('4 人以下：選 1 人 +滿分',bh(4)==='👉 選 1 人 +2',bh(4));
  ok('不再有「還沒送出，可以再改」',!zh.pickNotSent&&!fr.pickNotSent);
  for(const k in store)delete store[k];ui.hist=-1;const H=histHTML();ui.hist=null;ok('遊戲紀錄：返回在左上角的標題列',/^<div class="host"><header class="bar"><button class="ghost tslot" data-act="histClose">‹ 返回<\/button>/.test(H),H.slice(0,120))}
+// 30 檢查報告（12-26）：壽司店／丟牌等待框不再有代按提示；⋯ 更多整頁「✕ 關閉」在左上角（標題前面）；刪掉的字串不在
+{ok('等待框沒有代按提示（不會出現 proxyBtn）',!/suProxy|proxyBtn/.test(spHostHTML.toString())&&!zh.suProxy&&!fr.suProxy);
+ const sv=ui.morePage;ui.morePage=true;const M=moreFullHTML();ui.morePage=sv;ok('更多：關閉在標題前面（左上角）',/^<div class="fullpage"><header class="bar"><button class="ghost tslot" data-act="moreClose">/.test(M),M.slice(0,140));
+ ok('沒用到的字串已刪（suSkip、trimSkip、gPlus、pointNow）',['suSkip','trimSkip','gPlus','pointNow'].every(k=>!zh[k]&&!fr[k]));}
