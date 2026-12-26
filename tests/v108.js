@@ -148,3 +148,5 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 32 調查局（12-26）：游標還在答案框也要重畫——已送出或調查局視窗打開時不擋；「寫好了」先讓答案框失去焦點
 {const rc=renderClient.toString();ok('答案框的不重畫保護排除已送出和調查局',rc.includes("ae.id==='ansIn'&&S.phase==='answering'&&!S.inv&&!ansSent()"));
  const hl=handleLocal.toString();ok('兩個「寫好了」都先 blur',/case'ansDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl)&&/case'judgeDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl));}
+// 33 調查局視窗主詞（12-26）：主持人手機寫「其他玩家會問你一個問題」，其他人照舊
+{ok('主持人手機的調查局說明用「你」',zh.invTJ==='其他玩家會問你一個問題<br>你只能點頭或搖頭'&&!!fr.invTJ&&invHTML.toString().includes("L(can?'invTJ':'invT')"));}

@@ -21,7 +21,7 @@ const tick=ms=>{lastT=performance.now()-ms;mainTick()};
  D({type:'judgeDone',pid:JP,text:'貓咪'});ok('主持人寫好：跳出調查局',S.inv===1&&!jReady(),S.inv);
  const left=S.timer.left;tick(3000);ok('視窗開著倒數不動',S.timer.left===left&&S.phase==='answering');
  ok('猜題者還不能作答（還沒開始）',!jReady());
- const PJ=pview(JP);ok('主持人手機有「問完了」',PJ.includes('data-act="invDone"')&&PJ.includes('問完了 ▶')&&PJ.includes('現在可以問主持人一個問題'));
+ const PJ=pview(JP);ok('主持人手機有「問完了」',PJ.includes('data-act="invDone"')&&PJ.includes('問完了 ▶')&&PJ.includes('其他玩家會問你一個問題')&&!PJ.includes('現在可以問主持人一個問題'));
  const PO=pview(oth);ok('其他手機寫等主持人按問完了',!PO.includes('data-act="invDone"')&&PO.includes('按「問完了」')&&PO.includes(esc(tn(J))));
  let H=hview();ok('房主畫面也有視窗、沒有「問完了」也沒有代按',H.includes('調查局')&&!H.includes('data-act="invDone"')&&!H.includes('代按'));
  ok('主持人手機送來的收得到',soloCtlOK({type:'invDone',pid:JP})&&!soloCtlOK({type:'invDone',pid:oth}));
