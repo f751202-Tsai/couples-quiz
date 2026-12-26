@@ -27,7 +27,7 @@ const zh=I18N.zh,fr=I18N.fr;
 {toPick('friend',3);ok('挑戰清單之後到選職業',S.phase==='jobPick'&&S.jpick&&!S.jpick.re,S.phase);
  const H=hview();ok('房主畫面：標題、規則含倒數、每隊 ⏳、按鈕「等大家選職業…」',H.includes('🎭 選職業')&&H.includes('wtimer')&&(H.match(/⏳ /g)||[]).length>=3&&H.includes('等大家選職業… ⏳'));
  const P=pview(S.teams[0].pb);ok('手機：七張職業卡可以點',(P.match(/data-act="jobPick"/g)||[]).length===7&&P.includes('jobpin'));
- D({type:'jobPick',team:0,mode:'gam',pid:S.teams[0].pb});ok('被猜者也能選',S.jpick.sel[0]==='gam');D({type:'jobPick',team:0,mode:'pol',pid:S.teams[0].pa});ok('選了就不能改（12-25）',S.jpick.sel[0]==='gam');
+ D({type:'jobPick',team:0,mode:'gam',pid:S.teams[0].pb});ok('被猜者也能選',S.jpick.sel[0]==='gam');D({type:'jobPick',team:0,mode:'robber',pid:S.teams[0].pa});ok('選了就不能改（12-25）',S.jpick.sel[0]==='gam');
  ok('隊友手機看得到選了賭徒',pview(S.teams[0].pb).includes('已選：🎲 賭徒'));
  ok('別隊看不到選了什麼',stateFor(S.teams[1].pa).jpick.sel[0]==='x'&&stateFor(S.teams[0].pb).jpick.sel[0]==='gam');
  D({type:'jobPick',team:1,mode:'doc'});ok('還沒全選：不公布',S.phase==='jobPick');
@@ -38,48 +38,48 @@ const zh=I18N.zh,fr=I18N.fr;
  D({type:'jobGo'});ok('按下一步才去抽牌',S.phase==='deal'&&S.jobDone,S.phase)}
 // 3 沒開卡片：政客、探險家不能選、不會隨機到
 {let bad=0;for(let k=0;k<15;k++){toPick('solo',4,{noCards:true});D({type:'jobEnd'});if(S.teams.some(t=>JOBS[t.job].cards))bad++}ok('隨機不會給政客、探險家（15 局）',bad===0);
- toPick('solo',4,{noCards:true});ok('不能選政客',D({type:'jobPick',team:0,mode:'robber'})===false||S.jpick.sel[0]==null);
+ toPick('solo',4,{noCards:true});ok('不能選政客',D({type:'jobPick',team:0,mode:'pol'})===false||S.jpick.sel[0]==null);
  const P=pview(S.teams[0].pa);ok('手機：政客、探險家變灰寫原因',(P.match(/這場沒有卡片/g)||[]).length===2&&(P.match(/data-act="jobPick"/g)||[]).length===5)}
 // 4 出卡時間：職業卡排第一張；蓋牌、翻牌扣次數
-{toQ('friend',3,1,['gam','troll','doc']);ok('到作答前出卡',S.phase==='pre'&&S.win&&S.win.can[0],S.phase);
+{toQ('friend',3,1,['gam','hunter','doc']);ok('到作答前出卡',S.phase==='pre'&&S.win&&S.win.can[0],S.phase);
  const P=pview(S.teams[0].pa);const ix=P.indexOf('jobpin'),hc=P.indexOf('data-card="'+S.teams[0].hand[0]+'"');ok('手機：職業卡在第一張（金框）',ix>0&&(hc<0||ix<hc)&&P.includes('🎭 賭徒')&&P.includes('剩 3 次'));
  play(['job','job','job'],0);ok('翻完：賭徒用掉 1 次',S.teams[0].jobN===2&&S.teams[0].jobOn,S.teams[0].jobN);
  ok('獵人指定了第一隊',S.teams[1].jobT===0);ok('紀錄寫使用職業',S.log.filter(e=>e.k==='job').length===3);
- ok('別隊的職業卡翻開前看不到是哪個',(()=>{toQ('friend',3,1,['gam','troll','doc']);S.teams.forEach((_,i)=>{if(S.win.can[i])D({type:'bPick',team:i,card:i===0?'job':undefined,mode:i===0?undefined:'no'})});const st=stateFor(S.teams[1].pa);return S.rev&&st.rev.list.every(x=>x.t!==0||(x.c==null&&x.j==null))})())}
+ ok('別隊的職業卡翻開前看不到是哪個',(()=>{toQ('friend',3,1,['gam','hunter','doc']);S.teams.forEach((_,i)=>{if(S.win.can[i])D({type:'bPick',team:i,card:i===0?'job':undefined,mode:i===0?undefined:'no'})});const st=stateFor(S.teams[1].pa);return S.rev&&st.rev.list.every(x=>x.t!==0||(x.c==null&&x.j==null))})())}
 // 5 結算（③ 作答前的卡，照座位）
 function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.jobT=null;t.job='gam'});setup();return scorePass()}
 {let r=sc(()=>{const t=S.teams[0];t.job='gam';t.jobOn=true;t.base=4});ok('賭徒猜對 +2',r.s[0]===5+4+2,r.s);
  r=sc(()=>{const t=S.teams[0];t.job='gam';t.jobOn=true});ok('賭徒猜錯 −1',r.s[0]===4,r.s);
- r=sc(()=>{const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;t.base=4});ok('強盜猜對：自己 +1、對方 −1',r.s[0]===10&&r.s[1]===4,r.s);
- r=sc(()=>{const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;S.teams[1].score=0;t.base=4});ok('強盜：對方 0 分沒效果，紀錄寫原因',r.s[0]===9&&r.jlog.some(x=>x[1].why==='對方已經 0 分'),r.jlog);
- r=sc(()=>{const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1});ok('強盜猜錯：沒事',r.s[0]===5&&r.s[1]===5);
- r=sc(()=>{const t=S.teams[0];t.job='troll';t.jobOn=true;t.jobT=1});ok('獵人：對方猜錯 −1',r.s[1]===4,r.s);
- r=sc(()=>{const t=S.teams[0];t.job='troll';t.jobOn=true;t.jobT=1;S.teams[1].base=4});ok('獵人：對方猜對沒事',r.s[1]===9,r.s);
- r=sc(()=>{const t=S.teams[0];t.job='troll';t.jobOn=true;t.jobT=1;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('醫生擋獵人 −1，記下有擋到',r.s[1]===5&&r.dh[1],r);
- r=sc(()=>{const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;t.base=4;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('醫生擋強盜：強盜也拿不到 1 分',r.s[0]===9&&r.s[1]===5&&r.dh[1],r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1;t.base=4});ok('強盜猜對：自己 +1、對方 −1',r.s[0]===10&&r.s[1]===4,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1;S.teams[1].score=0;t.base=4});ok('強盜：對方 0 分沒效果，紀錄寫原因',r.s[0]===9&&r.jlog.some(x=>x[1].why==='對方已經 0 分'),r.jlog);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1});ok('強盜猜錯：沒事',r.s[0]===5&&r.s[1]===5);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=true;t.jobT=1});ok('獵人：對方猜錯 −1',r.s[1]===4,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=true;t.jobT=1;S.teams[1].base=4});ok('獵人：對方猜對沒事',r.s[1]===9,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=true;t.jobT=1;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('醫生擋獵人 −1，記下有擋到',r.s[1]===5&&r.dh[1],r);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1;t.base=4;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('醫生擋強盜：強盜也拿不到 1 分',r.s[0]===9&&r.s[1]===5&&r.dh[1],r.s);
  r=sc(()=>{S.punish=[{by:0}];S.teams[1].job='doc';S.teams[1].jobOn=true;S.teams[1].pen=1;S.teams[2].pen=1});ok('醫生擋懲罰卡',r.s[1]===5&&r.s[2]===4&&r.dh[1],r.s);
- r=sc(()=>{const t=S.teams[0];t.job='troll';t.jobOn=true;t.jobT=1;S.teams[1].score=0;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('0 分被打也算擋下',r.dh[1]);
- r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1;t.base=4});ok('政客猜對：排進要牌',r.rob.length===1&&r.rob[0][0]===0&&r.rob[0][1]===1);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=true;t.jobT=1;S.teams[1].score=0;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('0 分被打也算擋下',r.dh[1]);
+ r=sc(()=>{const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;t.base=4});ok('政客猜對：排進要牌',r.polT.length===1&&r.polT[0][0]===0&&r.polT[0][1]===1);
  ok('猜對＝自己的答案至少 1 分',(()=>{const r2=sc(()=>{const t=S.teams[0];t.job='gam';t.jobOn=true;t.base=1});return r2.s[0]===5+1+2})())}
 // 6 醫生 +1 在這題最後（炸彈之後）；炸彈照樣爆、不扣分
 {toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const d=S.teams[1];d.job='doc';d.jobOn=true;d.hand.push('bomb');S.bombX=2;
- const t0=S.teams[0];t0.job='troll';t0.jobOn=true;t0.jobT=1;applyScores();
+ const t0=S.teams[0];t0.job='hunter';t0.jobOn=true;t0.jobT=1;applyScores();
  ok('炸彈照樣爆炸、拿出遊戲',S.bombGone&&!d.hand.includes('bomb'));ok('醫生：沒被扣分，最後 +1',d.score===6,d.score);
  const it=S.settle.it[1];ok('得分畫面最後一行是醫生 +1',it.length&&it[it.length-1].j==='doc'&&it[it.length-1].d===1,it);
  ok('紀錄寫擋下扣分',S.log.some(e=>e.k==='jobDoc'));
  toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});S.teams[1].job='doc';S.teams[1].jobOn=true;applyScores();ok('用了沒人打：不加分',S.teams[1].score===5)}
 // 7 政客：猜對後對方選一張給（沿用搶奪卡給牌視窗），15 秒沒選隨機；等要牌時不能下一題
-{toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const t=S.teams[0];t.job='robber';t.jobOn=true;t.jobT=1;t.base=4;S.teams[1].hand=['plus','bomb'];S.bombX=1;const n0=t.hand.length;applyScores();
+{toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;t.base=4;S.teams[1].hand=['plus','bomb'];S.bombX=1;const n0=t.hand.length;applyScores();
  ok('等對方給牌',S.steal&&S.steal.job&&S.steal.to===1,S.steal);ok('還沒給不能下一題',D({type:'next'})===false||S.phase==='result');
  const P=pview(S.teams[1].pa);ok('對方手機跳出給牌視窗',P.includes('data-act="stealGive"'));
  D({type:'stealGive',team:1,card:'bomb'});ok('給了炸彈：炸彈跟著走（叉數還在）',t.hand.includes('bomb')&&!S.teams[1].hand.includes('bomb')&&S.bombX===2&&t.hand.length===n0+1,[S.bombX,t.hand]);
- ok('播政客動畫、寫紀錄',S.log.some(e=>e.k==='jobRob')&&JSON.stringify(S.anim).includes('jobRob'));
- toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const r=S.teams[0];r.job='robber';r.jobOn=true;r.jobT=2;r.base=4;S.teams[2].hand=['plus'];applyScores();fxUntil=0;tick(16000);ok('15 秒沒選：隨機給',!S.steal&&r.hand.includes('plus'))}
+ ok('播政客動畫、寫紀錄',S.log.some(e=>e.k==='jobPol')&&JSON.stringify(S.anim).includes('jobPol'));
+ toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const r=S.teams[0];r.job='pol';r.jobOn=true;r.jobT=2;r.base=4;S.teams[2].hand=['plus'];applyScores();fxUntil=0;tick(16000);ok('15 秒沒選：隨機給',!S.steal&&r.hand.includes('plus'))}
 // 8 對象限制：不能自己；獵人不能選主持人（強盜、政客可以）；強盜不能選 0 分；政客不能選沒手牌；不能選的只變灰
-{toQ('solo',5,1,[]);const J=S.judge,me=(J+1)%5,t=S.teams[me];t.job='pol';S.teams.forEach(x=>x.score=3);S.teams[(J+2)%5].score=0;
+{toQ('solo',5,1,[]);const J=S.judge,me=(J+1)%5,t=S.teams[me];t.job='robber';S.teams.forEach(x=>x.score=3);S.teams[(J+2)%5].score=0;
  const o=blTargets(me,'job');ok('強盜：不能自己、0 分的；可以選主持人',!o.includes(me)&&o.includes(J)&&!o.includes((J+2)%5)&&o.length===3,o);
- t.job='robber';S.teams[(J+3)%5].hand=[];S.teams[J].hand=['plus'];const o2=blTargets(me,'job');ok('政客：不能選沒手牌的；可以選主持人',!o2.includes((J+3)%5)&&o2.includes(J));
- t.job='troll';const H=targetChooser(me,'job',false,'rTarget');ok('對象視窗：其他人都列出來，不能選的只變灰',(H.match(/data-act="rTarget"/g)||[]).length===4&&(H.match(/disabled/g)||[]).length===1&&!H.includes('原因'))}
+ t.job='pol';S.teams[(J+3)%5].hand=[];S.teams[J].hand=['plus'];const o2=blTargets(me,'job');ok('政客：不能選沒手牌的；可以選主持人',!o2.includes((J+3)%5)&&o2.includes(J));
+ t.job='hunter';const H=targetChooser(me,'job',false,'rTarget');ok('對象視窗：其他人都列出來，不能選的只變灰',(H.match(/data-act="rTarget"/g)||[]).length===4&&(H.match(/disabled/g)||[]).length===1&&!H.includes('原因'))}
 // 9 主持人不能用（醫生、探險家可以）；次數用完
 {toQ('solo',4,1,['gam','gam','gam','gam']);const J=S.judge;ok('賭徒：主持人不能用',jobWhy(J)==='jobJudge'&&!S.win.can[J]||!jobOk(J,'pre'));
  ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('主持人手機卡片頁：職業卡變灰寫「主持人不能用」（沒有手牌就是原本「沒有手牌」）',S.teams[J].hand.length?P.includes('主持人不能用')&&!P.includes('那題'):P.includes('沒有手牌'));
@@ -104,30 +104,30 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 {toQ('friend',3,1,['gam','gam','gam'],{noCards:true});ok('沒開卡片：有職業還是開出卡時間',S.phase==='pre'&&S.win&&S.win.can.every(Boolean),S.phase);
  toQ('friend',3,1,['seer','seer','seer'],{noCards:true});ok('只有占卜師：跳過出卡時間',S.phase!=='pre'||!S.win,S.phase)}
 // 13 🏢 職訓局：場地翻開後重選；可以不換；不能選同一個；選新的次數重算
-{toPick('friend',3);['gam','troll','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;S.teams[1].jobN=2;
+{toPick('friend',3);['gam','hunter','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;S.teams[1].jobN=2;
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');ok('職訓局按鈕寫重選職業',fGoLab()==='🎭 重選職業 ▶');S.ack=ackNeed().slice();D({type:'fieldGo'});ok('翻開職訓局：大家重選',S.phase==='jobPick'&&S.jpick.re);
  const P=pview(S.teams[0].pa);ok('手機：多一個「不換」，現在的職業變灰',P.includes('data-mode="keep"')&&P.includes('現在的職業'));
- ok('不能選同一個',D({type:'jobPick',team:0,mode:'gam'})===false||S.jpick.sel[0]==null);D({type:'jobPick',team:0,mode:'keep'});D({type:'jobPick',team:1,mode:'pol'});tick(31000);
- ok('不換：次數 +1（12-25）',S.teams[0].job==='gam'&&S.teams[0].jobN===2);ok('換新的：次數重算',S.teams[1].job==='pol'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
+ ok('不能選同一個',D({type:'jobPick',team:0,mode:'gam'})===false||S.jpick.sel[0]==null);D({type:'jobPick',team:0,mode:'keep'});D({type:'jobPick',team:1,mode:'robber'});tick(31000);
+ ok('不換：次數 +1（12-25）',S.teams[0].job==='gam'&&S.teams[0].jobN===2);ok('換新的：次數重算',S.teams[1].job==='robber'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
  ok('紀錄寫重選',S.log.some(e=>e.k==='jobs'&&e.d.re));D({type:'jobGo'});ok('下一步回到場地之後的流程',S.phase==='stageEnd'||S.phase==='stageIntro',S.phase)}
 // 14 手機排名：職業欄只放圖示＋ⓘ 說明；房主玩家框不顯示職業
-{toQ('friend',3,1,['gam','troll','doc']);ui.sheet='score';const P=pview(S.teams[0].pa);ui.sheet=null;ok('排名有職業欄（圖示）',P.includes('<small>職業</small>')&&P.includes('🎲')&&P.includes('ⓘ 職業圖示代表什麼'));
+{toQ('friend',3,1,['gam','hunter','doc']);ui.sheet='score';const P=pview(S.teams[0].pa);ui.sheet=null;ok('排名有職業欄（圖示）',P.includes('<small>職業</small>')&&P.includes('🎲')&&P.includes('ⓘ 職業圖示代表什麼'));
  ui.jobInfo=true;const I=pview(S.teams[0].pa);ui.jobInfo=false;ok('ⓘ：列出七個職業＋關閉',JOB_KEYS.every(j=>I.includes(jn(j)))&&I.includes('data-act="jobInfoClose"'));
  play([],0);const H=hview();ok('房主玩家框不顯示職業',!H.includes('賭徒')&&!H.includes('獵人'))}
 // 15 上一步：還原次數
-{toQ('friend',3,1,['gam','troll','doc']);S.teams.forEach((_,i)=>{if(S.win.can[i])D({type:'bPick',team:i,card:i===0?'job':undefined,mode:i===0?undefined:'no'})});const k=undoStack.length;let g=0;while(S.rev&&g++<40)D({type:'rStep'});
+{toQ('friend',3,1,['gam','hunter','doc']);S.teams.forEach((_,i)=>{if(S.win.can[i])D({type:'bPick',team:i,card:i===0?'job':undefined,mode:i===0?undefined:'no'})});const k=undoStack.length;let g=0;while(S.rev&&g++<40)D({type:'rStep'});
  ok('用掉 1 次',S.teams[0].jobN===2);D({type:'undo'});let g2=0;while(S.teams[0].jobN!==3&&g2++<5&&undoStack.length)D({type:'undo'});ok('上一步：次數還原',S.teams[0].jobN===3,S.teams[0].jobN)}
 // 16 手機收得到職業資料；文字有中文和法文
-{toQ('friend',3,1,['gam','troll','doc']);const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));ok('手機狀態有職業和次數',c&&c.jobsOn&&c.teams[1].job==='troll'&&c.teams[1].jobN===4);
+{toQ('friend',3,1,['gam','hunter','doc']);const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));ok('手機狀態有職業和次數',c&&c.jobsOn&&c.teams[1].job==='hunter'&&c.teams[1].jobN===4);
  const ks=Object.keys(zh).filter(k=>/^(job|jne|lgJob|an_job|privSeer|privBoth|rkJob|rSecJob|rJobHow|rOrd3j|fNeedJobs)/.test(k));ok('職業文字都有法文',ks.length>40&&ks.every(k=>fr[k]),ks.filter(k=>!fr[k]));
- S.solo=true;ok('各自為營：一隊換成一位玩家',jsTxt('robber')==='猜對的話，一位玩家要給你 1 張牌'&&jsTxt('troll')==='選一位玩家，他猜錯就 −1');S.solo=false;ok('組隊：一隊',jsTxt('pol')==='猜對的話，搶一隊 1 分')}
+ S.solo=true;ok('各自為營：一隊換成一位玩家',jsTxt('pol')==='猜對的話，一位玩家要給你 1 張牌'&&jsTxt('hunter')==='選一位玩家，他猜錯就 −1');S.solo=false;ok('組隊：一隊',jsTxt('robber')==='猜對的話，搶一隊 1 分')}
 // 17 規則頁有職業段；結算 ③ 寫到職業
-{toQ('friend',3,1,['gam','troll','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('醫生的 +1 在這題最後'))}
+{toQ('friend',3,1,['gam','hunter','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('醫生的 +1 在這題最後'))}
 // 18 從手機按（動作經過手機那道檢查 cleanAct；資料被丟掉會記在 __LOSTACT）：選職業、蓋職業卡、選對象、占卜師、政客給牌
 {globalThis.__LOSTACT=[];const PD=(pid,a)=>dispatch({...a,pid},true);
  toPick('friend',3);const pa=i=>S.teams[i].pa;
- PD(pa(0),{type:'jobPick',team:0,mode:'robber'});PD(pa(1),{type:'jobPick',team:1,mode:'pol'});PD(S.teams[2].pb,{type:'jobPick',team:2,mode:'seer'});
- ok('手機選職業：三隊都收到（隊友也能選）',S.jpick.sel[0]==='robber'&&S.jpick.sel[1]==='pol'&&S.jpick.sel[2]==='seer',S.jpick.sel);
+ PD(pa(0),{type:'jobPick',team:0,mode:'pol'});PD(pa(1),{type:'jobPick',team:1,mode:'robber'});PD(S.teams[2].pb,{type:'jobPick',team:2,mode:'seer'});
+ ok('手機選職業：三隊都收到（隊友也能選）',S.jpick.sel[0]==='pol'&&S.jpick.sel[1]==='robber'&&S.jpick.sel[2]==='seer',S.jpick.sel);
  if(S.phase==='jobPick')D({type:'jobEnd'});D({type:'jobGo'});S.order[0]=1;S.stage=1;if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
  S.teams.forEach(t=>t.score=5);
  PD(pa(0),{type:'bPick',team:0,card:'job'});PD(pa(1),{type:'bPick',team:1,card:'job'});if(S.win&&!S.rev&&S.win.can[2]&&S.win.sel[2]==null)PD(pa(2),{type:'bPick',team:2,mode:'no'});
@@ -146,10 +146,10 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 // 19 上一步：職業的每一步按了再按上一步，都要完整還原（職業、次數、對象、分數、手牌、私訊、出卡選擇）
 {const snap=()=>JSON.stringify({ph:S.phase,tm:S.teams.map(t=>[t.job,t.jobN|0,t.jobT==null?null:t.jobT,!!t.jobOn,t.score,t.hand.slice().sort().join()]),pv:S.priv||{},jp:S.jpick&&S.jpick.sel,st:!!S.steal,ws:S.win&&S.win.sel,rk:S.rev&&[S.rev.k,!!S.rev.ask]});
  const U=(lab,act)=>{const a=snap();act();const b=snap();D({type:'undo'});const c=snap();ok('上一步：'+lab,b!==a&&c===a,b===a?'按了沒變化':c===a?'':{before:a,after:c})};
- toPick('friend',3);D({type:'jobPick',team:0,mode:'pol'});D({type:'undo'});ok('選職業畫面按上一步：回到上一個畫面（抽牌），選的清掉（選職業本來就能改，不記上一步）',S.phase==='map'&&!S.jpick,S.phase);
- toPick('friend',3);D({type:'jobPick',team:0,mode:'pol'});D({type:'jobPick',team:1,mode:'troll'});
+ toPick('friend',3);D({type:'jobPick',team:0,mode:'robber'});D({type:'undo'});ok('選職業畫面按上一步：回到上一個畫面（抽牌），選的清掉（選職業本來就能改，不記上一步）',S.phase==='map'&&!S.jpick,S.phase);
+ toPick('friend',3);D({type:'jobPick',team:0,mode:'robber'});D({type:'jobPick',team:1,mode:'hunter'});
  U('時間到公布（沒選的隨機）',()=>{tick(31000)});
- D({type:'jobPick',team:2,mode:'robber'});if(S.phase==='jobPick')D({type:'jobEnd'});
+ D({type:'jobPick',team:2,mode:'pol'});if(S.phase==='jobPick')D({type:'jobEnd'});
  U('職業介紹按下一步',()=>D({type:'jobGo'}));
  D({type:'jobGo'});S.order[0]=1;S.stage=1;if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
  S.teams.forEach(t=>{t.score=5;if(!t.hand.length)t.hand.push('plus')});
@@ -163,15 +163,15 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  if(S.win&&S.win.none)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'});
  ok('三個職業都用掉 1 次',S.teams.every(t=>JOBS[t.job]&&t.jobN===(JOBS[t.job].n-1)),S.teams.map(t=>[t.job,t.jobN]))}
 // 20 結算後上一步：強盜拿分、獵人扣分、政客給牌都要退回
-{toQ('friend',3,1,['pol','troll','robber']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});play(['job','job','job'],0);
+{toQ('friend',3,1,['robber','hunter','pol']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});play(['job','job','job'],0);
  const sc=S.teams.map(t=>t.score),hd=S.teams.map(t=>t.hand.length);
  S.teams.forEach((t,i)=>{t.base=i===1?0:fullPts()});S.teams.forEach(t=>t.pen=0);S.revealed=Object.keys(S.answers||{});
  const raw=JSON.stringify(S);applyScores();const after=S.teams.map(t=>t.score);
  ok('結算有動到分數（強盜、獵人）',JSON.stringify(after)!==JSON.stringify(sc),[sc,after]);
  S=JSON.parse(raw);ok('還原到結算前：分數、手牌都回來',JSON.stringify(S.teams.map(t=>t.score))===JSON.stringify(sc)&&JSON.stringify(S.teams.map(t=>t.hand.length))===JSON.stringify(hd))}
 // 21 你遇到的情況：各自為營、強盜＋懲罰卡、按上一步後重選對象：主持人可以選、其他人照分數／手牌判斷
-{toQ('solo',4,1,['pol','troll','doc','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=i===(J+2)%NT()?0:5;t.hand=['punish','plus']});
- S.teams[me].job='pol';S.teams[me].jobN=3;
+{toQ('solo',4,1,['robber','hunter','doc','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=i===(J+2)%NT()?0:5;t.hand=['punish','plus']});
+ S.teams[me].job='robber';S.teams[me].jobN=3;
  const order=[];S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:i===(me+1)%NT()&&i!==J?{type:'bPick',team:i,card:'punish'}:{type:'bPick',team:i,mode:'no'})});
  let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
  const exp=S.teams.map((t,j)=>j!==me&&t.score>0);
@@ -182,7 +182,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 // 22 上一步（續）：結算（強盜拿分、獵人扣分、政客要牌）、政客給牌、占卜師、職訓局重選
 {const snap=()=>JSON.stringify({ph:S.phase,tm:S.teams.map(t=>[t.job,t.jobN|0,t.score,t.hand.slice().sort().join()]),pv:S.priv||{},st:S.steal?[S.steal.to,S.steal.by]:null});
  const U=(lab,act)=>{const a=snap();act();const b=snap();D({type:'undo'});const c=snap();ok('上一步：'+lab,b!==a&&c===a,b===a?'按了沒變化':c===a?'':{before:a,after:c});return b};
- toQ('friend',3,1,['pol','troll','robber']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});S.bombX=0;
+ toQ('friend',3,1,['robber','hunter','pol']);S.teams.forEach(t=>{t.score=5;t.hand=['plus','intel']});S.bombX=0;
  S.teams.forEach((t,i)=>{t.jobOn=true;t.jobT=i===0?1:i===1?0:1;t.base=i===1?0:fullPts();t.pen=0});S.teams[0].jobN=2;S.teams[1].jobN=3;S.teams[2].jobN=2;
  S.phase='post';S.win=null;S.rev=null;S.revealed=Object.keys(S.answers||{});fxUntil=0;
  U('結算（強盜拿分、獵人扣分、政客要牌都退回）',()=>D({type:'apply'}));
@@ -190,23 +190,23 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  if(S.steal)U('政客：對方給牌（手牌退回、又等給牌）',()=>D({type:'stealGive',team:S.steal.to,card:S.teams[S.steal.to].hand[0]}));
  toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);const J=S.judge,o=(J+1)%4,OP=S.teams[o].pa;D({type:'judgeDone',pid:S.teams[J].pa,text:'珍珠奶茶'});if(S.inv)D({type:'invDone'});
  U('占卜師（次數、看到的字都退回）',()=>D({type:'seerUse',team:o,pid:OP}));
- toPick('friend',3);['gam','troll','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;
+ toPick('friend',3);['gam','hunter','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed().slice();D({type:'fieldGo'});
- D({type:'jobPick',team:0,mode:'pol'});D({type:'jobPick',team:1,mode:'keep'});
+ D({type:'jobPick',team:0,mode:'robber'});D({type:'jobPick',team:1,mode:'keep'});
  U('職訓局重選公布（職業、次數退回）',()=>D({type:'jobEnd'}))}
 // 23 主持人（12-25 改）：醫生、探險家主持人也能用，用了之後變主持人照樣有效；強盜、政客可以選主持人；獵人不能選主持人、賭徒主持人不能用
 {function ssc(setup){toQ('solo',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.jobT=null;t.job='gam';t.pen=0});const J=S.judge,o=(J+1)%4;setup(J,o);return [scorePass(),J,o]}
  let [r,J,o]=ssc((J,o)=>{const d=S.teams[J];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:o}]});ok('醫生當主持人：擋下懲罰卡',r.s[J]===5&&r.dh[J],r.s);
  [r,J,o]=ssc((J,o)=>{const d=S.teams[o];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:J}];S.judge=o});ok('醫生用了之後變成主持人：照樣有效',r.s[o]===5&&r.dh[o]&&!r.jlog.length,r);
- const r0=ssc((J,o)=>{S.teams[o].base=4})[0];[r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('強盜選主持人：猜對拿主持人 1 分',r.s[J]===r0.s[J]-1&&r.s[o]===r0.s[o]+1,[r0.s,r.s]);
- [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='robber';t.jobOn=true;t.jobT=J;t.base=4});ok('政客選主持人：猜對排進要牌',r.rob.length===1&&r.rob[0][1]===J,r.rob);
- [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='troll';t.jobOn=true;t.jobT=J});ok('獵人：對象變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
+ const r0=ssc((J,o)=>{S.teams[o].base=4})[0];[r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='robber';t.jobOn=true;t.jobT=J;t.base=4});ok('強盜選主持人：猜對拿主持人 1 分',r.s[J]===r0.s[J]-1&&r.s[o]===r0.s[o]+1,[r0.s,r.s]);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('政客選主持人：猜對排進要牌',r.polT.length===1&&r.polT[0][1]===J,r.polT);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='hunter';t.jobOn=true;t.jobT=J});ok('獵人：對象變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
  [r,J,o]=ssc((J,o)=>{const t=S.teams[J];t.job='gam';t.jobOn=true});ok('賭徒：變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
  toQ('solo',4,1,['exp','exp','exp','exp']);J=S.judge;const h0=S.teams[J].hand.length,n0=S.teams[J].jobN;play(S.teams.map((_,i)=>i===J?'job':null),0);
  ok('探險家當主持人：翻開就抽 1 張、扣 1 次',S.teams[J].hand.length===h0+1&&S.teams[J].jobN===n0-1&&!S.log.some(e=>e.k==='jobNoEff'),[h0,S.teams[J].hand.length,n0,S.teams[J].jobN]);
  toQ('solo',4,1,['doc','doc','doc','doc']);J=S.judge;ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('醫生當主持人：手機卡片頁職業卡能按',/class="pcard live"[^>]*data-card="job"/.test(P))}
 // 24 職業翻開：畫面正上面跳提示（跟卡片一樣），要選對象的寫出指定了誰
-{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,1,['pol','pol','pol','pol']);const J=S.judge,me=(J+1)%4,o=(J+2)%4;S.teams.forEach(t=>t.score=5);
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,1,['robber','robber','robber','robber']);const J=S.judge,me=(J+1)%4,o=(J+2)%4;S.teams.forEach(t=>t.score=5);
  S.teams.forEach((_,i)=>{if(S.win&&!S.rev&&S.win.can[i]&&S.win.sel[i]==null)PD(S.teams[i].pa,i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
  let g=0;while(S.rev&&!S.rev.ask&&g++<20)D({type:'rStep'});PD(S.teams[me].pa,{type:'rTarget',team:me,target:o});
  const t=evText(S.event);ok('強盜選好對象：提示寫誰用了強盜、指定了誰',S.event&&S.event.k==='job'&&t.includes(tn(me))&&t.includes('強盜')&&t.includes(tn(o)),t);

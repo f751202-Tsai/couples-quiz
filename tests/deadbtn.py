@@ -14,7 +14,7 @@ JS="""async()=>{const sel=[...document.querySelectorAll('button[data-act]:not([d
   else if((globalThis.__REJ||[]).length>r0)dead.push('按了被擋下：'+k.filter(x=>x!==undefined).join(' ')+' → '+JSON.stringify(globalThis.__REJ.slice(r0)));
   S=JSON.parse(S0);ui=JSON.parse(U0);[asPlayer,myPid,me]=A0;render()}
  return dead}"""
-SET=SET.replace("S.ack=ackNeed();dispatch({type:'deal'})}","S.ack=ackNeed();dispatch({type:'deal'});if(S.phase==='jobPick'){S.teams.forEach((t,i)=>dispatch({type:'jobPick',team:i,mode:['gam','troll','doc','pol'][i%4]}));if(S.phase==='jobPick')dispatch({type:'jobEnd'});dispatch({type:'jobGo'})}}")
+SET=SET.replace("S.ack=ackNeed();dispatch({type:'deal'})}","S.ack=ackNeed();dispatch({type:'deal'});if(S.phase==='jobPick'){S.teams.forEach((t,i)=>dispatch({type:'jobPick',team:i,mode:['gam','hunter','doc','robber'][i%4]}));if(S.phase==='jobPick')dispatch({type:'jobEnd'});dispatch({type:'jobGo'})}}")
 def chk(pg,name):
     pg.evaluate("()=>{window.__mk=window.__mk||1}")
     d=pg.evaluate(JS);print(name,'OK' if not d else d)
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     for mode,nb in [('solo',4),('friend',6)]:
         pg=new(b);print(mode,'→',pg.evaluate(J0,{'mode':mode,'nb':nb}))
         chk(pg,mode+' 選職業 host');asP(pg,ME);chk(pg,mode+' 選職業 手機');pg.evaluate("()=>{asPlayer=false;render()}")
-        pg.evaluate("()=>{const me=S.solo?(S.judge+1)%NT():0;S.teams.forEach((t,i)=>dispatch({type:'jobPick',team:i,mode:i===me?'pol':['gam','troll','doc','seer'][i%4]}));if(S.phase==='jobPick')dispatch({type:'jobEnd'});S.anim=null;S.wleft=1e9;render()}")
+        pg.evaluate("()=>{const me=S.solo?(S.judge+1)%NT():0;S.teams.forEach((t,i)=>dispatch({type:'jobPick',team:i,mode:i===me?'robber':['gam','hunter','doc','seer'][i%4]}));if(S.phase==='jobPick')dispatch({type:'jobEnd'});S.anim=null;S.wleft=1e9;render()}")
         st=pg.evaluate("()=>S.phase+' '+JSON.stringify(S.jpick)+' asP='+asPlayer+' paused='+S.paused")
         if not st.startswith('jobIntro'):print('   選職業沒進到職業介紹：',st)
         chk(pg,mode+' 職業介紹 host');asP(pg,ME);chk(pg,mode+' 職業介紹 手機');pg.evaluate("()=>{asPlayer=false;render()}")
@@ -60,7 +60,7 @@ with sync_playwright() as p:
         pg.close()
     pg=new(b);pg.evaluate(J0,{'mode':'solo','nb':4});pg.evaluate("()=>{S.teams.forEach((t,i)=>dispatch({type:'jobPick',team:i,mode:'seer'}));if(S.phase==='jobPick')dispatch({type:'jobEnd'});dispatch({type:'jobGo'});S.order[S.si]=1;S.stage=1;S.ack=ackNeed();if(S.phase==='field')dispatch({type:'fieldGo'});S.ack=ackNeed();if(S.phase==='deal')dispatch({type:'stageIntro'});dispatch({type:'draw'});if(S.phase==='jintro'){S.jok=jWaiters();dispatch({type:'jdraw',force:true})}S.teams.forEach((_,i)=>{if(S.win&&!S.rev&&S.win.can[i])dispatch({type:'bPick',team:i,mode:'no'})});let g=0;while(S.rev&&g++<30)dispatch({type:'rStep'});if(S.win&&S.win.none)dispatch({type:'winTimeout'});if(S.phase==='qconf')dispatch({type:'qcGo'});dispatch({type:'judgeDone',pid:S.teams[S.judge].pa,text:'珍珠奶茶'},true);if(S.inv)dispatch({type:'invDone'});S.anim=null;S.wleft=1e9;render()}")
     asP(pg,"S.teams[(S.judge+1)%NT()].pa");chk(pg,'solo 占卜師按鈕 手機');pg.close()
-    pg=new(b);pg.evaluate(J0,{'mode':'friend','nb':6});pg.evaluate("()=>{['gam','troll','doc'].forEach((j,i)=>dispatch({type:'jobPick',team:i,mode:j}));dispatch({type:'jobGo'});S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed();dispatch({type:'fieldGo'});S.anim=null;S.wleft=1e9;render()}")
+    pg=new(b);pg.evaluate(J0,{'mode':'friend','nb':6});pg.evaluate("()=>{['gam','hunter','doc'].forEach((j,i)=>dispatch({type:'jobPick',team:i,mode:j}));dispatch({type:'jobGo'});S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed();dispatch({type:'fieldGo'});S.anim=null;S.wleft=1e9;render()}")
     chk(pg,'friend 職訓局重選 host');asP(pg,"S.teams[0].pa");chk(pg,'friend 職訓局重選 手機');pg.close()
 
     # 組隊、完全沒有手機：學校、月老廟由房主畫面選

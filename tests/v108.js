@@ -26,7 +26,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  const pa=S.teams[0].pa;let P=pview(pa);ok('壽司店選牌視窗自動打開',has(P,'data-act="sushiPick"'));ok('還沒選：沒有關閉',!has(P,'data-act="sheetClose"'));
  S.win.done[0]=true;P=pview(pa);ok('選好了：選牌視窗不再擋',!has(P,'data-act="sushiPick"'))}
 // 4 紀錄：職業一人一行
-{toQ('solo',4,1,['gam','doc','pol','exp']);const H=logHTML(true);const m=H.match(/🎭 職業<ul>([\s\S]*?)<\/ul>/);ok('紀錄：職業標題下一人一行',!!m&&(m[1].match(/<li>/g)||[]).length===4,m&&m[0].slice(0,200))}
+{toQ('solo',4,1,['gam','doc','robber','exp']);const H=logHTML(true);const m=H.match(/🎭 職業<ul>([\s\S]*?)<\/ul>/);ok('紀錄：職業標題下一人一行',!!m&&(m[1].match(/<li>/g)||[]).length===4,m&&m[0].slice(0,200))}
 // 5 我的題目：玩法把簡單、普通關掉，我的題目照樣能新增這兩關的題目
 {fresh('solo');S.cfg.st[3].on=false;S.cfg.st[0].on=false;role='bank';ui.wzSub='bank';ui.qopen={0:true,1:true,2:true,3:true};render();const H=appEl.innerHTML;role='host';ui.wzSub=null;
  ok('我的題目：關掉的關卡沒有變灰',!/cfgstage off/.test(H));ok('簡單、普通都有新增題目的框',has(H,'id="cust-3"')&&has(H,'id="cust-0"'))}
@@ -97,7 +97,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('選對象用分數頁的排名列',H.includes('class="rkrow"')&&H.includes(zh.tabScore)&&!H.includes('pickbtn tgt'));
  const B=tgtRank(me,()=>true,j=>`data-act="bombPass" data-target="${j}"`);ok('炸彈：其他人都能選、不列自己',!B.includes('data-target="0"')&&(B.match(/data-act="bombPass"/g)||[]).length===3&&!B.includes('disabled'))}
 // 25 房主不能代按（12-25 拿掉）：選對象時房主畫面沒有代按、沒有選對象視窗；時間到隨機選
-{toQ('solo',4,0,['pol','gam','gam','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=5;t.hand=['plus']});S.teams[me].job='pol';S.teams[me].jobN=3;
+{toQ('solo',4,0,['robber','gam','gam','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=5;t.hand=['plus']});S.teams[me].job='robber';S.teams[me].jobN=3;
  let H0=hview();ok('出卡時間：房主畫面沒有代按',!H0.includes('代按')&&!H0.includes('data-act="proxyOpen"'));
  S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:{type:'bPick',team:i,mode:'no'})});
  let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30)D({type:'rStep'});ok('翻到強盜要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));
@@ -128,9 +128,9 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('四關的範例字',[['3','例：喜歡吃辣嗎？'],['0','例：誰最會唱歌？'],['1','例：最喜歡的食物是什麼？'],['2','例：最想去的 3 個國家']].every(([s,t])=>new RegExp('id="cust-'+s+'"[^>]*placeholder="'+t).test(H)));
  ok('範例字的法文',[0,1,2,3].every(s=>fr['cfgCustomPh'+s]&&fr['cfgCustomPh'+s].startsWith('Ex.')))}
 // 29 職業改名（12-25）：拿牌的叫政客 🎩、拿分的叫強盜 🗡️、酸民改成獵人 🪤；新動畫；押人提示；遊戲紀錄返回在左上
-{ok('政客＝要牌、強盜＝拿分、獵人',zh.job_robber==='政客'&&zh.job_pol==='強盜'&&zh.job_troll==='獵人'&&JOBS.robber.icon==='🎩'&&JOBS.pol.icon==='🗡️'&&JOBS.troll.icon==='🪤');
- ok('法文名稱跟著換',fr.job_robber==='Politicien'&&fr.job_pol==='Bandit'&&fr.job_troll==='Chasseur');
- ok('動畫文字中法都有',['an_jobRobPls','an_jobTroll','an_jobTrollSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
+{ok('政客＝要牌、強盜＝拿分、獵人',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.icon==='🎩'&&JOBS.robber.icon==='🗡️'&&JOBS.hunter.icon==='🪤');
+ ok('法文名稱跟著換',fr.job_pol==='Politicien'&&fr.job_robber==='Bandit'&&fr.job_hunter==='Chasseur');
+ ok('動畫文字中法都有',['an_jobPolPls','an_jobHunter','an_jobHunterSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
  const bh=n=>{fresh('solo');D({type:'cfgSoloN',v:n});D({type:'cfgDone'});for(let i=0;i<n;i++)addBot();D({type:'start'});bots=[];S.stage=0;return betHint()};
  ok('8 人：押 1 人 +3｜2 人 +2｜3 人 +1',bh(8)==='👉 押 1 人 +3｜2 人 +2｜3 人 +1',bh(8));
  ok('5～7 人：押 1 人 +2｜2 人 +1',bh(6)==='👉 押 1 人 +2｜2 人 +1',bh(6));
@@ -141,3 +141,10 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 {ok('等待框沒有代按提示（不會出現 proxyBtn）',!/suProxy|proxyBtn/.test(spHostHTML.toString())&&!zh.suProxy&&!fr.suProxy);
  const sv=ui.morePage;ui.morePage=true;const M=moreFullHTML();ui.morePage=sv;ok('更多：關閉在標題前面（左上角）',/^<div class="fullpage"><header class="bar"><button class="ghost tslot" data-act="moreClose">/.test(M),M.slice(0,140));
  ok('沒用到的字串已刪（suSkip、trimSkip、gPlus、pointNow）',['suSkip','trimSkip','gPlus','pointNow'].every(k=>!zh[k]&&!fr[k]));}
+// 31 職業代號跟名稱一致（12-26）：pol＝政客、robber＝強盜、hunter＝獵人；舊存檔轉換
+{ok('代號對上名稱',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.cards===1&&!JOBS.troll);
+ const old=JSON.stringify({teams:[{job:'robber',name:'pol'},{job:'pol'},{job:'troll'}],robQ:[[0,1]],log:[{k:'jobRob'},{k:'jobPol'},{k:'jobTroll'}],u:[JSON.stringify({job:'robber'})]});
+ const n=JSON.parse(jobMigText(old));ok('舊存檔轉成新代號（名字不動、包在字串裡的上一步也轉）',n.teams.map(t=>t.job).join()==='pol,robber,hunter'&&n.teams[0].name==='robber'&&n.polQ&&!n.robQ&&n.log.map(e=>e.k).join()==='jobPol,jobRob,jobHunter'&&JSON.parse(n.u[0]).job==='pol',JSON.stringify(n));}
+// 32 調查局（12-26）：游標還在答案框也要重畫——已送出或調查局視窗打開時不擋；「寫好了」先讓答案框失去焦點
+{const rc=renderClient.toString();ok('答案框的不重畫保護排除已送出和調查局',rc.includes("ae.id==='ansIn'&&S.phase==='answering'&&!S.inv&&!ansSent()"));
+ const hl=handleLocal.toString();ok('兩個「寫好了」都先 blur',/case'ansDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl)&&/case'judgeDoneBtn':\{const el=\$\('#ansIn'\);if\(el\)el\.blur\(\)/.test(hl));}
