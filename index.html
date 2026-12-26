@@ -1663,7 +1663,7 @@ function modeUse(k){const c=S.cfg,m=modeStore();
  if(/^c\d$/.test(k)){const i=+k.slice(1),slot=m.c[i];if(!slot)return false;
   /* 房間設置：只能選跟現在個人／團體一樣類型的玩法；我的自訂（編輯）：類型跟著玩法 */
   if(role!=='bank'&&slot.mode!==c.mode)return false;
-  const keep={mode:slot.mode,teams:c.teams,soloN:c.soloN,swapRoles:c.swapRoles,times:(c.times||[15,30,30,15]).slice(),countAuto:c.countAuto!==false},cust=c.st.map(x=>x.custom),cnt=c.st.map(x=>x.count);
+  const keep={mode:slot.mode,teams:c.teams,soloN:c.soloN,swapRoles:c.swapRoles,times:(c.times||TDEF).slice(),countAuto:c.countAuto!==false},cust=c.st.map(x=>x.custom),cnt=c.st.map(x=>x.count);
   const nc=Object.assign(defaultCfg(),JSON.parse(JSON.stringify(slot.cfg)),keep);
   nc.st=[0,1,2,3].map(s=>{const x=(slot.cfg.st||[])[s]||{},u=stUnpack(slot.mode,s,x,q=>!(q.adv&&slot.base!=='adv'));
    const t={on:x.on!==false,tags:Array.isArray(x.tags)?TAGS.filter(v=>x.tags.includes(v)):(tagsLegacy(slot.cfg)||TAGS_PLAY.slice())/* 舊玩法：整組標籤複製給四關 */,count:cnt[s]||6,sel:u.sel/* 之後新加的題目：預設勾 */,star:u.star,custom:cust[s]||[],cx:Array.isArray(x.cx)?x.cx.filter(v=>typeof v==='string'):[],cstar:Array.isArray(x.cstar)?x.cstar.filter(v=>typeof v==='string'):[]};
@@ -1751,7 +1751,8 @@ const mkTeam=()=>perQ({name:'',a:'',b:'',pa:null,pb:null,score:0,hand:[],job:nul
 const TLIM=[[3,30,1],[15,300,15],[15,300,15],[3,30,1]];
 /* 設定存在這個瀏覽器裡，下次開房自動套用 */
 const CFG_KEY='cplq-cfg-v1';
-const defaultCfg=()=>({jobs:{on:false},fields:{on:!globalThis.__NOFIELDS,sel:Object.fromEntries(Object.keys(FIELDS).map(k=>[k,true]))},t15:true,times:[15,30,30,15],cardTime:15,cards:defaultCardCfg(),teams:3,soloN:4,mode:'couple',swapRoles:true,countAuto:true,preset:'basic',st:[0,1,2,3].map(s=>({on:true,count:6,sel:BANKS.couple[s].map(()=>true),star:[],custom:[],tags:['一般']}))});
+/* 作答秒數預設（12-26 使用者決定）：簡單 20、普通 20、困難 45、專家 45 */const TDEF=[20,45,45,20];
+const defaultCfg=()=>({jobs:{on:false},fields:{on:!globalThis.__NOFIELDS,sel:Object.fromEntries(Object.keys(FIELDS).map(k=>[k,true]))},t15:true,times:TDEF.slice(),cardTime:15,cards:defaultCardCfg(),teams:3,soloN:4,mode:'couple',swapRoles:true,countAuto:true,preset:'basic',st:[0,1,2,3].map(s=>({on:true,count:6,sel:BANKS.couple[s].map(()=>true),star:[],custom:[],tags:['一般']}))});
 /* 自己寫的題目：每題一個固定 id（玩法用 id 記勾選和 ⭐，刪題不會錯位）；舊題目沒有 id 的，讀進來時補上並馬上存 */
 const validQid=v=>typeof v==='string'&&/^q[a-z0-9]{4,16}$/.test(v)?v:null;
 const mkQid=()=>'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1770,7 +1771,7 @@ function loadCfg(){
   const k0=c.cards||{},k=k0.ver===2?k0:{on:k0.on,advOn:k0.advOn};/* 卡牌預設改過（12-08）：舊存檔只沿用開關，張數用新預設 */d.cards.on=k.on!==false;d.cards.advOn=k.advOn!==false;d.cards.dflt=k0.ver!==2;d.cards.manual=k0.ver===2&&!!k0.manual;
   Object.keys(d.cards.n).forEach(x=>{if(k.n&&Number.isFinite(k.n[x]))d.cards.n[x]=Math.max(0,Math.min(CMAX(x),k.n[x]|0))});
   if(Number.isFinite(k.deal))d.cards.deal=Math.max(0,Math.min(10,k.deal|0));
-  if(v9&&Array.isArray(c.times))[0,1,2,3].forEach(s=>{const v=c.times[s]|0;if(v>0)d.times[s]=Math.max(TLIM[s][0],Math.min(TLIM[s][1],v))});
+  if(v9&&Array.isArray(c.times)&&c.times.join()!=='15,30,30,15'/* 舊預設沒改過：換成新預設 */)[0,1,2,3].forEach(s=>{const v=c.times[s]|0;if(v>0)d.times[s]=Math.max(TLIM[s][0],Math.min(TLIM[s][1],v))});
   if(!c.t15)[0,3].forEach(s=>{if(d.times[s]===5)d.times[s]=15});
   if(c.cardTime>0)d.cardTime=Math.max(5,Math.min(60,c.cardTime|0));
   
@@ -2209,7 +2210,8 @@ function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrI
    L0.push(...first);logAnswers();L0.push(...fld);fieldLogs(f);L0.push(...rest);L0.forEach(e=>{delete e.r})}
   jlog.forEach(([k,d])=>glog(k,d));
   glog('score',{l:S.teams.map((t,i)=>[tn(i),t.gained,t.score,settleTag(i)])});
- (S.hist=S.hist||[]).push({st:S.stage,s:S.teams.map(t=>t.score),c:(S.qCards||[]).slice(),ans:{...(S.answers||{})}});
+ /* 分數走勢：職業發動成功的時間點也記下（12-26）：賭徒中大獎、強盜搶到、獵人夾到、醫生擋下、政客要到牌、占卜師、探險家 */const JK={jobGam:'gam',jobRob:'robber',jobHunter:'hunter'},jok=[];jfx.forEach(f=>{if(JK[f.k])jok.push({t:f.team,j:JK[f.k]})});polT.forEach(([i])=>jok.push({t:i,j:'pol'}));S.teams.forEach((t,i)=>{if(dh[i]>0&&isDoc(i))jok.push({t:i,j:'doc'});if(t.jobOn&&(t.job==='seer'||t.job==='exp')&&!(S.solo&&i===S.judge&&!JOB_JOK(t.job)))jok.push({t:i,j:t.job})});
+ (S.hist=S.hist||[]).push({st:S.stage,s:S.teams.map(t=>t.score),c:(S.qCards||[]).slice(),j:jok,ans:{...(S.answers||{})}});
  /* 場地動畫先播（結算順序：場地 → 卡片） */
  const FX=[];
  if(['rev','yue','talk','tax'].includes(f)){const l=S.teams.map((_,i)=>[i,(it[i].find(x=>x.f===f)||{}).d|0]).filter(r=>f==='tax'?r[1]<0:r[1]>0);if(l.length)FX.push({id:newId(),k:'rev',f,l})}/* 國稅局：扣到分的人 */
@@ -2627,7 +2629,7 @@ function cleanState(s){
   written:(Array.isArray(s.written)?s.written:[]).slice(0,40).map(vp).filter(Boolean),
   picks:(()=>{const o={},P=s.picks&&typeof s.picks==='object'?s.picks:{};for(const k of Object.keys(P).slice(0,40))if(validPid(k)&&validPick(P[k]))o[k]=P[k];return o})(),pick2:(()=>{const o={},P=s.pick2&&typeof s.pick2==='object'?s.pick2:{};for(const k of Object.keys(P).slice(0,40))if(validPid(k)&&validPick(P[k]))o[k]=P[k];return o})(),pick3:(()=>{const o={},P=s.pick3&&typeof s.pick3==='object'?s.pick3:{};for(const k of Object.keys(P).slice(0,40))if(validPid(k)&&validPick(P[k]))o[k]=P[k];return o})(),bet2:(()=>{const o={},P=s.bet2&&typeof s.bet2==='object'?s.bet2:{};for(const k of Object.keys(P).slice(0,40))if(validPid(k)&&P[k])o[k]=true;return o})(),picksShown:!!s.picksShown,
   qCards:(Array.isArray(s.qCards)?s.qCards:[]).slice(0,30).map(y=>({t:int(y&&y.t,0,n-1),c:card(y&&y.c),o:y&&y.o!=null?int(y.o,0,n-1):null})).filter(y=>y.c),
-  hist:(Array.isArray(s.hist)?s.hist:[]).slice(0,80).map(x=>({st:int(x&&x.st,0,3),s:Array.from({length:n},(_,i)=>num(((x&&x.s)||[])[i])),c:(Array.isArray(x&&x.c)?x.c:[]).slice(0,12).map(y=>({t:int(y&&y.t,0,n-1),c:card(y&&y.c)})).filter(y=>y.c)}))};
+  hist:(Array.isArray(s.hist)?s.hist:[]).slice(0,80).map(x=>({st:int(x&&x.st,0,3),s:Array.from({length:n},(_,i)=>num(((x&&x.s)||[])[i])),c:(Array.isArray(x&&x.c)?x.c:[]).slice(0,12).map(y=>({t:int(y&&y.t,0,n-1),c:card(y&&y.c)})).filter(y=>y.c),j:(Array.isArray(x&&x.j)?x.j:[]).slice(0,12).map(y=>({t:int(y&&y.t,0,n-1),j:JOBS[y&&y.j]?y.j:null})).filter(y=>y.j)}))};
 }
 
 /* ============ 連線（PeerJS） ============ */
@@ -2641,7 +2643,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_28';let verBad=false;
+const APP_VER='0.1_29';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid)})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3024,8 +3026,8 @@ function playRace(){
  const F={x0:0,x1:N-1,y0:0,y1:MAX,sx0:34,sx1:286,sy0:20,sy1:258};
  const fpx=i=>F.sx0+(F.sx1-F.sx0)*i/(N-1),fpy=v=>F.sy1-(F.sy1-F.sy0)*v/MAX;
  const bands=[];H.forEach((x,j)=>{const b=bands[bands.length-1];if(b&&b.st===x.st)b.b=j+1;else bands.push({st:x.st,a:j,b:j+1})});
- const EV=[];H.forEach((x,j)=>{const by={};(x.c||[]).forEach(y=>{(by[y.t]=by[y.t]||[]).push(y.c)});
-  Object.keys(by).forEach(t=>{const cs=[...new Set(by[t])],n=cs.map(cn).join('＋');EV.push({t:+t,q:j+1,n,c:CARD_COL[cs[0]]||'#555',w:Math.min(170,[...n].length*12+16)})})});
+ const EV=[];H.forEach((x,j)=>{const by={},bj={};(x.c||[]).forEach(y=>{(by[y.t]=by[y.t]||[]).push(y.c)});(x.j||[]).forEach(y=>{if(JOBS[y.j])(bj[y.t]=bj[y.t]||[]).push(y.j)});
+  [...new Set([...Object.keys(by),...Object.keys(bj)])].forEach(t=>{const cs=[...new Set(by[t]||[])],js=[...new Set(bj[t]||[])],n=[...cs.map(cn),...js.map(jn)].join('＋');EV.push({t:+t,q:j+1,n,c:cs.length?CARD_COL[cs[0]]||'#555':'#8a6d1f'/* 職業：跟職業卡同色 */,w:Math.min(170,[...n].length*12+16)})})});
  /* 線尾的名字寫全名：照最長的名字把畫布加寬，名字不會被切掉 */
  const tw=x=>[...x].reduce((a,ch)=>a+(/[\u0000-\u024f]/.test(ch)?.62:1.05),0);const VW=Math.max(360,Math.ceil(306+13*Math.max(...T.map(t=>tw(t.n+' '+Math.max(...t.s)))))+6);
  const every=Math.max(1,Math.ceil((N-1)/7));let axes='';
@@ -3164,6 +3166,7 @@ function fieldModal(){if(ui.fcfg&&FIELDS[ui.fcfg])return `<div class="bigov"><di
  return `<div class="bigov"><div class="pcard bigcard">${fieldFace(f,st)}</div><div class="bigbtns"><button class="ghost big full" data-act="fieldClose">${L('closeBtn')}</button></div></div>`}
 /* 場地按鈕（房主畫面放在題目標籤旁，和手機一致） */
 const mapBtnLab=()=>jobPend()?L('jobPickBtn'):fieldPending(0)?L('mapFieldBtn'):L(S.cardsOn?'mapDealBtn':'startStage',{s:sn(S.order[0])});
+/* 職業公布後的按鈕：跟沒開職業時接下來那顆按鈕同一個字（翻開本關場地／開始抽牌／開始某關…，12-26） */const jobGoLab=()=>S.jpick&&S.jpick.back==='field'?(S.fBack==='deal'?L(S.cardsOn?'mapDealBtn':'startStage',{s:sn(S.order[0])}):S.cardsOn?L('mapSeeCards'):L('gotoStage',{s:sn(S.order[S.si+1])})):fieldPending(0)?L('mapFieldBtn'):L(S.cardsOn?'mapDealBtn':'startStage',{s:sn(S.order[0])});
 const fGoLab=()=>jobReField()?L('jobRePickBtn'):S.fBack==='deal'?L(S.cardsOn?'mapDealBtn':'startStage',{s:sn(S.order[0])}):S.cardsOn?L('mapSeeCards'):L('gotoStage',{s:sn(S.order[S.si+1])});
 const fBtn=()=>{const f=curField();return f?`<button class="ghost sm" data-act="fieldView">${fLab(f)}</button>`:''};
 const fBadge=b=>{const x=fBtn();return x?`<div class="gprog" style="margin:0;align-items:center">${b}${x}</div>`:b};
@@ -3476,7 +3479,7 @@ function nextBtnLab(){if(!S)return'';const ph=S.phase,st=S.stage,cnt=S.counts?S.
   case'oath':s=L(S.cardsOn?'dealBtn':'oathGo');break;
   case'map':s=S.mapStep?(mapBtnLab()):L('mapNextBtn');break;
   case'field':s=fGoLab();break;
-  case'jobIntro':s=L('wzNext');break;
+  case'jobIntro':s=jobGoLab();break;
   case'deal':s=L('startStage',{s:sn(S.order[0])});break;
   case'stageIntro':s=L('drawFirst');break;
   case'pre':s=L('startTimer',{n:stageTime(st)});break;
@@ -3695,7 +3698,8 @@ const lockNote=()=>`<p class="muted" style="text-align:left;margin:0 0 8px">🔒
 function custSub(x){const k0=x.cfg&&x.cfg.cards,on=k0&&k0.on,so=x.mode==='solo',st=(x.cfg&&x.cfg.st)||[],ns=st.filter(t=>t&&t.on!==false).length;
  const k=on?Object.keys(k0.n||{}).filter(c=>CARDS[c]&&(k0.n[c]|0)>0&&(!CARDS[c].adv||k0.advOn!==false)&&!(so?SOLO_OFF.includes(c):CARDS[c].soloOnly)):[]/* 只算這組真的會放進牌庫的卡（跟卡片頁一樣） */,tot=k.reduce((a,c)=>a+(k0.n[c]|0),0);
  const f=x.cfg&&x.cfg.fields,fn=f&&f.on?FIELD_KEYS.filter(q=>!f.sel||f.sel[q]!==false).length:0;
- return segTxt([L('stagesN',{n:ns}),on?L('wmNC',{n:tot}):L('wmNoC'),f&&f.on?L('wmNF',{n:fn}):L('wmNoF')])}
+ const jo=x.cfg&&x.cfg.jobs&&x.cfg.jobs.on/* 有開職業才寫（12-26 使用者決定） */,jc=JOB_KEYS.filter(j=>!(JOBS[j].cards&&!(on&&tot>0))).length;
+ return segTxt([L('stagesN',{n:ns}),on?L('wmNC',{n:tot}):L('wmNoC'),f&&f.on?L('wmNF',{n:fn}):L('wmNoF'),...(jo?[L('jobsOnN',{n:jc})]:[])])}
 function customHTML(){const m=modeStore();
  return `<p class="muted">${L('wmMineSub')}</p><div class="wtiles n1">${m.c.map((x,k)=>`<div class="wtile wrow"><button class="wrowmain" data-act="custEdit" data-v="${k}"><span class="wic">${TYI[x.mode][0]}</span><span class="wrtxt"><b>${playNm(x)}</b><span class="wds">${custSub(x)}</span></span></button><button class="sm ghost" data-act="custEdit" data-v="${k}">✎ ${L('wmEdit')}</button></div>`).join('')}
   ${m.c.length<PLAY_MAX?`<button class="wtile wadd" data-act="wzSub" data-mode="custNew">${L('wmAdd')}</button>`:`<p class="muted small">${L('wmFull')}</p>`}</div>`}
@@ -3807,7 +3811,7 @@ function renderStage(ro){
  case'oath':main=`<h1 class="title">${L('oathTitle')}</h1><div class="oath">${L(oathK())}</div>`;ctrl=btn(L(S.cardsOn?'dealBtn':'oathGo'),'deal');scores=false;break;
  case'map':main=`<h1 class="title">${L('mapTitle')}</h1>${mapHTML(S.mapStep?0:null,true)}${S.mapStep?ackWaitHost():''}`;ctrl=S.mapStep?(ackLeft().length?dis:btn)(mapBtnLab(),'deal'):btn(L('mapNextBtn'),'mapNext');scores=false;break;
  case'jobPick':{const P=S.jpick||{sel:[]};main=`<h1 class="title">${L('jobPickT')}</h1><p class="rule">${L(P.re?'jobRePickRule':'jobPickRule',{w:L(S.solo?'jobWS':'jobW')})} <b class="wtimer"></b></p><div class="gprog">${S.teams.map((t,i)=>`<span class="gchip" style="--c:${TC[i]}">${P.sel[i]!=null?'✅':'⏳'} ${esc(tn(i))}</span>`).join('')}</div>`;ctrl=dis(L('jobWaitBtn'));scores=false;break}
- case'jobIntro':main=`<h1 class="title">${L('jobIntroT')}</h1><div class="deckgrid" style="--dc:${deckCols(NT())}">${S.teams.map((t,i)=>`<div><b style="display:block;text-align:center;color:${TC[i]};margin-bottom:4px">${esc(tn(i))}</b><div class="pcard">${jobFace(t.job,i)}</div></div>`).join('')}</div>`;ctrl=btn(L('wzNext'),'jobGo');scores=false;break;
+ case'jobIntro':main=`<h1 class="title">${L('jobIntroT')}</h1><div class="deckgrid" style="--dc:${deckCols(NT())}">${S.teams.map((t,i)=>`<div><b style="display:block;text-align:center;color:${TC[i]};margin-bottom:4px">${esc(tn(i))}</b><div class="pcard">${jobFace(t.job,i)}</div></div>`).join('')}</div>`;ctrl=btn(jobGoLab(),'jobGo');scores=false;break;
  case'field':main=`<h1 class="title">${L('fThisStage')}</h1><div class="pcard bigcard" style="min-height:0">${fieldFace(S.fieldOf[S.fShow])}</div>${ackWaitHost()}`;ctrl=(ackLeft().length?dis:btn)(fGoLab(),'fieldGo');scores=false;break;
  case'deal':main=`<h1 class="title">${L('dealTitle',{n:S.dealN})}</h1><p class="rule muted">${L('dealHint')}</p><div class="deckgrid" style="--dc:${deckCols(Object.keys(CARDS).filter(c=>(S.deckDef||{})[c]>0).length)}">${Object.keys(CARDS).filter(c=>(S.deckDef||{})[c]>0).map(c=>`<div class="pcard">${cardFace(c)}<span class="ncount">×${S.deckDef[c]}</span></div>`).join('')}</div>`/* 下面有玩家卡：誰還沒按「知道了」寫在卡上，不另列 */;ctrl=(ackLeft().length?dis:btn)(L('startStage',{s:sn(S.order[0])}),'stageIntro');break;
  case'stageIntro':main=`${fBadge(`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${L('stageN',{n:S.si+1})}</div>`)}<h1 class="title huge" style="color:${STAGE_COL[st][0]}">${sn(st)}</h1><p class="rule">${sr(st)}</p><p class="muted">${L('total',{n:cnt})}</p>${spHostHTML()}`;ctrl=spOn()?spSkipBtn():btn(L('drawFirst'),'draw');break;
@@ -4134,7 +4138,7 @@ function judgeCtrlHTML(){
   case'map':x=S.mapStep?g(mapBtnLab(),'deal'):b(L('mapNextBtn'),'mapNext');break;
   case'field':x=g(fGoLab(),'fieldGo');break;
   case'jobPick':x='';break;
-  case'jobIntro':x=b(L('wzNext'),'jobGo');break;
+  case'jobIntro':x=b(jobGoLab(),'jobGo');break;
   case'fstep':x=fsWait()?`<button class="big full" disabled>${fsLabT()}</button>`:b(fsLabT(),'fsGo');break;
   case'deal':x=g(L('startStage',{s:sn(S.order[0])}),'stageIntro');break;
   case'stageIntro':x=spOn()?spSkipBtn(1):b(L('drawFirst'),'draw');break;

@@ -73,7 +73,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  dispatch(cleanAct({type:'again',pid:p}),true);ok('玩家手機傳再玩一次無效',S.phase==='final')}
 {fresh('solo');D({type:'cfgSoloN',v:6});D({type:'cfgCardSet',card:'plus',v:9});D({type:'cfgPreset',mode:'normal'});const k=S.cfg.cards;
  ok('普通設定：不改玩法和人數',S.cfg.mode==='solo'&&S.cfg.soloN===6);ok('桌遊：不用進階卡、不用場地',k.advOn===false&&!S.cfg.fields.on);ok('普通設定：張數回預設',k.n.plus!==9&&!k.manual);
- ok('困難、專家各 30 秒',S.cfg.times[1]===30&&S.cfg.times[2]===30);ok('每關題數＝人數',[0,1,2,3].every(s=>S.cfg.st[s].count===Math.min(6,cfgAvail(s))));
+ ok('預設秒數 簡單 20、普通 20、困難 45、專家 45（12-26）',S.cfg.times.join()==='20,45,45,20');ok('每關題數＝人數',[0,1,2,3].every(s=>S.cfg.st[s].count===Math.min(6,cfgAvail(s))));
  D({type:'cfgPreset',mode:'basic'});ok('基本設定：沒有專家題',!S.cfg.st[2].on);const adv=Object.keys(CARDS).filter(c=>CARDS[c].adv);ok('基本設定：沒有進階卡',adv.every(c=>!(k.n[c]>0)||!deckOn(c)),adv.map(c=>c+k.n[c]).join());
  {const T=DECKS.solo.normal,bad=Object.keys(CARDS).filter(c=>(k.n[c]|0)!==((T[c]||[])[3]|0));ok('（12-16 起固定表）基本設定的牌組＝桌遊表',!bad.length,bad.join());ok('基本設定：總數夠',deckTotal()>=deckNeed(6),deckTotal())}
  D({type:'cfgPreset',mode:'adv'});ok('進階設定：場地打開',S.cfg.fields.on||globalThis.__NOFIELDS)}

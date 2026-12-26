@@ -187,3 +187,13 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('X-2061 答對 1 個 2 分，最多 6 分',xs.length===2&&xs.every(q=>q.each&&q.unit===2&&q.max===6&&!q.multi&&q.fr&&q.me),xs.length);}
 {const h=logListHTML([{k:'q',q:0,d:{}},{k:'jobDoc',q:0,s:1,d:{t:'阿哲',s:4,n:2}},{k:'jobDoc',q:0,s:1,d:{t:'小美',s:3}}]);
  ok('遊戲紀錄：寫擋下幾分（舊紀錄照舊）',h.includes('🩺 阿哲 擋下 2 分，再 +1')&&h.includes('🩺 小美 擋下扣分 +1'),h.slice(0,400));}
+// 37 12-26：我的玩法有開職業就寫「n 個職業」；職業公布後的按鈕跟沒職業時同一個字；分數走勢記職業發動成功；預設秒數
+{const x={mode:'solo',cfg:{cards:{on:true,n:{plus:2},advOn:true},fields:{on:false},st:[{on:true}],jobs:{on:true}}};
+ ok('我的玩法：有開職業寫「7 個職業」',custSub(x).includes('7 個職業'),custSub(x));
+ x.cfg.jobs.on=false;ok('沒開職業不寫',!custSub(x).includes('職業'));
+ x.cfg.jobs.on=true;x.cfg.cards.on=false;ok('沒卡片：不算要卡片的職業',custSub(x).includes('5 個職業'),custSub(x));}
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ S.jpick={back:'map'};ok('職業公布後：按鈕字跟沒開職業時一樣',jobGoLab()===(fieldPending(0)?zh.mapFieldBtn:S.cardsOn?zh.mapDealBtn:L('startStage',{s:sn(S.order[0])})),jobGoLab());
+ ok('房主按鈕和手機「目前在等」都用 jobGoLab',renderStage.toString().includes("btn(jobGoLab(),'jobGo')")&&judgeCtrlHTML.toString().includes("case'jobIntro':x=b(jobGoLab()")&&nextBtnLab.toString().includes("case'jobIntro':s=jobGoLab()"));
+ ok('分數走勢記職業（hist.j）',applyScores.toString().includes('j:jok')&&playRace.toString().includes("x.j||[]"));
+ ok('預設秒數 20／20／45／45',defaultCfg().times.join()==='20,45,45,20');}
