@@ -31,7 +31,7 @@
 - 交件報告寫上這次的存檔點和說明。
 - 我說「回到某某之前」時，先列出要回到哪一個存檔點、會失去哪些修改，我同意後才還原。
 - `old/` 不納入 git。
-- GitHub：https://github.com/f751202-Tsai/couples-quiz（main 分支）。每次改完都先跑測試；測試通過後，用中文寫 commit 說明，push 到 GitHub。push 之前先跟我確認。
+- GitHub：https://github.com/f751202-Tsai/couples-quiz（main 分支）。每次改完都先跑測試；測試通過後，用中文寫 commit 說明，push 到 GitHub。push 之前先跟我確認。GitHub／Vercel 用的是 index.html：push 前先把 index_9.html 複製成 index.html 一起 commit。
 
 ## 參考文件（動手前先讀）
 - `DESIGN_RULES.md`：遊戲玩法、計分、卡片、場地、介面的正式規格（只有一個版本）。
