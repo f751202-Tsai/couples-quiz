@@ -3234,7 +3234,7 @@ function landingHTML(){
  /* 左上角：自己的頭像和名字（還沒輸入過名字不顯示），點了修改資料；高度跟右邊按鈕一樣 44px，名字太長用「…」 */
  const meBtn=myName?`<div class="toplang" style="left:12px;right:auto;max-width:calc(100vw - 250px)"><button class="ghost" data-act="editName" style="gap:8px;padding:0 14px 0 6px;max-width:100%;min-width:0">${avatarHTML(myAv,32)}<span style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;min-width:0">${esc(myName)}</span></button></div>`:'';
  return `${meBtn}<div class="toplang"><label class="langlab">${langSel()}</label><button class="ghost sm" data-act="homeMore">${L('tbMore')}</button></div><div class="landing">
-  <div class="lglogo">${LOGO(100)}</div><h1>${L('title')}</h1><p class="ltag">${L('lnTag')}</p>
+  <div class="lglogo">${LOGO(100)}</div><h1>${L('title')} test</h1><p class="ltag">${L('lnTag')}</p>
   ${res?card('play','hostResume',L('lnResume'),L('room')+' '+esc(saved.code)+prog):''}
   <div class="hgrid">
   ${card('pad','hostNew',L('lnHost'),L('lnHostSub'))}
