@@ -168,3 +168,22 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('高度固定兩行',teamLines()===2);
  fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.phase='answering';const ht=teamCardHTML(0);
  ok('組隊：猜題者／被猜者在第一行，也只有兩行',kids(ht)===2&&/<div class="tname">[\s\S]*🎯[\s\S]*💭[\s\S]*<\/div><div class="score">/.test(ht),ht);}
+// 36 12-26：醫生寫擋下幾分（照規則本來要扣的分）；手機待判超過 3 人只寫人數；X-2061 答對 1 個 2 分最多 6 分
+{fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];
+ S.teams.forEach(t=>{t.score=0;t.base=0;t.jobOn=false;t.pen=0});S.punish=[{by:0}];S.teams[1].job='doc';S.teams[1].jobOn=true;S.teams[1].pen=1;
+ const r=scorePass();ok('0 分也照規則算：醫生擋下懲罰卡 1 分',r.dh[1]===1,r.dh);
+ S.teams[1].docHit=3;S.settle={it:S.teams.map(()=>[])};S.hist=[];docBonus();const it=settleItems(1);
+ ok('本題得分寫「🩺 醫生擋下 3 分，再 +1」',it.length===1&&it[0][0]==='🩺 醫生擋下 3 分，再'&&it[0][1]===1,it);
+ ok('遊戲紀錄有擋下幾分',zh.lgJobDocN&&fr.lgJobDocN&&fr.docBlk&&fr.wLeft);
+ {const c=cleanState(JSON.parse(JSON.stringify(S)));ok('存檔（重新整理）保留擋下分數',c&&c.settle&&c.settle.it[1][0].b===3&&c.teams[1].docHit===3,c&&c.settle&&c.settle.it[1]);}}
+{fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];
+ S.phase='reveal';S.jShown=true;S.judged={};const J=S.judge;
+ const sv=[asPlayer,myPid];asPlayer=true;myPid=S.teams[J].pa;const ph=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
+ ok('手機：待判超過 3 人只寫「還有 n 人」',/還有 \d 人/.test(ph)&&!/待判/.test(ph),ph);
+ ok('待判名單只在手機（房主畫面不用）',!render.toString().includes('soloWaitHTML()')&&renderClient.toString().includes('soloWaitHTML()'));
+ S.judged={};S.teams.forEach((t,i)=>{if(i!==J&&i>2)S.judged[i]=1});asPlayer=true;myPid=S.teams[J].pa;const p3=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
+ ok('3 人以內照舊列名字',/待判/.test(p3),p3);}
+{const xs=[];for(const m in BANKS)BANKS[m].forEach(b=>b.forEach(q=>{if(q.id==='X-2061')xs.push(q)}));
+ ok('X-2061 答對 1 個 2 分，最多 6 分',xs.length===2&&xs.every(q=>q.each&&q.unit===2&&q.max===6&&!q.multi&&q.fr&&q.me),xs.length);}
+{const h=logListHTML([{k:'q',q:0,d:{}},{k:'jobDoc',q:0,s:1,d:{t:'阿哲',s:4,n:2}},{k:'jobDoc',q:0,s:1,d:{t:'小美',s:3}}]);
+ ok('遊戲紀錄：寫擋下幾分（舊紀錄照舊）',h.includes('🩺 阿哲 擋下 2 分，再 +1')&&h.includes('🩺 小美 擋下扣分 +1'),h.slice(0,400));}

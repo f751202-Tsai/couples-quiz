@@ -34,5 +34,5 @@ ok('版本號 0.1_n',/^0\.1_\d+$/.test(APP_VER));
 {const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=8;S.teams[2].score=3;S.teams[1].base=2});ok('國稅局組隊：最高分兩隊，猜錯的那隊 −1，猜對的不扣，低分的猜錯也不扣',g[0]===-1&&g[1]===0&&g[2]===0,g)}
 {const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].score=9;S.teams[o[1]].score=9});const o=others();ok('國稅局各自為營：主持人不算，其他人最高分的同分都扣',g[o[0]]===-1&&g[o[1]]===-1&&g[S.judge]===0&&g.filter(x=>x).length===2,g)}
 {const g=game('friend',3,'tax',()=>{S.teams.forEach(t=>t.score=0)});ok('國稅局：大家都 0 分不扣',g.every(x=>x===0),g)}
-{game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].job='doc';S.teams[0].jobOn=true});const r=scorePass();ok('國稅局：醫生擋下',(S.teams[0].fg|0)===0&&r.dh[0]===true)}
+{game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].job='doc';S.teams[0].jobOn=true});const r=scorePass();ok('國稅局：醫生擋下 1 分',(S.teams[0].fg|0)===0&&r.dh[0]===1)}
 {fresh('solo');ok('國稅局說明照模式',fds('tax').includes('最高分的玩家')&&fds('tax').includes('主持人不算'));fresh('friend');ok('組隊說明寫隊伍',fds('tax').includes('最高分的隊伍')&&!fds('tax').includes('主持人'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2)}
