@@ -158,3 +158,13 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('新題都有法文和「我」的版本',nw.length===75&&nw.every(([m,s,q])=>q.fr&&q.me&&q.mefr&&!/je [aeéiou]/.test(q.mefr)));
  ok('各自為營沒有「被猜者」、法文沒有 personne devinée',nw.filter(([m])=>m==='solo').every(([m,s,q])=>!/被猜者/.test(q.zh)&&!/personne devinée/.test(q.fr)));
  ok('標籤照試算表',f('E-0088')[0][2].tag==='私密'&&f('E-0094')[0][2].tag==='熟人'&&f('H-2069')[0][2].tag==='熟人'&&f('H-2067')[0][2].tag==='一般'&&f('H-3024')[0][2].adv);}
+// 35 兩行版玩家框（12-26）：第一行名字＋👑主持人（組隊：🎯猜題者 💭被猜者）＋分數，第二行目前狀態用「・」接成一行
+{const kids=h=>{const m=h.trim().match(/^<div class="team"[^>]*>([\s\S]*)<\/div>$/);return m?(m[1].match(/^\s*<div class="(trow|small)"/gm)||[]).length:0};
+ fresh('solo');D({type:'cfgSoloN',v:6});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.phase='answering';S.cardsOn=true;S.teams[0].hand=['plus','swapQ'];S.qCards=[{t:0,c:'swapQ'}];
+ const j=S.judge,hj=teamCardHTML(j),h0=teamCardHTML(0);
+ ok('各自為營：玩家框只有兩行',kids(h0)===2&&kids(hj)===2,h0);
+ ok('主持人標籤在第一行（名字旁邊）',/<div class="trow"><div class="tname">[\s\S]*👑[\s\S]*<\/div><div class="score">/.test(hj));
+ ok('第二行用「・」接本題已用和手牌',j===0||/<div class="small"[^>]*>本題已用：[^<]*<[\s\S]*・手牌 2 張/.test(h0),h0);
+ ok('高度固定兩行',teamLines()===2);
+ fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.phase='answering';const ht=teamCardHTML(0);
+ ok('組隊：猜題者／被猜者在第一行，也只有兩行',kids(ht)===2&&/<div class="tname">[\s\S]*🎯[\s\S]*💭[\s\S]*<\/div><div class="score">/.test(ht),ht);}
