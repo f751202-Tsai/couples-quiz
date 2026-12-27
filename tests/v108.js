@@ -203,7 +203,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('搶的牌用翻卡卡背（logo）、沒有名字框',P.includes('${LOGO(40)}')&&P.includes('lootc')&&!P.includes('stside'));
  ok('句子裡的名字用隊伍顏色、政客不寫 +1／−1',P.includes('<b style="color:${TC[i]}">${esc(tn(i))}</b>')&&!P.includes('🃏 +1')&&zh.an_jobPolSub==='{t} 搶走 {o} 1 張牌'&&fr.an_jobPolSub&&!zh.an_jobPolPls);
  ok('賭徒：沒有 999，名字 +2 用 plnum',!P.includes('>999<')&&P.includes(`<div class="plnum" style="animation-delay:1.6s">\${L('an_jobGamSub'`));
- ok('獵人：只顯示被夾的那隊、捕獸夾兩排鐵齒',P.includes('class="trap"')&&P.includes('jaw u')&&P.includes('jaw d')&&!/jobHunter[\s\S]{0,400}teamAvs\(a\.team/.test(P)&&zh.an_trapSnap&&fr.an_trapSnap);
+ ok('獵人：只顯示被夾的那隊、捕獸夾（SVG）會合起來',P.includes('class="trapbox">${trapSVG(1)}')&&trapSVG(1).includes('class="tjb"')&&trapSVG(1).includes('class="tjf"')&&!/jobHunter[\s\S]{0,400}teamAvs\(a\.team/.test(P)&&zh.an_trapSnap&&fr.an_trapSnap);
  ok('政客動畫有牌數（牌堆張數）',resolveSteal.toString().includes("k:'jobPol',team:st.by,target:st.to,n:n0"));}
 {fresh('solo');D({type:'custNew',mode:'adv',v:'solo'});ui.wzSub='custEdit';const m=modeStore(),k=S.cfg.cust;
  let h=custEditHTML();ok('編輯玩法：音樂只有一列「都不放」',(h.match(/data-mode="mus/g)||[]).length===1&&h.includes('data-mode="mus"')&&h.includes('都不放'),h.length);
@@ -232,3 +232,8 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('判分文字中法都有',zh.rankAuto&&fr.rankAuto&&zh.rankHint&&fr.rankHint&&zh.rankAll&&fr.rankAll);
  ok('沒排完不能送出（三個「寫好了」都有擋）',['ansDoneBtn','gDoneBtn','judgeDoneBtn'].every(c=>new RegExp("case'"+c+"'[^\\n]*rankAll").test(handleLocal.toString())));
  ok('機器人排序題也照格式答',(()=>{const t=botWord();return !!rankParse(r,t)})());}
+// 40 12-27：獵人職業卡用畫的捕獸夾（文字照舊 🪤）；探險家敲兩下後卡背從土裡冒出來（沒有鑽石）
+{ok('獵人職業卡：大圖和角落是捕獸夾 SVG',(jobFace('hunter').match(/class="trapsvg"/g)||[]).length===3&&!jobFace('hunter').includes('🪤'));
+ ok('其他職業照舊用圖示',jobFace('doc').includes('🩺')&&!jobFace('doc').includes('trapsvg'));
+ ok('文字裡照舊 🪤',jl('hunter').includes('🪤'));
+ const P=playAnim.toString();ok('探險家：鑿子、土堆、卡背，沒有鑽石',P.includes('class="digbox"')&&P.includes('class="digcard">${LOGO(80)}')&&!P.includes('💎'));}

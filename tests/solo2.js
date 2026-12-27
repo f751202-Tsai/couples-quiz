@@ -20,7 +20,7 @@ render();ck('房主畫面看不到答案',!appEl.innerHTML.includes('炸'));
 D({type:'judgeDone',pid:J,text:'炸雞排'},true);
 ck('主持人寫好：第一個字傳到用卡的人',JSON.stringify(stateFor(T.pa).priv).includes('炸'),stateFor(T.pa).priv);
 const other=S.teams.find((t,i)=>i!==S.judge&&i!==ti);ck('別人看不到',!JSON.stringify(stateFor(other.pa).priv).includes('炸')&&!JSON.stringify(stateFor(J).priv).includes('炸'));
-let H=view(T.pa);ck('手機題目下面顯示第一個字',H.includes('privch">炸')&&H.indexOf('privch')<H.indexOf('ansIn'));
+let H=view(T.pa);ck('手機題目下面顯示第一個字',H.includes('privch">炸')&&H.indexOf('privch')<H.indexOf('class="ansbox"'));
 render();ck('房主畫面還是看不到',!appEl.innerHTML.includes('炸'));
 ck('作答中沒有能出的卡',usable(ti,'pre').length===0||S.phase==='answering');
 // ---------- team mode ----------
@@ -36,4 +36,4 @@ ck('別隊沒有比手畫腳提醒',!view('pid1ax').includes('比手畫腳給你
 D({type:'written',pid:'pid0bx',text:'Tiger 老虎'},true);D({type:'written',pid:'pid1bx',text:'y'},true);D({type:'written',pid:'pid2bx',text:'x'},true);
 ck('被猜者都寫好：第一個字傳到猜題者',JSON.stringify(stateFor('pid0ax').priv).includes('T'),stateFor('pid0ax').priv);
 ck('別隊看不到',!JSON.stringify(stateFor('pid1ax').priv).includes('T'));
-H=view('pid0ax');ck('猜題者手機：第一個字在答案框上面',H.includes('privch">T')&&H.indexOf('privch')<H.indexOf('ansIn'));
+H=view('pid0ax');ck('猜題者手機：第一個字在答案框上面',H.includes('privch">T')&&H.indexOf('privch')<H.indexOf('class="ansbox"'));
