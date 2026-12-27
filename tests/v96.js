@@ -19,9 +19,9 @@ for(const mode of ['friend','solo']){fresh(mode);D({type:'cfgDone'});for(let i=0
 // 好友卡：是／不是 的選擇手機看得到
 // 各自為營大廳：設定 5 人，一開始就排 5 個座位；手機沒有開始鈕
 {globalThis.__ALLOWEMPTY=false;fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();role='host';render();const v=appEl.innerHTML;
- ok('房主畫面寫 5 人遊戲、5 個座位',v.includes('5 人遊戲')&&(v.match(/class="team"/g)||[]).length>=5);ok('還沒坐滿開始鈕是灰的',/<button class="big" disabled>還差 1 人/.test(v));
+ ok('房主畫面（12-27 新大廳）：8 個座位、開放 5 個（3 個 🔒）、標題各自為營',(v.match(/class="slseat/g)||[]).length===8&&(v.match(/slseat lock/g)||[]).length===3&&v.includes('class="sltitle"'));ok('還沒坐滿開始鈕是灰的',/<button class="big" disabled>還差 1 人/.test(v));
  const p=S.teams[0].pa,keep=S;role='client';myPid=p;myName='x';S=cleanState(JSON.parse(JSON.stringify(stateFor(p))));render();const w=appEl.innerHTML;S=keep;role='host';
- ok('手機也排 5 個座位、寫 5 人遊戲（另外 1 格是觀眾）',(w.match(/class="lsl/g)||[]).length===6&&w.includes('5 人遊戲'),(w.match(/class="lsl/g)||[]).length);ok('手機沒有開始鈕',!/data-act="start"/.test(w));globalThis.__ALLOWEMPTY=true}
+ ok('手機也排 8 個座位、開放 5 個（沒有觀眾區）',(w.match(/class="slseat/g)||[]).length===8&&(w.match(/slseat lock/g)||[]).length===3&&!w.includes('pickSpec'),(w.match(/class="slseat/g)||[]).length);ok('玩家手機沒有開始鈕',!/data-act="start"/.test(w));globalThis.__ALLOWEMPTY=true}
 // C：每關結束猜題者、被猜者互換（設定開關，預設開）
 for(const on of [true,false]){fresh('friend');if(!on)D({type:'cfgSwapRoles'});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];
  const before=S.teams.map(t=>[t.pa,t.pb].join());goNextStage();const after=S.teams.map(t=>[t.pb,t.pa].join());
@@ -65,13 +65,13 @@ ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.t
  ok('按「改成 n 題」：題數不再自動、模式不變',S.cfg.countAuto===false&&S.cfg.preset!==null);
  store[CFG_KEY]=JSON.stringify({mode:'couple',st:[{on:true,count:3}]});ok('舊存檔沒有記快速設定：不亮按鈕',loadCfg().preset===null)}
 ok('出櫃題搬到簡單題（歡樂題）',BANKS.friend[3].some(q=>/有機會出櫃/.test(q.zh)&&q.adv)&&BANKS.friend[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone)&&BANKS.solo[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone))
-{fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});render();const cap=soloCap();ok('大廳超過 5 個座位分兩排平均',new RegExp('class="setup" style="--n:'+(cap<=5?cap:Math.ceil(cap/2))+'"').test(appEl.innerHTML),cap);
+{fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});render();const cap=soloCap();ok('大廳左排 1～4、右排 5～8（12-27）',(appEl.innerHTML.match(/class="slcol"/g)||[]).length===2,cap);
  undoStack.push(JSON.stringify(S));D({type:'undo'});ok('上一步後機器人等 5 秒',botWaitUntil>performance.now()+4000)}
 
 // 12-09g：手機大廳人數跟著設定改（之前手機沒有設定檔，永遠寫 4 人）
 for(const n of [3,7,8]){globalThis.__ALLOWEMPTY=false;fresh('solo');D({type:'cfgSoloN',v:n});D({type:'cfgDone'});for(let i=0;i<2;i++)addBot();
  const p=S.teams[0].pa,keep=S;role='client';myPid=p;S=cleanState(JSON.parse(JSON.stringify(stateFor(p))));render();const w=appEl.innerHTML;S=keep;role='host';
- ok('手機大廳 '+n+' 人：標題和座位數對',w.includes(n+' 人遊戲')&&(w.match(/class="lsl/g)||[]).length===n+1,(w.match(/class="lsl/g)||[]).length);globalThis.__ALLOWEMPTY=true}
+ ok('手機大廳 '+n+' 人：開放的座位數對',(w.match(/class="slseat/g)||[]).length===8&&(w.match(/slseat lock/g)||[]).length===8-n,(w.match(/slseat lock/g)||[]).length);globalThis.__ALLOWEMPTY=true}
 // 12-10c：遊戲紀錄標 ⭐
 {fresh('solo');D({type:'cfgSoloN',v:4});const st=S.cfg.st[1];D({type:'cfgCount',stage:1,v:3-st.count});const b=BANKS.solo[1];b.map((q,i)=>i).filter(i=>st.sel[i]&&!b[i].gone).slice(0,3).forEach(i=>D({type:'cfgStar',stage:1,qi:i}));
  D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.stage=1;S.used[1]=[];drawNewQ('draw');glog('q',{x:qtxtJ(),st:isStarQ()?1:0});

@@ -259,3 +259,26 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('機器人也等（按下一步沒作用）',bd({type:'next'},S.teams[0].pa)===false);
  fxGateStart=Date.now()-10001;ok('最多擋 10 秒',!fxBusy());
  fxGateEnd=0;}
+const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dirname,'..','..','index_9.html'),'utf8');
+// 43 12-27：各自為營大廳改版（lobby_spec）、沒坐下自動當觀眾、我是○○；醫生動畫照分鏡；獵人說明寫主持人不能用
+{globalThis.__ALLOWEMPTY=false;fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});role='host';render();let v=appEl.innerHTML;
+ ok('大廳是新版面（8 座位、3 個鎖住）',v.includes('class="slob')&&(v.match(/slseat lock/g)||[]).length===3);
+ ok('大廳不顯示黃色視角徽章',!/class="vbadge"/.test(v));
+ ok('大廳底下有回到設定、加入遊戲、開始遊戲',/data-act="backCfg"/.test(v)&&/data-act="slJoin"/.test(v));
+ myName='房主';handleLocal({type:'slJoin'});render();v=appEl.innerHTML;
+ ok('房主按加入遊戲就坐下、房主畫面不切走、鈕變離開位置',!!slotOf(hostPid())&&!asPlayer&&/data-act="slLeave"/.test(v));
+ handleLocal({type:'slLeave'});ok('離開位置',!slotOf(hostPid()));
+ for(let i=0;i<4;i++)addBot();const st=stateFor(S.teams[0].pa);
+ ok('手機收到大廳資訊（人數、關卡）',st.lsum&&Array.isArray(st.lsum.st)&&st.lsum.st.some(x=>x>0));
+ ok('cleanState 留著 lsum',!!cleanState(JSON.parse(JSON.stringify(st))).lsum);
+ ok('同一支手機重新整理回到原座位（用房號記 pid）',SRC.includes("localStorage.getItem('cplq-pid-'+code)"));
+ handleLocal({type:'slJoin'});D({type:'start'});bots=[];asPlayer=true;myPid='pnobody9';refreshMe();
+ ok('沒坐下的人開始遊戲後自動變觀眾',me==='spec');
+ ok('觀眾可以認回座位（我是○○）',reclaimList().length===5);
+ role='host';asPlayer=false;refreshMe();globalThis.__ALLOWEMPTY=true}
+{fresh('friend');D({type:'cfgDone'});render();ok('組隊大廳沒有當觀眾',!appEl.innerHTML.includes('pickSpec'))}
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ ok('獵人說明：各自為營寫主持人不能用',jdTxt('hunter').includes('主持人')&&!jdTxt('doc').includes('主持人時不能用'));
+ const src=playAnim.toString().slice(playAnim.toString().indexOf("a.k==='jobDoc'"),playAnim.toString().indexOf("a.k==='plus'"));
+ ok('醫生動畫：−1 從左飛、針筒從右飛、拖速度線、碎片、打一針字',src.includes('dcm1')&&src.includes('dcsy')&&src.includes('dcln r')&&src.includes('dcln g')&&src.includes('dcsh')&&src.includes("an_jobDocShot"));
+ ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot&&I18N.zh.jobdHunterJ&&I18N.fr.jobdHunterJ)}
