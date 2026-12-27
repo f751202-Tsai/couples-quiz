@@ -80,8 +80,8 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  toQ('solo',4,1,['seer','seer','seer','seer']);if(S.phase!=='answering')D({type:'startAnswer'});const J=S.judge,i=(J+1)%S.teams.length;S.teams[i].job='seer';S.teams[i].jobN=2;S.answers={[S.teams[J].pa]:'香蕉'};S.jready=true;
  D({type:'seerUse',team:i});ok('占卜師：跳黃色提示',S.event&&S.event.k==='job'&&S.event.j==='seer'&&evText(S.event).includes('占卜師')&&!evText(S.event).includes('蕉'),S.event&&evText(S.event))}
 // 20 主持人順序：還沒編號時不標「先開始」，點了 1 號才標
-{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];ui.ordPk=[];
- let H=orderHTML(true);ok('還沒編號：沒有「先開始」',!H.includes(zh.ordFirst));ui.ordPk=[S.jorder[0]];H=orderHTML(true);ok('點了 1 號：標「先開始」',H.includes(zh.ordFirst));
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.ordN=0;
+ let H=orderHTML(true);ok('還沒編號：沒有「先開始」',!H.includes(zh.ordFirst));S.ordN=1;H=orderHTML(true);ok('點了 1 號：標「先開始」',H.includes(zh.ordFirst));
  ok('不能操作的手機：座位確認前沒有「先開始」',!orderHTML(false).includes(zh.ordFirst))}
 // 21 得分說明只在房主畫面；手機不寫
 {toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const H=hview(),P=pview(S.teams[0].pa),n=qNote();ok('房主畫面有得分說明',H.includes(n));ok('手機沒有得分說明',!P.includes(n))}
@@ -128,7 +128,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('四關的範例字',[['3','例：喜歡吃辣嗎？'],['0','例：誰最會唱歌？'],['1','例：最喜歡的食物是什麼？'],['2','例：最想去的 3 個國家']].every(([s,t])=>new RegExp('id="cust-'+s+'"[^>]*placeholder="'+t).test(H)));
  ok('範例字的法文',[0,1,2,3].every(s=>fr['cfgCustomPh'+s]&&fr['cfgCustomPh'+s].startsWith('Ex.')))}
 // 29 職業改名（12-25）：拿牌的叫政客 🎩、拿分的叫強盜 🗡️、酸民改成獵人 🪤；新動畫；押人提示；遊戲紀錄返回在左上
-{ok('政客＝要牌、強盜＝拿分、獵人',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.icon==='🎩'&&JOBS.robber.icon==='🗡️'&&JOBS.hunter.icon==='🪤');
+{ok('政客＝要牌、強盜＝拿分、獵人',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.icon==='🎩'&&JOBS.robber.icon==='🗡️'&&JOBS.hunter.icon===''&&jl('hunter').includes('trapsvg'));
  ok('法文名稱跟著換',fr.job_pol==='Politicien'&&fr.job_robber==='Bandit'&&fr.job_hunter==='Chasseur');
  ok('動畫文字中法都有',['an_jobPolSub','an_jobHunter','an_jobHunterSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
  const bh=n=>{fresh('solo');D({type:'cfgSoloN',v:n});D({type:'cfgDone'});for(let i=0;i<n;i++)addBot();D({type:'start'});bots=[];S.stage=0;return betHint()};
@@ -235,5 +235,18 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 40 12-27：獵人職業卡用畫的捕獸夾（文字照舊 🪤）；探險家敲兩下後卡背從土裡冒出來（沒有鑽石）
 {ok('獵人職業卡：大圖和角落是捕獸夾 SVG',(jobFace('hunter').match(/class="trapsvg"/g)||[]).length===3&&!jobFace('hunter').includes('🪤'));
  ok('其他職業照舊用圖示',jobFace('doc').includes('🩺')&&!jobFace('doc').includes('trapsvg'));
- ok('文字裡照舊 🪤',jl('hunter').includes('🪤'));
+ ok('文字裡也用捕獸夾圖（12-27 拿掉 🪤）',jl('hunter').includes('trapsvg')&&!jl('hunter').includes('🪤'));
  const P=playAnim.toString();ok('探險家：鑿子、土堆、卡背，沒有鑽石',P.includes('class="digbox"')&&P.includes('class="digcard">${LOGO(80)}')&&!P.includes('💎'));}
+// 41 12-27：排座位黃色號碼存在 S（房主、主持人手機一樣）；占卜師能用時其他牌灰掉；獵人／懲罰卡小圖全面用畫的
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ const t2=S.jorder[2];handleLocal({type:'ordPick',qi:2});ok('房主點 1 號：S 記住已編號 1 位',S.ordN===1&&S.jorder[0]===t2,[S.ordN,S.jorder]);
+ const cp=ctrlPid(),others=S.teams.map(t=>t.pa).filter(x=>x&&x!==cp);
+ ok('能排座位的手機（主持人）也看到黃色 1 號',/class="jk set">1</.test(pview(cp)));
+ ok('其他玩家手機照順序',pview(others[0]).includes(esc(tn(t2))));
+ handleLocal({type:'ordPick',qi:0});ok('取消：號碼清掉、回原位',S.ordN===0&&!/class="jk set"/.test(pview(cp))&&S.jorder[2]===t2,S.jorder);
+ ok('手機送來的編號數不會被丟掉',cleanAct({type:'ordTo',qi:1,v:0,n:2}).n===2);
+ ok('占卜師能用時：其他牌灰掉',handHTML.toString().includes("lv||sc?' dim'"));
+ ok('懲罰卡小圖用畫的（跟卡面一樣）',lcl('punish').includes('<svg')&&!lcl('punish').includes('🪢'));
+ ok('動畫標題沒有舊圖示',!zh.an_jobHunter.includes('🪤')&&!fr.an_jobHunter.includes('🪤')&&!zh.an_punish.includes('🪢')&&!fr.an_punish.includes('🪢'));
+ ok('跳出的文字提示不放圖（沒有 🪤、沒有 svg）',evText({k:'job',j:'hunter',team:0,target:1}).indexOf('<')<0&&!evText({k:'job',j:'hunter',team:0,target:1}).includes('🪤')&&evText({k:'card',c:'punish',team:0}).indexOf('<')<0);
+ ok('捕獸夾漸層只有一份、放在頁面上',trapSVG(0).includes('url(#trapG)')&&!trapSVG(0).includes('<defs'));}
