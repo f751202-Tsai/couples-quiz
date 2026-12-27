@@ -281,4 +281,4 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('獵人說明：各自為營寫主持人不能用',jdTxt('hunter').includes('主持人')&&!jdTxt('doc').includes('主持人時不能用'));
  const src=playAnim.toString().slice(playAnim.toString().indexOf("a.k==='jobDoc'"),playAnim.toString().indexOf("a.k==='plus'"));
  ok('醫生動畫：−1 從左飛、針筒從右飛、拖速度線、碎片、打一針字',src.includes('dcm1')&&src.includes('dcsy')&&src.includes('dcln r')&&src.includes('dcln g')&&src.includes('dcsh')&&src.includes("an_jobDocShot"));
- ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot&&I18N.zh.jobdHunterJ&&I18N.fr.jobdHunterJ)}
+ ok('醫生動畫沒有 OK 繃',!src.includes('🩹')&&!src.includes('dcband'));ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot&&I18N.zh.jobdHunterJ&&I18N.fr.jobdHunterJ)}
