@@ -32,7 +32,10 @@ const others=()=>S.teams.map((_,i)=>i).filter(i=>!(S.solo&&i===S.judge));
 ok('版本號 0.1_n',/^0\.1_\d+$/.test(APP_VER));
 // 國稅局（12-25）：這題開始時最高分的（同分都算）猜錯 −1；主持人不算；醫生擋下；0 分扣不到
 {const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=8;S.teams[2].score=3;S.teams[1].base=2});ok('國稅局組隊：最高分兩隊，猜錯的那隊 −1，猜對的不扣，低分的猜錯也不扣',g[0]===-1&&g[1]===0&&g[2]===0,g)}
-{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].score=9;S.teams[o[1]].score=9});const o=others();ok('國稅局各自為營：主持人不算，其他人最高分的同分都扣',g[o[0]]===-1&&g[o[1]]===-1&&g[S.judge]===0&&g.filter(x=>x).length===2,g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].score=9;S.teams[o[1]].score=9});ok('國稅局各自為營（12-27）：主持人最高分、沒人猜對 → 主持人 −1，其他人不是最高分不扣',g[S.judge]===-1&&g.filter(x=>x).length===1,g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].base=1});ok('國稅局：主持人最高分，有一位玩家猜對（部分分數也算）→ 主持人不扣',g[S.judge]===0,g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=9;S.teams[o[0]].score=9;S.teams[o[1]].score=3});const o=others();ok('國稅局：主持人和玩家同分最高、沒人猜對 → 兩個都 −1',g[S.judge]===-1&&g[o[0]]===-1&&g.filter(x=>x).length===2,g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[o[0]].score=9;S.teams[o[1]].score=9});const o=others();ok('國稅局：最高分的玩家猜錯 −1（同分都扣）',g[o[0]]===-1&&g[o[1]]===-1,g)}
 {const g=game('friend',3,'tax',()=>{S.teams.forEach(t=>t.score=0)});ok('國稅局：大家都 0 分不扣',g.every(x=>x===0),g)}
 {game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].job='doc';S.teams[0].jobOn=true});const r=scorePass();ok('國稅局：醫生擋下 1 分',(S.teams[0].fg|0)===0&&r.dh[0]===1)}
-{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('最高分的玩家')&&fds('tax').includes('主持人不算'));fresh('friend');ok('組隊說明寫隊伍',fds('tax').includes('最高分的隊伍')&&!fds('tax').includes('主持人'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2)}
+{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('最高分的玩家')&&fds('tax').includes('如果最高分是主持人')&&!fds('tax').includes('主持人不算'));fresh('friend');ok('組隊說明寫隊伍',fds('tax').includes('最高分的隊伍')&&!fds('tax').includes('主持人'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2)}
