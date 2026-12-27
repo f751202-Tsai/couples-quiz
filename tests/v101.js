@@ -7,7 +7,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 /* 開一局、把這關場地換成 f，回傳每人（隊）場地得分 */
 function game(mode,n,f,setup){globalThis.__NOFIELDS=false;fresh(mode);if(mode==='solo')D({type:'cfgSoloN',v:n});else D({type:'cfgTeams',v:n});D({type:'cfgDone'});
  const k=mode==='solo'?n:n*2;for(let i=0;i<k;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]=f;S.fRev[S.si]=true;S.win=null;S.nullify=null;
- S.teams.forEach(t=>{t.score=5;t.base=0});setup();scorePass();globalThis.__NOFIELDS=true;return S.teams.map(t=>t.fg|0)}
+ S.teams.forEach(t=>{t.score=5;t.base=0});S.taxT='auto';setup();if(S.taxT==='auto')S.taxT=taxLead()/* 這題開始時的分數（測試可以自己指定） */;scorePass();globalThis.__NOFIELDS=true;return S.teams.map(t=>t.fg|0)}
 const others=()=>S.teams.map((_,i)=>i).filter(i=>!(S.solo&&i===S.judge));
 // 1 月老廟
 {const g=game('solo',4,'yue',()=>{S.teams[others()[0]].base=2});ok('月老廟：4 人只有一位答對 +1，主持人也 +1（12-25）',g[others()[0]]===1&&g[S.judge]===1&&g.reduce((a,b)=>a+b,0)===2,g)}
@@ -31,11 +31,16 @@ const others=()=>S.teams.map((_,i)=>i).filter(i=>!(S.solo&&i===S.judge));
 // 6 版本號
 ok('版本號 0.1_n',/^0\.1_\d+$/.test(APP_VER));
 // 國稅局（12-25）：這題開始時最高分的（同分都算）猜錯 −1；主持人不算；醫生擋下；0 分扣不到
-{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=8;S.teams[2].score=3;S.teams[1].base=2});ok('國稅局組隊：最高分兩隊，猜錯的那隊 −1，猜對的不扣，低分的猜錯也不扣',g[0]===-1&&g[1]===0&&g[2]===0,g)}
-{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].score=9;S.teams[o[1]].score=9});ok('國稅局各自為營（12-27）：主持人最高分、沒人猜對 → 主持人 −1，其他人不是最高分不扣',g[S.judge]===-1&&g.filter(x=>x).length===1,g)}
-{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].base=1});ok('國稅局：主持人最高分，有一位玩家猜對（部分分數也算）→ 主持人不扣',g[S.judge]===0,g)}
-{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=9;S.teams[o[0]].score=9;S.teams[o[1]].score=3});const o=others();ok('國稅局：主持人和玩家同分最高、沒人猜對 → 兩個都 −1',g[S.judge]===-1&&g[o[0]]===-1&&g.filter(x=>x).length===2,g)}
-{const g=game('solo',5,'tax',()=>{const o=others();S.teams[o[0]].score=9;S.teams[o[1]].score=9});const o=others();ok('國稅局：最高分的玩家猜錯 −1（同分都扣）',g[o[0]]===-1&&g[o[1]]===-1,g)}
-{const g=game('friend',3,'tax',()=>{S.teams.forEach(t=>t.score=0)});ok('國稅局：大家都 0 分不扣',g.every(x=>x===0),g)}
+{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=5;S.teams[2].score=3});ok('國稅局組隊（12-27）：第一名領先 3 分、猜錯 → −1，其他隊不扣',g[0]===-1&&g[1]===0&&g[2]===0,g)}
+{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=7;S.teams[2].score=3});ok('國稅局：第一名只領先 1 分 → 沒人被查',g.every(x=>x===0),g)}
+{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=8;S.teams[2].score=3});ok('國稅局：同分第一 → 沒人被查',g.every(x=>x===0),g)}
+{const g=game('friend',3,'tax',()=>{S.teams.forEach(t=>t.score=3)});ok('國稅局：大家都 3 分（第一關）不扣',g.every(x=>x===0),g)}
+{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].base=2});ok('國稅局：第一名猜對（部分分數也算）不扣',g[0]===0,g)}
+{const g=game('solo',5,'tax',()=>{S.teams[S.judge].score=20});ok('國稅局各自為營：第一名是主持人、沒人猜對 → 主持人 −1',g[S.judge]===-1&&others().every(i=>g[i]===0),g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[S.judge].score=20;S.teams[o[0]].base=1});ok('國稅局：第一名是主持人，有玩家猜對 → 不扣',g[S.judge]===0,g)}
+{const g=game('solo',5,'tax',()=>{const o=others();S.teams[o[0]].score=9});const o=others();ok('國稅局：第一名是玩家、猜錯 −1，其他人不扣',g[o[0]]===-1&&g.filter(x=>x!==0).length===1,g)}
 {game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].job='doc';S.teams[0].jobOn=true});const r=scorePass();ok('國稅局：醫生擋下 1 分',(S.teams[0].fg|0)===0&&r.dh[0]===1)}
-{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('最高分的玩家')&&fds('tax').includes('如果最高分是主持人')&&!fds('tax').includes('主持人不算'));fresh('friend');ok('組隊說明寫隊伍',fds('tax').includes('最高分的隊伍')&&!fds('tax').includes('主持人'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2)}
+{const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=5;S.taxT=-1});ok('國稅局：照這題開始時（S.taxT）判斷，不是算分當下',g.every(x=>x===0),g)}
+{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('第一名領先 2 分以上')&&fds('tax').includes('沒被猜到'));fresh('friend');ok('組隊說明沒有「沒被猜到」',fds('tax').includes('第一名領先 2 分以上')&&!fds('tax').includes('沒被猜到'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2&&/2 points/.test(FDS_FR.tax[0])&&/2 points/.test(FDS_FR.tax[1]))}
+{fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.fieldsOn=true;S.fieldOf[S.si]='tax';S.fRev[S.si]=true;S.phase='answering';S.teams[0].score=9;S.taxT=taxLead();
+ ok('房主畫面場地標籤寫查誰',fBtn().includes('查 '+tn(0)));S.taxT=-1;ok('沒人被查寫「這題沒有人被查稅」',fBtn().includes('這題沒有人被查稅'));ok('手機場地標籤不寫',!fieldChip().includes('查'))}
