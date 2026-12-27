@@ -282,3 +282,10 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const src=playAnim.toString().slice(playAnim.toString().indexOf("a.k==='jobDoc'"),playAnim.toString().indexOf("a.k==='plus'"));
  ok('醫生動畫：−1 從左飛、針筒從右飛、拖速度線、碎片、打一針字',src.includes('dcm1')&&src.includes('dcsy')&&src.includes('dcln r')&&src.includes('dcln g')&&src.includes('dcsh')&&src.includes("an_jobDocShot"));
  ok('醫生動畫沒有 OK 繃',!src.includes('🩹')&&!src.includes('dcband'));ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot&&I18N.zh.jobdHunterJ&&I18N.fr.jobdHunterJ)}
+// 44 12-27：離開房間要真的讓出座位（房主自己在玩、測試切到機器人畫面）
+{fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});role='host';myName='房主';handleLocal({type:'slJoin'});
+ asPlayer=true;myPid=hostPid();handleLocal({type:'leaveRoom'});
+ ok('房主在玩按離開房間：座位讓出、回房主畫面',!slotOf(hostPid())&&!asPlayer&&S.phase==='lobby');
+ addBot();const b=bots[0];asPlayer=true;myPid=b;botView=b;handleLocal({type:'leaveRoom'});
+ ok('機器人畫面按離開房間：機器人離開座位、從清單移除',!slotOf(b)&&!bots.includes(b)&&!asPlayer&&myPid===hostPid());
+ ok('真人手機：離開房間先送 leaveSlot 再回首頁',/if\(S&&slotOf\(myPid\)\)dispatch\(\{type:'leaveSlot'\}\);setTimeout\(\(\)=>handleLocal\(\{type:'goHome'\}\),150\)/.test(handleLocal.toString()))}
