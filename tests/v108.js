@@ -130,7 +130,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 29 職業改名（12-25）：拿牌的叫政客 🎩、拿分的叫強盜 🗡️、酸民改成獵人 🪤；新動畫；押人提示；遊戲紀錄返回在左上
 {ok('政客＝要牌、強盜＝拿分、獵人',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.icon==='🎩'&&JOBS.robber.icon==='🗡️'&&JOBS.hunter.icon==='🪤');
  ok('法文名稱跟著換',fr.job_pol==='Politicien'&&fr.job_robber==='Bandit'&&fr.job_hunter==='Chasseur');
- ok('動畫文字中法都有',['an_jobPolPls','an_jobHunter','an_jobHunterSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
+ ok('動畫文字中法都有',['an_jobPolSub','an_jobHunter','an_jobHunterSub','an_jobDoc','an_jobDocSub'].every(k=>zh[k]&&fr[k]));
  const bh=n=>{fresh('solo');D({type:'cfgSoloN',v:n});D({type:'cfgDone'});for(let i=0;i<n;i++)addBot();D({type:'start'});bots=[];S.stage=0;return betHint()};
  ok('8 人：押 1 人 +3｜2 人 +2｜3 人 +1',bh(8)==='👉 押 1 人 +3｜2 人 +2｜3 人 +1',bh(8));
  ok('5～7 人：押 1 人 +2｜2 人 +1',bh(6)==='👉 押 1 人 +2｜2 人 +1',bh(6));
@@ -197,3 +197,38 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('房主按鈕和手機「目前在等」都用 jobGoLab',renderStage.toString().includes("btn(jobGoLab(),'jobGo')")&&judgeCtrlHTML.toString().includes("case'jobIntro':x=b(jobGoLab()")&&nextBtnLab.toString().includes("case'jobIntro':s=jobGoLab()"));
  ok('分數走勢記職業（hist.j）',applyScores.toString().includes('j:jok')&&playRace.toString().includes("x.j||[]"));
  ok('預設秒數 20／20／45／45',defaultCfg().times.join()==='20,45,45,20');}
+// 38 12-27：搶奪卡／政客同一個動畫（翻卡卡背、沒有名字框、句子名字有顏色、政客沒有 ±1）；賭徒沒有 999；獵人只顯示被夾的人、捕獸夾會動；音樂收成一列
+{const P=playAnim.toString();
+ ok('政客跟搶奪卡同一段動畫，小偷換成 🤵',P.includes("a.k==='steal'||a.k==='jobPol'")&&P.includes("pol?'🤵':'🦹'")&&!P.includes("}else if(a.k==='jobPol'){"));
+ ok('搶的牌用翻卡卡背（logo）、沒有名字框',P.includes('${LOGO(40)}')&&P.includes('lootc')&&!P.includes('stside'));
+ ok('句子裡的名字用隊伍顏色、政客不寫 +1／−1',P.includes('<b style="color:${TC[i]}">${esc(tn(i))}</b>')&&!P.includes('🃏 +1')&&zh.an_jobPolSub==='{t} 搶走 {o} 1 張牌'&&fr.an_jobPolSub&&!zh.an_jobPolPls);
+ ok('賭徒：沒有 999，名字 +2 用 plnum',!P.includes('>999<')&&P.includes(`<div class="plnum" style="animation-delay:1.6s">\${L('an_jobGamSub'`));
+ ok('獵人：只顯示被夾的那隊、捕獸夾兩排鐵齒',P.includes('class="trap"')&&P.includes('jaw u')&&P.includes('jaw d')&&!/jobHunter[\s\S]{0,400}teamAvs\(a\.team/.test(P)&&zh.an_trapSnap&&fr.an_trapSnap);
+ ok('政客動畫有牌數（牌堆張數）',resolveSteal.toString().includes("k:'jobPol',team:st.by,target:st.to,n:n0"));}
+{fresh('solo');D({type:'custNew',mode:'adv',v:'solo'});ui.wzSub='custEdit';const m=modeStore(),k=S.cfg.cust;
+ let h=custEditHTML();ok('編輯玩法：音樂只有一列「都不放」',(h.match(/data-mode="mus/g)||[]).length===1&&h.includes('data-mode="mus"')&&h.includes('都不放'),h.length);
+ m.c[k].mus={end:{id:'a',nm:'x.mp3'},ok:{id:'b',nm:'y.mp3'}};modeSave(m);h=custEditHTML();ok('有設寫「已設 2 首」',h.includes('已設 2 首'));
+ ui.wzSub='mus';const L2=wizHTML();ok('點進去三列，寫檔名或不放',['mus_end','mus_ok','mus_no'].every(x=>L2.includes(`data-mode="${x}"`))&&L2.includes('x.mp3')&&L2.includes('不放'));
+ ok('音樂文字中法都有',zh.musT&&fr.musT&&zh.musSetN&&fr.musSetN&&zh.musNoneAll&&fr.musNoneAll);}
+// 39 12-27：排序題（題目寫「每個位置對 n 分」）手機點選排順序、程式自動判分
+{const all=[];for(const m in BANKS)BANKS[m].forEach(b=>b.forEach(q=>{if(/每個位置對/.test(q.zh||''))all.push(q)}));
+ ok('題庫裡的排序題都認得出選項',all.length>=20&&all.every(q=>{const r=rankOf(q);return r&&r.zh.length>=3&&r.per===1}),all.filter(q=>!rankOf(q)).map(q=>q.zh));
+ ok('法文選項也認得（數量一樣）',all.filter(q=>q.fr).every(q=>{const r=rankOf(q);return !r.fr||r.fr.length===r.zh.length}));
+ const r=rankOf({each:true,max:3,zh:'把「火鍋、燒肉、拉麵」照被猜者喜歡的程度排好（每個位置對 1 分）'});
+ ok('答案寫成「① 火鍋 ② 拉麵 ③ 燒肉」',rankTxt(r,[0,2,1])==='① 火鍋 ② 拉麵 ③ 燒肉');
+ ok('比對每個位置',rankHit(r,'① 火鍋 ② 拉麵 ③ 燒肉','① 火鍋 ② 燒肉 ③ 拉麵')===1&&rankHit(r,'① 火鍋 ② 拉麵 ③ 燒肉','① 火鍋 ② 拉麵 ③ 燒肉')===3&&rankHit(r,'亂寫','① 火鍋 ② 拉麵 ③ 燒肉')===0);
+ ok('自己寫的題目照格式也算排序題',!!rankOf({each:true,max:4,zh:'請依「A、B、C、D」排序（每個位置對 1 分）'})&&!rankOf({each:true,max:3,zh:'被猜者喜歡什麼？'}));}
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ S.stage=1;S.q=0;S.phase='answering';let Q=null;for(const q of BANKS.solo[1])if(rankOf(q))Q=q;S.pool[1][S.q]=Q;const J=S.teams[S.judge];const o=S.teams.map((_,i)=>i).filter(i=>i!==S.judge);
+ const r=rankOf(Q);S.answers={};S.answers[J.pa]=rankTxt(r,[0,1,2]);S.answers[S.teams[o[0]].pa]=rankTxt(r,[0,1,2]);S.answers[S.teams[o[1]].pa]=rankTxt(r,[0,2,1]);S.answers[S.teams[o[2]].pa]=rankTxt(r,[2,0,1]);S.jready=true;
+ const sv=[asPlayer,myPid];asPlayer=true;myPid=S.teams[o[0]].pa;ui.rkKey=null;const ph=answerHTML();
+ ok('手機作答：橫排點選、沒有打字框',ph.includes('rkpick')&&!ph.includes('ansIn')&&(ph.match(/data-act="rankTap"/g)||[]).length===3,ph.slice(0,300));
+ ok('已經答過的順序會留著',ui.rk.join()==='0,1,2');asPlayer=sv[0];myPid=sv[1];
+ S.phase='reveal';const az=autoScored();
+ ok('自動判分：全對 3、對 1 個 1、全錯 0',az.rank&&az.base(o[0])&&az.pts(o[0])===3&&az.pts(o[1])===1&&az.pts(o[2])===0,[az.pts(o[0]),az.pts(o[1]),az.pts(o[2])]);
+ ok('主持人不算',!az.base(S.judge));
+ ok('不用主持人判（沒有待判）',unjudged().length===0,unjudged());
+ delete S.answers[S.teams[o[2]].pa];ok('沒作答的自動 0 分',autoScored().base(o[2])&&autoScored().pts(o[2])===0);
+ ok('判分文字中法都有',zh.rankAuto&&fr.rankAuto&&zh.rankHint&&fr.rankHint&&zh.rankAll&&fr.rankAll);
+ ok('沒排完不能送出（三個「寫好了」都有擋）',['ansDoneBtn','gDoneBtn','judgeDoneBtn'].every(c=>new RegExp("case'"+c+"'[^\\n]*rankAll").test(handleLocal.toString())));
+ ok('機器人排序題也照格式答',(()=>{const t=botWord();return !!rankParse(r,t)})());}

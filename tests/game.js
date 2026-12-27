@@ -28,7 +28,7 @@ function game(lang,nTeams,mode,disableHard){
   if(!PK(S.stage)){S.teams.forEach((t,i)=>{if(t.pb)D({type:'written',pid:t.pb,text:R()<.7?'被猜'+i:''},true)});if(!jReady())D({type:'gTimeout'});P.forEach((pid,k)=>{if(R()<.75)D({type:'answer',pid,text:'答案'+k},true)});anyAns+=S.ansFrom.length;
    // leak check: each phone only sees its own
    P.forEach(pid=>{const a=stateFor(pid).answers;for(const k in a)if(k!==pid)leak=true});
-   const ph=view(S.teams[0].pa);if(!ph.includes('ansIn'))throw 'no answer box';}
+   const ph=view(S.teams[0].pa);if(!ph.includes('ansIn')&&!ph.includes('rkpick'))throw 'no answer box';}
   else{const ph=view(P[0]);if(ph.includes('ansIn'))throw 'answer box in easy'}
   D({type:'endAnswer'});
   if(!PK(S.stage)&&S.ansFrom.length){D({type:'revealNext'});revealed++;const first=ansOrder().find(id=>S.ansFrom.includes(id));
