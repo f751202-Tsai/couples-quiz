@@ -289,3 +289,12 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  addBot();const b=bots[0];asPlayer=true;myPid=b;botView=b;handleLocal({type:'leaveRoom'});
  ok('機器人畫面按離開房間：機器人離開座位、從清單移除',!slotOf(b)&&!bots.includes(b)&&!asPlayer&&myPid===hostPid());
  ok('真人手機：離開房間先送 leaveSlot 再回首頁',/if\(S&&slotOf\(myPid\)\)dispatch\(\{type:'leaveSlot'\}\);setTimeout\(\(\)=>handleLocal\(\{type:'goHome'\}\),150\)/.test(handleLocal.toString()))}
+// 45 12-27：本題得分的懲罰卡（畫的圖）不能變亂碼；紀錄是純文字；排名名字不再逐字斷行
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ S.settle={it:S.teams.map(()=>[{c:'punish',d:-1},{j:'hunter',d:-1}])};const h=settleHTML();
+ ok('本題得分：懲罰卡、獵人圖示是圖不是文字',!/&lt;(svg|span)/.test(h)&&/<svg/.test(h),h.slice(0,80));
+ ok('手機本題得分也一樣',!/&lt;(svg|span)/.test(settleHTML(0)));
+ const t=settleTag(0);ok('紀錄的分數說明是純文字（沒有標籤）',!/[<>]/.test(t)&&t.includes(cn('punish')),t);
+ ok('舊紀錄有標籤也清掉',!/&lt;/.test(logListHTML([{k:'score',d:{l:[['a',1,2,'（<svg class="ico"><path/></svg>懲罰卡 −1）']]}}])));
+ ok('排名名字不逐字斷行（拿掉 overflow-wrap:anywhere，名字用 …）',/\.rnn\{[^}]*text-overflow:ellipsis/.test(SRC)&&!/\.rn\{[^}]*overflow-wrap:anywhere/.test(SRC));
+ ok('自動跑有亂碼檢查',typeof lrEscChk==='function'&&LR_ESC.test('&lt;svg class'))}

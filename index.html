@@ -379,7 +379,8 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 .pcard{position:relative}.gwhy{position:absolute;left:4px;right:4px;bottom:6px;background:#2a1033;color:#ffd36b;border-radius:8px;font-size:11px;padding:3px 4px;text-align:center;line-height:1.25}
 .alist-row.jrow .aline{background:#fff1c7}.alist-row.judging{outline:2px dashed #ffc74d;outline-offset:4px;border-radius:6px}.jnow{color:#ffc74d;font-weight:900;animation:kbob .5s ease-in-out infinite alternate;display:inline-block}
 .rankbox{margin-top:12px;text-align:left}.rankbox h3{margin:4px 0 8px}.rankbox .jord{margin-top:0}/* 手機分數頁：主持人順序標題和清單的距離跟目前排名一樣 */.rkrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-left:5px solid var(--c);background:rgba(255,255,255,.06);border-radius:8px;margin-bottom:6px}.rkrow.me{background:rgba(255,199,77,.16)}
-.rkrow.rkhead{background:none;border-left-color:transparent;padding-top:0;padding-bottom:0;margin-bottom:2px}.rkrow.rkhead small{font-weight:400;font-size:13px;color:#e3cfee}.rk{width:1.4em;font-weight:900;text-align:center}.rn{flex:1;min-width:0;overflow-wrap:anywhere}/* 長名字換行，分數不被擠出畫面 */.rg{font-weight:900;min-width:2.6em;text-align:right}.rg.up{color:#7dffb0}.rg.down{color:#ff7d7d}.rs{font-weight:900;font-size:1.2em;min-width:2em;text-align:right}
+.rkrow.rkhead{background:none;border-left-color:transparent;padding-top:0;padding-bottom:0;margin-bottom:2px}.rkrow.rkhead small{font-weight:400;font-size:13px;color:#e3cfee}.rk{width:1.4em;font-weight:900;text-align:center}.rn{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.rnn{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rn .jtag{margin-left:0;white-space:nowrap}/* 12-27：窄手機、字放大時名字不再一字一行；放不下用「…」，主持人標籤換到下一行 */
+.rnn{flex:0 1 auto;min-width:3em}.rkrow .rg{min-width:2em}.rkrow .rs{flex:none}@media (max-width:360px){.rkrow{gap:4px;padding:6px 6px 6px 4px}.rkrow .rk{width:1em}.rkrow .rg{min-width:1.6em}.rkrow .av{--s:24px!important}}@media (max-width:290px){.rkrow .av{display:none}}/* 太窄時拿掉頭像，名字優先 *//* 長名字換行，分數不被擠出畫面 */.rg{font-weight:900;min-width:2.6em;text-align:right}.rg.up{color:#7dffb0}.rg.down{color:#ff7d7d}.rs{font-weight:900;font-size:1.2em;min-width:2em;text-align:right}
 #testbar{position:relative;margin:4px 8px;width:auto;max-width:98vw;flex-wrap:wrap;z-index:10000;background:#2a1033;border:2px solid #7dffb0;border-radius:999px;padding:3px 8px;display:flex;gap:6px;align-items:center;font-size:12px;box-shadow:0 4px 18px #0008}#testbar select{font-size:13px;padding:0 6px;border-radius:8px}
 /* 測試列只佔一行：按鈕一樣高，「自動跑」在最右邊 */
 #testbar{flex-wrap:nowrap}#testbar button,#testbar select{height:30px;min-height:0;padding:0 10px;font-size:13px;line-height:1;margin-top:0;width:auto}
@@ -2096,7 +2097,8 @@ function resolveSteal(card){
 /* 🎩 政客猜對：照座位一個一個要牌（炸彈要傳的話先傳完） */
 function polNext(){if(S.bpass||S.steal)return;const q=S.polQ||[];while(q.length){const [i,o]=q.shift();const T=S.teams[o];if(!T||!S.teams[i])continue;if(!T.hand.length){glog('jobNoEff',{t:tn(i),j:'pol',why:L('jneNoHand')});continue}S.steal={by:i,to:o,free:T.hand.slice(),job:1};S.wleft=15000;return}S.polQ=null}
 /* 紀錄裡的得分說明：跟「本題得分」一樣的逐項原因，照結算順序（答案 → 場地 → 卡片 → 出卡時間的加分卡） */
-function settleTag(i){const it=settleItems(i,true);return it.length?'（'+it.map(([l,d])=>l+(d===''?'':' '+sgn(d))).join('、')+'）':''}
+const noTag=h=>String(h==null?'':h).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();/* 純文字的地方（紀錄）：畫的圖示拿掉（12-27 亂碼） */
+function settleTag(i){const it=settleItems(i,true);return it.length?'（'+it.map(([l,d])=>noTag(l)+(d===''?'':' '+sgn(d))).join('、')+'）':''}
 /* 場地的過程也寫進紀錄：逆轉之丘、月老廟、競標場 */
 function fieldLogs(f){
  if(f==='bid')glog('bid',{l:bidWinners().map(r=>[tn(r[0]),Math.round(r[1]/100)])});/* 費時用 0.1 秒為單位存 */
@@ -2713,7 +2715,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_36';let verBad=false;
+const APP_VER='0.1_37';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3280,7 +3282,7 @@ return o}
 const segs=(s,re=/(・| · )/)=>{const p=String(s).split(re),o=[];for(let k=0;k<p.length;k+=2)o.push(`<span style="display:inline-block">${p[k]}${p[k+1]||''}</span>`);return o.join('')};
 const sgn=d=>typeof d!=='number'?d:d<0?'−'+(-d):'+'+d;
 /* 本題得分：總分最明顯，下面小字是逐項原因（照結算順序；加分卡答錯回手寫一行） */
-function settleHTML(only){if(!S.settle)return'';const ln=([l,d])=>esc(l)+(d===''?'':' '+sgn(d));
+function settleHTML(only){if(!S.settle)return'';const ln=([l,d])=>l+(d===''?'':' '+sgn(d));/* l 是程式產生的 HTML（卡片／職業可能是畫的圖），不能再 esc，不然圖變成亂碼（12-27） */
  if(only!=null){const it=settleItems(only);return it.length?`<div class="muted small">${it.map(x=>`<div>${ln(x)}</div>`).join('')}</div>`:''}
  const g2=NT()>5;/* 每列右邊：這題 +n，後面小字「→ 共 n 分」；說明接在名字右邊用「・」連成一行（12-25 使用者決定），放不下換行時對齊說明開頭；只收緊上下空白和行距，人多也盡量一頁看完（真的放不下可以往下捲，下面有玩家框墊著，最後一列捲得到按鈕上面） *//* 超過 5 人：左右兩欄、由上往下排（跟答案畫面一樣），8 人也一頁看完 */return `<div class="qlist${g2?' rgrid2':''}" style="width:100%;max-width:${g2?'min(1600px,96vw)':'980px'};--r:${Math.ceil(NT()/2)}">${S.teams.map((t,i)=>{const it=settleItems(i);return `<div class="rrow" style="--c:${TC[i]};animation:up .4s ${i*.25}s both;padding-top:8px;padding-bottom:8px"><b style="display:flex;align-items:baseline;gap:.8em;min-width:0"><span style="flex:none">${esc(tn(i))}</span>${it.length?`<small class="muted" style="flex:1;min-width:0;font-size:.55em;font-weight:400;line-height:1.3">${it.map(x=>`<span style="display:inline-block">${ln(x)}</span>`).join('・')}</small>`:''}</b><span style="white-space:nowrap">${sgn(t.gained||0)} <small class="muted" style="font-size:.55em;font-weight:400">${L('ptsTotal',{v:t.score})}</small></span></div>`}).join('')}</div>`}
 /* ===== 📖 規則頁 ===== */
@@ -3407,7 +3409,7 @@ function teamCardHTML(i,ro){
 /* 選對象（搶奪卡、炸彈卡、政客、強盜、獵人）：跟分數頁排名一樣的列（名次、頭像、名字、主持人、職業、手牌、分數），照名次排；整列是按鈕，不能選的變灰不隱藏（12-25 使用者決定） */
 function tgtRank(i,okj,attr){const r=rankList(),hc=S.cardsOn,hj=S.jobsOn;
  return `<div class="rankbox" style="margin-top:0"><div class="rkrow rkhead"><span class="rn"></span>${hj?`<span class="rg"><small>${L('rkJob')}</small></span>`:''}${hc?`<span class="rg"><small>${L('rkHand')}</small></span>`:''}<span class="rs"><small>${L('tabScore')}</small></span></div>${r.filter(x=>x.i!==i).map(x=>{const ok=okj(x.i);
-  return `<button class="rkrow" style="--c:${TC[x.i]};width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px;${ok?'':'opacity:.4'}" ${attr(x.i)} ${ok?'':'disabled'}><span class="rk">${x.rk}</span>${avatarHTML(pav(x.t.pa),28)}<b class="rn">${esc(tn(x.i))}${S.solo&&x.i===S.judge?` <span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?jobPic(x.t.job):''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></button>`}).join('')}</div>`}
+  return `<button class="rkrow" style="--c:${TC[x.i]};width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px;${ok?'':'opacity:.4'}" ${attr(x.i)} ${ok?'':'disabled'}><span class="rk">${x.rk}</span>${avatarHTML(pav(x.t.pa),28)}<b class="rn"><span class="rnn">${esc(tn(x.i))}</span>${S.solo&&x.i===S.judge?`<span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?jobPic(x.t.job):''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></button>`}).join('')}</div>`}
 function targetChooser(i,c,small,act){
  const opts=S.teams.map((_,j)=>j).filter(j=>j!==i&&S.teams[j].hand.length);
  const q='stealWhich';
@@ -4111,7 +4113,7 @@ function logListHTML(G){let lastQ=-1;G.forEach((e,k)=>{if(e.k==='q')lastQ=k});
   case'bombSteal':return `<div>${L('lgBombSteal',{t:esc(d.t),x:bombXs(d.x|0)})}</div>`;
   case'bombSushi':return `<div>${L('lgBombSushi',{a:esc(d.a),b:esc(d.b),x:bombXs(d.x|0)})}</div>`;
   case'bombEnd':return `<div>${L('lgBombEnd',{t:esc(d.t),x:bombXs(d.x|0)})}</div>`;
-  case'score':return `<div>🧮 ${L('lgScore')}<ul>${(d.l||[]).map(r=>`<li><b>${esc(r[0])}</b> ${r[1]>0?'+'+r[1]:r[1]<0?'−'+(-r[1]):'±0'} ${esc(r[3]||'')} → ${r[2]}</li>`).join('')}</ul></div>`;
+  case'score':return `<div>🧮 ${L('lgScore')}<ul>${(d.l||[]).map(r=>`<li><b>${esc(r[0])}</b> ${r[1]>0?'+'+r[1]:r[1]<0?'−'+(-r[1]):'±0'} ${esc(noTag(r[3]||''))} → ${r[2]}</li>`).join('')}</ul></div>`;
   default:return''}};
  return `<div class="lglist">${G.map((e,k)=>k===lastQ?`<div id="lgcur" style="padding:0;border:0"></div>${line(e)}`:line(e)).join('')}</div>`}
 /* 🃏 暗選（房主畫面）：選卡中寫提示和倒數；翻牌時把蓋著的牌照處理順序排成一排 */
@@ -4158,7 +4160,7 @@ function busyHTML(){if(!S)return'';
  if(bwPend()){const tm=' <span class="wtimer"></span>';if(S.bpass&&S.teams[S.bpass.t])return `<div class="busy">${L('bwBomb',{t:esc(tn(S.bpass.t))})}${tm}</div>`}return''}
 function rankHTML(){const r=rankList(),hc=S.cardsOn,hj=S.jobsOn;/* 右邊欄：職業圖示（有開職業才有）、手牌數（這場有卡片才有）、分數；欄名寫一次在最上面 */
  return `<div class="rankbox"><h3>${L('rankTitle')}</h3><div class="rkrow rkhead"><span class="rn"></span>${hj?`<span class="rg"><small>${L('rkJob')}</small></span>`:''}${hc?`<span class="rg"><small>${L('rkHand')}</small></span>`:''}<span class="rs"><small>${L('tabScore')}</small></span></div>${r.map((x,k)=>{const rk=x.rk;
-  return `<div class="rkrow ${x.i===me?'me':''}" style="--c:${TC[x.i]}"><span class="rk">${rk}</span>${pfn(S.solo?x.t.pa:null,avatarHTML(pav(x.t.pa),28))}<b class="rn">${pfn(S.solo?x.t.pa:null,esc(tn(x.i)))}${S.solo&&x.i===S.judge?` <span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?jobPic(x.t.job):''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></div>`}).join('')}${hj?`<div style="text-align:right;margin-top:6px"><button class="ilink" data-act="jobInfo">${L('jobInfoLink')}</button></div>`:''}</div>`}
+  return `<div class="rkrow ${x.i===me?'me':''}" style="--c:${TC[x.i]}"><span class="rk">${rk}</span>${pfn(S.solo?x.t.pa:null,avatarHTML(pav(x.t.pa),28))}<b class="rn"><span class="rnn">${pfn(S.solo?x.t.pa:null,esc(tn(x.i)))}</span>${S.solo&&x.i===S.judge?`<span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?jobPic(x.t.job):''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></div>`}).join('')}${hj?`<div style="text-align:right;margin-top:6px"><button class="ilink" data-act="jobInfo">${L('jobInfoLink')}</button></div>`:''}</div>`}
 const jobInfoModal=()=>ui.jobInfo?`<div class="modal" style="z-index:76;align-items:center"><div class="sheet"><h2>🎭 ${L('jobsT')}</h2><div class="qlist">${JOB_KEYS.map(j=>`<div class="qrow"><span><b>${jl(j)}</b><small>${esc(jsTxt(j))}</small></span></div>`).join('')}</div><button class="big full stickbtn" data-act="jobInfoClose">${L('closeBtn')}</button></div></div>`:'';
 function soloProgHTML(){const J=S.teams[S.judge];if(!J)return'';const jd=jReady(),n=answerers().filter(p=>(S.done2||[]).includes(p)).length;
  const D=S.done2||[];return `<div class="hint">${jd?L('soloJDone2',{n:esc(tn(S.judge))}):L('soloJWait',{n:esc(tn(S.judge))})}</div>${jd?`<div class="gprog">${S.teams.map((t,i)=>i===S.judge?'':`<span class="gchip" style="--c:${TC[i]}">${D.includes(t.pa)?'✅':'⏳'} ${esc(tn(i))}</span>`).join('')}</div>`:''}`}
@@ -4336,11 +4338,18 @@ function lrJobTgtChk(){const A=S.rev&&S.rev.ask;if(!A||A.c!=='job')return;const 
  const shown=S.teams.map((_,j)=>{const m=H.match(new RegExp('<button[^>]*data-target="'+j+'"[^>]*>'));return !!m&&!/\bdisabled\b/.test(m[0])});
  if(JSON.stringify(rule)!==JSON.stringify(shown))lrIssue('職業選對象：能點／不能點跟規則不同',`${jn(J)}（${tn(i)}）畫面 ${shown.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}｜規則 ${rule.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}`);
  LR.g.tgtN=(LR.g.tgtN|0)+1}
-function lrCapture(){const g=LR.g;try{lrJobTgtChk()}catch(e){lrIssue('程式錯誤（檢查職業對象）',String(e).slice(0,200))}
+function lrCapture(){const g=LR.g;try{lrJobTgtChk()}catch(e){lrIssue('程式錯誤（檢查職業對象）',String(e).slice(0,200))}try{lrEscChk()}catch(e){lrIssue('程式錯誤（檢查亂碼）',String(e).slice(0,200))}
  if(S.anim&&S.anim.id!==lastAnimId){const ks=[];let x=S.anim;while(x){ks.push(x.k);g.anims[x.k]=(g.anims[x.k]|0)+1;x=x.then}lastAnimId=S.anim.id;lrLine(`🎬 動畫：${ks.join(' → ')}`);g.animSeen=true;ks.forEach(k=>(g.qa=g.qa||new Set()).add(k));
   if(g.needFieldAnim){const need=LR_FIELD_ANIM[g.needFieldAnim.f];if(ks.some(k=>need.includes(k)))g.needFieldAnim=null}}
  if(S.event&&S.event.id!==lastEventId){lastEventId=S.event.id;try{lrLine(`💬 提示：${lrTxt(evText(S.event))}`)}catch(e){}}
  const nl=(S.log||[]).length;if(nl<LR.logN)LR.logN=0;if(nl>LR.logN){for(const e of S.log.slice(LR.logN)){try{const t=lrTxt(logListHTML([e]));if(t)lrLine(`📜 紀錄：${t}`)}catch(err){}}}LR.logN=nl}
+/* 亂碼檢查（12-27）：每換一個畫面，房主畫面和每支手機各畫一次，圖示的 HTML 被當成文字印出來（&lt;svg…）就記問題 */
+let lrEscK='';const LR_ESC=/&lt;\/?(svg|path|span|div|rect|circle|ellipse|g|b|i|small|br)\b/;
+function lrEscChk(){const k=[S.phase,S.qNum,S.win&&S.win.kind,S.rev?1:0,S.jShown?1:0].join('|');if(k===lrEscK)return;lrEscK=k;
+ const keep={S,role,myPid,me,asPlayer,botView},prev=app.innerHTML,hit=(who,h)=>{const m=String(h).match(LR_ESC);if(m){const at=h.indexOf(m[0]);lrIssue('畫面有亂碼（HTML 被當成文字）',`${who}｜${S.phase}｜…${lrTxt(h.slice(Math.max(0,at-80),at+60))}…`)}};
+ try{role='host';asPlayer=false;renderStage(false);hit('房主畫面',app.innerHTML);hit('紀錄',logListHTML(S.log||[]));hit('規則頁',rulesHTML());hit('目前排名',rankHTML());
+  for(const t of keep.S.teams)for(const pid of [t.pa,t.pb].filter(Boolean)){S=cleanState(JSON.parse(JSON.stringify(stateFor.call(null,pid))))||keep.S;role='client';myPid=pid;renderClient();hit('手機 '+pname(pid),app.innerHTML);S=keep.S}}
+ finally{S=keep.S;role=keep.role;myPid=keep.myPid;me=keep.me;asPlayer=keep.asPlayer;botView=keep.botView;app.innerHTML=prev}}
 function lrHostDrive(){const ph=S.phase,D=a=>(!LR&&FX_STEP.includes(a.type)&&fxBusy())?false:dispatch(a);
  if(S.solo)return;
  if(ph==='topic')return D({type:'topicPick',mode:Math.random()<.5?'a':'b'});
