@@ -178,10 +178,11 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  {const c=cleanState(JSON.parse(JSON.stringify(S)));ok('存檔（重新整理）保留擋下分數',c&&c.settle&&c.settle.it[1][0].b===3&&c.teams[1].docHit===3,c&&c.settle&&c.settle.it[1]);}}
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];
  S.phase='reveal';S.jShown=true;S.judged={};const J=S.judge;
- const sv=[asPlayer,myPid];asPlayer=true;myPid=S.teams[J].pa;const ph=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
- ok('手機：待判超過 3 人只寫「還有 n 人」',/還有 \d 人/.test(ph)&&!/待判/.test(ph),ph);
+ const sv=[asPlayer,myPid],O=S.teams[(J+1)%S.teams.length].pa;asPlayer=true;myPid=S.teams[J].pa;const pj=soloWaitHTML();myPid=O;const ph=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
+ ok('主持人自己的手機不寫等自己判分（12-27）',pj==='',pj);
+ ok('其他玩家手機：待判超過 3 人只寫「還有 n 人」',/還有 \d 人/.test(ph)&&!/待判/.test(ph),ph);
  ok('待判名單只在手機（房主畫面不用）',!render.toString().includes('soloWaitHTML()')&&renderClient.toString().includes('soloWaitHTML()'));
- S.judged={};S.teams.forEach((t,i)=>{if(i!==J&&i>2)S.judged[i]=1});asPlayer=true;myPid=S.teams[J].pa;const p3=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
+ S.judged={};S.teams.forEach((t,i)=>{if(i!==J&&i>2)S.judged[i]=1});asPlayer=true;myPid=O;const p3=soloWaitHTML();asPlayer=sv[0];myPid=sv[1];
  ok('3 人以內照舊列名字',/待判/.test(p3),p3);}
 {const xs=[];for(const m in BANKS)BANKS[m].forEach(b=>b.forEach(q=>{if(q.id==='X-2061')xs.push(q)}));
  ok('X-2061 答對 1 個 2 分，最多 6 分',xs.length===2&&xs.every(q=>q.each&&q.unit===2&&q.max===6&&!q.multi&&q.fr&&q.me),xs.length);}
@@ -298,3 +299,8 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('舊紀錄有標籤也清掉',!/&lt;/.test(logListHTML([{k:'score',d:{l:[['a',1,2,'（<svg class="ico"><path/></svg>懲罰卡 −1）']]}}])));
  ok('排名名字不逐字斷行（拿掉 overflow-wrap:anywhere，名字用 …）',/\.rnn\{[^}]*text-overflow:ellipsis/.test(SRC)&&!/\.rn\{[^}]*overflow-wrap:anywhere/.test(SRC));
  ok('自動跑有亂碼檢查',typeof lrEscChk==='function'&&LR_ESC.test('&lt;svg class'))}
+// 46 12-27：小手機多看一點：主持人手機不寫「等自己判分」、矮畫面底部壓扁、底部不透明
+{ok('主持人手機判分時不寫等自己',/if\(S\.teams\[J\]&&S\.teams\[J\]\.pa===myPid\)return'';/.test(soloWaitHTML.toString()));
+ ok('矮畫面（700 以下）底部分頁、按鈕壓扁',/@media \(max-height:700px\)\{\/\*[^*]*\*\/\s*\.stabs\{/.test(SRC));
+ ok('底部不透明',/\.foot\{position:sticky;bottom:0;z-index:6;margin-top:auto;background:#1a0e26;/.test(SRC));
+ ok('題號列沒有空的欄位',!/<span class="sinfo">\$\{!PK/.test(SRC))}
