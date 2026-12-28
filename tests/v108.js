@@ -369,3 +369,9 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('舊 ID 取消的題：換成新 ID 還是沒勾',!u.sel[ix('N-2092')]&&!u.sel[ix('N-3056')]&&u.sel[ix('N-2093')]);
  ok('舊 ID 的 ⭐：換成新 ID 還在',u.star.includes(ix('N-3051')));
  const v=stUnpack('couple',0,{off:['N-0001'],star:[]},()=>true);ok('情侶的 N-0001 不受影響',!v.sel[BANKS.couple[0].findIndex(q=>q.id==='N-0001')])}
+// 54 12-28：各自為營法文主詞是 le juge（陽性）：不能有 -t-elle、de le juge 等陰性／錯誤寫法（X-3013 的 elle 是牛）
+{const bad=[];BANKS.solo.forEach(b=>b.forEach(q=>{const t=q.fr||'';if(q.id!=='X-3013'&&/juge/.test(t)&&/-elle\b|\belle\b|\bde le juge|(^|\s)[àÀ] le juge/.test(t))bad.push(q.id)}));
+ ok('各自為營法文沒有陰性代名詞',!bad.length,bad.slice(0,5));
+ const g=(s,id)=>BANKS.solo[s].find(q=>q.id===id).fr;
+ ok('抽查：H-2030 -t-il、X-3017 du juge／selon lui、E-0072 nu、E-0085 S\'il',/lave-t-il/.test(g(1,'H-2030'))&&/vie du juge.*selon lui/.test(g(2,'X-3017'))&&/dort-il nu/.test(g(3,'E-0072'))&&/^S'il trouvait/.test(g(3,'E-0085')));
+ ok('牛那題不改、組隊版照舊陰性',/que dit-elle/.test(g(2,'X-3013'))&&/lave-t-elle/.test(BANKS.friend[1].find(q=>q.id==='H-2030').fr))}
