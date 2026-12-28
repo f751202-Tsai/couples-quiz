@@ -357,3 +357,8 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 {const f=(m,id)=>BANKS[m][0].filter(q=>q.id===id&&!q.gone);
  ok('朋友、各自為營各一題 N-3051（私密、歡樂、有法文）',['friend','solo'].every(m=>f(m,'N-3051').length===1&&f(m,'N-3051')[0].tag==='私密'&&f(m,'N-3051')[0].adv&&f(m,'N-3051')[0].fr));
  ok('各自為營不會有兩題大便題、N-1003 只剩情侶',BANKS.solo[0].filter(q=>!q.gone&&/大便/.test(q.zh)).length===1&&!f('solo','N-1003').length&&f('couple','N-1003').length===1)}
+// 52 12-28：情侶＋各自為營的 4 題朋友也出：朋友、各自為營用新 ID，舊 ID 只剩情侶
+{const f=(m,id)=>BANKS[m][0].filter(q=>q.id===id&&!q.gone),MV=[['N-0001','N-2092'],['N-0003','N-2093'],['N-0006','N-2094'],['N-1004','N-3056']];
+ ok('朋友、各自為營各一題新 ID（有法文）',MV.every(([o,n])=>['friend','solo'].every(m=>f(m,n).length===1&&f(m,n)[0].fr)));
+ ok('舊 ID 只剩情侶',MV.every(([o,n])=>f('couple',o).length===1&&!f('solo',o).length&&!f('friend',o).length));
+ ok('題目一樣、標籤一樣、睡姿是歡樂題',MV.every(([o,n])=>f('friend',n)[0].zh===f('couple',o)[0].zh&&f('friend',n)[0].tag===f('couple',o)[0].tag&&f('solo',n)[0].tag===f('couple',o)[0].tag)&&f('friend','N-3056')[0].adv&&f('solo','N-3056')[0].adv)}
