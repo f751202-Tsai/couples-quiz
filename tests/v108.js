@@ -362,3 +362,10 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('朋友、各自為營各一題新 ID（有法文）',MV.every(([o,n])=>['friend','solo'].every(m=>f(m,n).length===1&&f(m,n)[0].fr)));
  ok('舊 ID 只剩情侶',MV.every(([o,n])=>f('couple',o).length===1&&!f('solo',o).length&&!f('friend',o).length));
  ok('題目一樣、標籤一樣、睡姿是歡樂題',MV.every(([o,n])=>f('friend',n)[0].zh===f('couple',o)[0].zh&&f('friend',n)[0].tag===f('couple',o)[0].tag&&f('solo',n)[0].tag===f('couple',o)[0].tag)&&f('friend','N-3056')[0].adv&&f('solo','N-3056')[0].adv)}
+// 53 12-28：N-2059 朋友也出；各自為營改過 ID 的題目，舊玩法的勾選和 ⭐ 照舊
+{const f=(m,id)=>BANKS[m][0].filter(q=>q.id===id&&!q.gone);
+ ok('N-2059：朋友、各自為營各一題，情侶沒有',f('friend','N-2059').length===1&&f('solo','N-2059').length===1&&!f('couple','N-2059').length&&f('friend','N-2059')[0].fr);
+ const B=BANKS.solo[0],ix=id=>B.findIndex(q=>q.id===id),u=stUnpack('solo',0,{off:['N-0001','N-1004'],star:['N-1003']},()=>true);
+ ok('舊 ID 取消的題：換成新 ID 還是沒勾',!u.sel[ix('N-2092')]&&!u.sel[ix('N-3056')]&&u.sel[ix('N-2093')]);
+ ok('舊 ID 的 ⭐：換成新 ID 還在',u.star.includes(ix('N-3051')));
+ const v=stUnpack('couple',0,{off:['N-0001'],star:[]},()=>true);ok('情侶的 N-0001 不受影響',!v.sel[BANKS.couple[0].findIndex(q=>q.id==='N-0001')])}
