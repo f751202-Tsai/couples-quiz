@@ -313,7 +313,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('各自為營：職業圖示和分數在同一列',/<div class="hrow">[^]*?小明[^]*?<span class="rg">[^]*?<span class="hsc">5/.test(H));
  ok('組隊：隊名列有職業圖示',/<div class="hrow"><b[^>]*>🏆 小明<\/b><span class="rg">/.test(T));
  ok('以前的紀錄沒有職業：不顯示圖示',(H.match(/class="rg"/g)||[]).length===1);
- ok('存紀錄時記職業',saveHist.toString().includes("j:S.jobsOn&&JOBS[t.job]?t.job:''"))}
+ ok('存紀錄時記職業',histRec.toString().includes("j:S.jobsOn&&JOBS[t.job]?t.job:''")&&saveHist.toString().includes('histRec()'))}
 // 48 12-28：雲端藍字：節日題拿掉、誰會贏組隊不出、大學專題、七龍珠和大學專題選人不列主持人
 {const at=(m,id)=>BANKS[m][0].find(q=>q.id===id);
  ok('情人節、清明節朋友組隊不出（12-28 第二批：聖誕、情人節回到各自為營，見 50）',at('friend','N-3035').gone&&at('friend','N-3034').gone);
@@ -375,3 +375,18 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const g=(s,id)=>BANKS.solo[s].find(q=>q.id===id).fr;
  ok('抽查：H-2030 -t-il、X-3017 du juge／selon lui、E-0072 nu、E-0085 S\'il',/lave-t-il/.test(g(1,'H-2030'))&&/vie du juge.*selon lui/.test(g(2,'X-3017'))&&/dort-il nu/.test(g(3,'E-0072'))&&/^S'il trouvait/.test(g(3,'E-0085')));
  ok('牛那題不改、組隊版照舊陰性',/que dit-elle/.test(g(2,'X-3013'))&&/lave-t-elle/.test(BANKS.friend[1].find(q=>q.id==='H-2030').fr))}
+// 55 12-28：📸 存成圖片：紀錄整理成每題（題目、答案、得分和原因、卡片／場地結果）；名字寫遊戲暱稱；遊戲結束時紀錄頁有按鈕
+{fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
+ S.teams.forEach((t,i)=>{const p=S.players.find(x=>x.id===t.pa);if(p)p.name=['炸雞','小美','阿華','大頭'][i]});
+ S.log=[{k:'stage',q:1,s:3,d:{x:'簡單題'}},{k:'field',q:1,s:3,d:{ic:'⛩️',x:'月老廟'}},{k:'q',q:1,s:3,d:{x:'舊題目'}},{k:'swap',q:1,s:3,d:{o:'舊題目',x:'炸雞喜歡貓嗎？'}},
+  {k:'card',q:1,s:3,d:{t:'小美',c:'double'}},{k:'ans',q:1,s:3,d:{l:[['小美','喜歡'],[L('judgeShort2')+' 炸雞','喜歡']]}},
+  {k:'score',q:1,s:3,d:{l:[['小美',2,5,'（答案得分 +1、✨ 雙倍卡 +1）'],['炸雞',1,4,'（有玩家猜對 +1）']]}},{k:'rev',q:1,s:3,d:{f:'yue',l:[['小美',1]]}}];
+ const r=histRec(),it=himgParse(r),q=it.find(x=>x.ans);
+ ok('紀錄存的是遊戲暱稱',r.teams.map(t=>t.a).join(',')==='炸雞,小美,阿華,大頭');
+ ok('關卡開頭的場地寫在關卡下面',it[0].notes&&it[0].notes.some(x=>/月老廟/.test(x)));
+ ok('換題後照換過的題目',q&&q.x==='炸雞喜歡貓嗎？');
+ ok('得分和原因對到人（主持人那列去掉前綴也對得到）',q.sc['小美'][0]===2&&/雙倍卡/.test(q.sc['小美'][1])&&q.sc['炸雞'][0]===1);
+ ok('卡片和場地結果寫在題目下面',q.ev.some(x=>/小美/.test(x)&&/雙倍卡/.test(x))&&q.ev.some(x=>/月老廟/.test(x)&&/\+1/.test(x)));
+ ok('圖片裡不用「我／你」代稱',!JSON.stringify(it).includes(L('youTag')));
+ S.phase='final';ok('遊戲結束：紀錄頁有存成圖片',logHTML(true).includes('data-act="histImg"'));
+ S.phase='answering';ok('遊戲中：沒有存成圖片',!logHTML(true).includes('data-act="histImg"'))}
