@@ -421,3 +421,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('獵人的捕獸夾換成記號（畫圖時換成圖）',it.ev.some(x=>x.includes('\uE0FE'))&&it.sc['小美'][1].includes('\uE0FE'));
  ok('競標場的木槌字在',it.ev.some(x=>x.includes('\uE0B1')));
  ok('畫圖的字型有木槌字型',himgDraw.toString().includes("F='GavelIco,")&&histImgSave.toString().includes("fonts.load('26px GavelIco'"))}
+// 58 12-28：遊戲紀錄最下面兩顆一樣寬：左 📄 存成文字檔（灰）、右 📸 存成圖片（粉紅）；上面不再有 📸
+{const B=histBtns('cur');
+ ok('兩顆在同一排（wzbar 一樣寬）：左文字檔灰、右圖片粉紅',/^<div class="wzbar"[^>]*><button class="big ghost"[^>]*data-act="histTxt"[^>]*>📄 存成文字檔<\/button><button class="big"[^>]*data-act="histImg"[^>]*>📸 存成圖片<\/button><\/div>$/.test(B));
+ ok('法文也有',I18N.fr.htxtBtn&&I18N.fr.htxtDone&&I18N.fr.htxtFail);
+ const lg=logHTML.toString();ok('遊戲中的紀錄：按鈕在紀錄下面',lg.includes('${list}${ib}')&&lg.includes('list+ib'));
+ const hh=histHTML.toString();ok('首頁紀錄：按鈕在紀錄框下面，上面沒有',hh.includes('</section>${histBtns(ui.hist)}')&&!hh.includes('</h2><button'));
+ ok('文字檔：UTF-8（BOM）、檔名跟圖片一樣、手機分享電腦下載',histTxtSave.toString().includes("'\\uFEFF'+histTxt(r)")&&histTxtSave.toString().includes("histBase(r)+'.txt'")&&fileOut.toString().includes('isTouch()&&navigator.canShare'));
+ ok('文字檔：不執行、不載入紀錄裡的東西（DOMParser）',histTxt.toString().includes('new DOMParser()'))}
