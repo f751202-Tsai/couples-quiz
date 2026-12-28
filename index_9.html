@@ -2663,7 +2663,15 @@ const stepTarget=()=>!!S&&!['config','qconf','final'].includes(S.phase)&&!(S.win
 /* 玩家動作過檢查；有資料被丟掉（例如手機送的卡片名稱不認得）＝真的手機也會按不動：自動跑記成問題，測試記在 __LOSTACT */
 function actChk(x){const c=cleanAct(x),lost=Object.keys(x).filter(k=>x[k]!==undefined&&JSON.stringify(x[k])!==JSON.stringify(c[k]));
  if(lost.length){const m=x.type+'：'+lost.map(k=>k+'='+JSON.stringify(x[k])).join(', ');lrIssue('手機送的動作有資料被丟掉',m);if(globalThis.__LOSTACT)globalThis.__LOSTACT.push(m)}return c}
+/* 暫停中可以作答（12-28）：打字、選人先留在自己手機上（排隊），按繼續後自動送出；寫好了、送出這類按鈕暫停中不能按 */
+const PZ_Q=['answer','pick'],pzKey=()=>S?[S.phase,S.stage,S.q,S.qNum|0].join(':'):'';
+function pzQueue(a){if(ui.pzK!==pzKey()){ui.pzq=[];ui.pzK=pzKey()}const q=ui.pzq=ui.pzq||[];if(a.type==='answer'){const k=q.findIndex(x=>x.type==='answer');if(k>=0)q.splice(k,1)}q.push({...a});render()}
+function pzFlush(){if(!S||S.paused||!(ui.pzq||[]).length)return;const q=ui.pzq,ok=ui.pzK===pzKey();ui.pzq=[];if(ok)setTimeout(()=>q.forEach(a=>dispatch({...a})),0)}
+/* 畫面上照排隊的內容顯示（只改這次畫面用的複本，房主收到的還是暫停前的） */
+function pzView(f){if(!S||!S.paused||!(ui.pzq||[]).length||ui.pzK!==pzKey()||!(role==='client'||asPlayer))return f();const real=S;
+ try{S=JSON.parse(JSON.stringify(real));S.paused=false;ui.pzq.forEach(a=>{try{reduce({...a,pid:myPid})}catch(e){}});S.paused=true;f()}finally{S=real}}
 function dispatch(a,fromClient,sys){
+ if(S&&S.paused&&PZ_Q.includes(a.type)&&!sys&&(role==='client'||(role==='host'&&asPlayer&&!fromClient))){pzQueue(a);return}
  if(role==='host'&&asPlayer&&!fromClient&&!sys){a=actChk({...a,pid:myPid});fromClient=true}
  else if(fromClient)a=actChk(a);/* 機器人（自動跑）、測試送的玩家動作也過同一道檢查，跟真的手機一樣 */
  if(role==='client'){a.pid=myPid;if(conn&&conn.open)conn.send({t:'act',a});else toast(L('notConn'));return}
@@ -2749,7 +2757,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_49';let verBad=false;
+const APP_VER='0.1_50';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3210,7 +3218,7 @@ let ptrDown=0,renderLater=false;
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-act],button,select,input,textarea,label')&&!e.target.closest('.jord'))ptrDown=Date.now()},true);
 const ptrUp=()=>{if(!ptrDown)return;ptrDown=0;if(renderLater){renderLater=false;setTimeout(render,0)}};
 document.addEventListener('pointerup',()=>setTimeout(ptrUp,0),true);document.addEventListener('pointercancel',ptrUp,true);
-function render(){if(ptrDown&&Date.now()-ptrDown<600&&!LR){renderLater=true;clearTimeout(render._t);render._t=setTimeout(()=>{if(renderLater){ptrDown=0;renderLater=false;render()}},620);return}const K=LR?[]:snapInputs();render0();try{fxGateDom()}catch(e){}if(!LR){restoreInputs(K);try{musCheck()}catch(e){}try{ordFlipRun()}catch(e){}}}
+function render(){if(ptrDown&&Date.now()-ptrDown<600&&!LR){renderLater=true;clearTimeout(render._t);render._t=setTimeout(()=>{if(renderLater){ptrDown=0;renderLater=false;render()}},620);return}const K=LR?[]:snapInputs();pzFlush();pzView(render0);try{fxGateDom()}catch(e){}if(!LR){restoreInputs(K);try{musCheck()}catch(e){}try{ordFlipRun()}catch(e){}}}
 function render0(){
  if(LR)return;
  if(S&&S.phase!==lastPhase&&ui.sheet!=='more')ui.sheet=null;
@@ -4735,13 +4743,17 @@ function pickerHTML(){
   ${S.phase==='config'?`<p class="muted" style="text-align:center">${L('cfgWait')}</p>`:''}${body}</div>${pauseOverlay()}`;
 }
 let BAR=[];const pb=x=>{if(x)BAR.push(x);return''};
+/* 暫停中（12-28）：浮著的暫停條改成放在下面那排；不寫剩下幾秒（上面就有倒數） */
+function pzBarHTML(){ui.pzSeen=!!(S&&S.paused);if(!S||!S.paused)return BAR.length?`<div class="abar ctrl">${BAR.join('')}</div>`:'';
+ const go=`<button class="big full" style="flex:1 1 0" data-act="resume">${L('resumeBtn')}</button>`;
+ return BAR.length?`<div class="abar ctrl" style="flex-direction:row;flex-wrap:nowrap"><button class="big full ghost" style="flex:1 1 0" disabled>⏸ ${L('paused')}</button>${go}</div>`:`<div class="abar ctrl">${go}</div>`}
 /* 游標在答案框時先不重畫（免得打斷打字）；但自己已經送出（寫好了／主持人寫好了），或調查局視窗打開時要照常重畫，不然主持人看不到「問完了」（12-26；ansSent 是現有的判斷） */
 function renderClient(){
  refreshMe();BAR=[];
  if(S&&S.phase!=='answering')ui.draft=null;
  if(ui.zoom&&!(S&&['reveal','fstep','post','result'].includes(S.phase)))ui.zoom=null;
  const ae=document.activeElement;
- if(S&&isPlayer()&&ae&&ae.dataset&&((ae.dataset.tf!==undefined&&['config','lobby'].includes(S.phase))||(ae.id==='ansIn'&&S.phase==='answering'&&!S.inv&&!ansSent()))){updateNet();return}
+ if(S&&isPlayer()&&ae&&ae.dataset&&((ae.dataset.tf!==undefined&&['config','lobby'].includes(S.phase))||(ae.id==='ansIn'&&S.phase==='answering'&&!S.inv&&!ansSent()&&ui.pzSeen===!!S.paused))){updateNet();return}
  if(roomClosed){app.innerHTML=`<div class="toplang">${langSel()}</div><div class="center">${LOGO(96)}<h2>${roomGone?L('roomGone',{c:code}):L('roomClosed')}</h2><p class="muted">${L(roomGone?'roomGoneSub':'roomClosedSub')}</p><button class="big" data-act="goHome">${L('homeBtn')}</button>${roomGone?`<button class="big ghost" data-act="retryRoom">${L('retryRoom')}</button>`:''}</div>`;return}
  if(!S){app.innerHTML=`<div class="toplang">${langSel()}</div><div class="center">${LOGO(96)}<div><p id="net">${netBadge()}</p><button class="big ghost" data-act="goHome">${L('homeBtn')}</button></div></div>`;return}
  const openPh=['config','lobby'].includes(S.phase);
@@ -4788,7 +4800,7 @@ function renderClient(){
   <section class="panel center-t">${mid}</section>
   ${judgeCtrlHTML()}
   ${S.solo||['stageIntro','pre','answering','reveal','post','result','final'].includes(S.phase)?'':`<section class="panel"><div class="roles" style="line-height:1.9">${L('youAre')} <span class="youare">${sl==='a'?'🎯 '+L('guesser'):'💭 '+L('guessed')}</span> <b>${esc(sl==='a'?t.a:t.b)||'—'}</b><br>${sl==='a'?'💭 '+L('guessed'):'🎯 '+L('guesser')} <b>${esc(sl==='a'?t.b:t.a)||'—'}</b></div></section>`}
- <div class="foot">${!ansSent()?'':S.solo?soloWaitHTML():teamWaitHTML()}${BAR.length?`<div class="abar ctrl">${BAR.join('')}</div>`:''}${soloTabs()}</div></div>${cardModal()}${gotOverlay()}${profModal()}${fieldModal()}${rulesModal()}${jobInfoModal()}${imgModal()}${confirmModal()}${blMateModal()}${blAskModal()}${askModal()}${stealModal()}${bwModal()}${pauseOverlay()}${zoomOverlay()}${qrOverlay()}${verOverlay()}${sheetHTML()}`;
+ <div class="foot">${!ansSent()?'':S.solo?soloWaitHTML():teamWaitHTML()}${pzBarHTML()}${soloTabs()}</div></div>${cardModal()}${gotOverlay()}${profModal()}${fieldModal()}${rulesModal()}${jobInfoModal()}${imgModal()}${confirmModal()}${blMateModal()}${blAskModal()}${askModal()}${stealModal()}${bwModal()}${zoomOverlay()}${qrOverlay()}${verOverlay()}${sheetHTML()}`;
 }
 
 /* ============ 操作 ============ */

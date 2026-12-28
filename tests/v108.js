@@ -390,3 +390,28 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('圖片裡不用「我／你」代稱',!JSON.stringify(it).includes(L('youTag')));
  S.phase='final';ok('遊戲結束：紀錄頁有存成圖片',logHTML(true).includes('data-act="histImg"'));
  S.phase='answering';ok('遊戲中：沒有存成圖片',!logHTML(true).includes('data-act="histImg"'))}
+// 56 12-28：暫停中可以作答：打字、選人先留在手機上，按繼續後自動送出；暫停中下面那排「⏸ 暫停中」＋「▶ 繼續」，已經送出的人只有「▶ 繼續」
+{const now=f=>{const st=global.setTimeout;global.setTimeout=g=>{g();return 0};try{f()}finally{global.setTimeout=st}};
+ const as=pid=>{role='host';asPlayer=true;myPid=pid;botView=pid};const back=()=>{asPlayer=false;botView=null;myPid=hostPid()};
+ toQ('friend',2,1,[]);while(S.phase!=='answering'&&S.phase!=='final'){if(S.win&&!S.rev)play([]);else if(S.phase==='qconf')D({type:'qcGo'});else break}
+ const pb=S.teams[0].pb;S.written=[];S.answers={};
+ if(S.phase==='answering'){D({type:'pause'});as(pb);dispatch({type:'answer',text:'義大利麵'});
+  ok('組隊困難題：暫停中打字，房主還沒收到',!S.answers[pb]&&(ui.pzq||[]).length===1);
+  let P=pview(pb);ok('暫停中：下面那排是 暫停中（不能按）＋繼續，沒有寫好了',/<button class="big full ghost"[^>]*disabled>⏸ 暫停中<\/button><button[^>]*data-act="resume"/.test(P)&&!has(P,'data-act="gDoneBtn"'));
+  ok('手機不再有浮著的暫停條',!has(P,'class="pausebar"'));
+  as(pb);now(()=>{dispatch({type:'resume'})});back();
+  ok('按繼續後自動送出剛才打的',S.answers[pb]==='義大利麵'&&!(ui.pzq||[]).length);
+  P=pview(pb);ok('繼續後變回一顆寫好了',has(P,'data-act="gDoneBtn"')&&!has(P,'data-act="resume"'));
+  ok('房主畫面暫停時照舊（暫停條）',(D({type:'pause'}),has(hview(),'class="pausebar"')));D({type:'resume'})}
+ else ok('組隊困難題：到作答',false,S.phase);
+ toQ('solo',4,0,[]);while(S.phase!=='answering'&&S.phase!=='final'){if(S.win&&!S.rev)play([]);else if(S.phase==='qconf')D({type:'qcGo'});else break}
+ const pid=S.teams[(S.judge+1)%4].pa,v='t'+((S.judge+2)%4);S.picks={};S.pickLock=[];
+ if(S.phase==='answering'){D({type:'pause'});as(pid);dispatch({type:'pick',v});back();
+  ok('各自為營普通題：暫停中選人，房主還沒收到',!(S.picks||{})[pid]);
+  const P=pview(pid);ok('暫停中：自己手機上看得到選了誰',/data-act="pick"[^>]*>/.test(P)&&(ui.pzq||[]).length===1);
+  as(pid);now(()=>{dispatch({type:'resume'})});back();ok('按繼續後自動送出選的人',(S.picks||{})[pid]===v);
+  as(pid);dispatch({type:'pickLock'});back();D({type:'pause'});const Q=pview(pid);
+  ok('已經送出的人：暫停中只有一顆繼續',has(Q,'data-act="resume"')&&!has(Q,'⏸ 暫停中</button>'));D({type:'resume'});
+  ok('繼續後已經送出的人沒有按鈕',!has(pview(pid),'data-act="resume"'))}
+ else ok('各自為營普通題：到作答',false,S.phase);
+ D({type:'pause'});ui.pzq=[{type:'answer',text:'舊的'}];ui.pzK='別題';now(()=>D({type:'resume'}));ok('換到別題（例如上一步）就不送舊的',!(ui.pzq||[]).length)}
