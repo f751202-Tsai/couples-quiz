@@ -316,7 +316,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('存紀錄時記職業',saveHist.toString().includes("j:S.jobsOn&&JOBS[t.job]?t.job:''"))}
 // 48 12-28：雲端藍字：節日題拿掉、誰會贏組隊不出、大學專題、七龍珠和大學專題選人不列主持人
 {const at=(m,id)=>BANKS[m][0].find(q=>q.id===id);
- ok('聖誕、情人節、清明節不出（各自為營、朋友組隊）',at('solo','N-2064').gone&&at('solo','N-3035').gone&&at('friend','N-3035').gone&&at('friend','N-3034').gone);
+ ok('情人節、清明節朋友組隊不出（12-28 第二批：聖誕、情人節回到各自為營，見 50）',at('friend','N-3035').gone&&at('friend','N-3034').gone);
  ok('誰會贏這場遊戲：組隊不出、各自為營照出',at('friend','N-3031').gone&&!at('solo','N-3031').gone);
  const q4=at('solo','N-3034');ok('N-3034 換成大學專題（中法）、不列主持人',q4.zh.includes('大學專題')&&/projet universitaire/.test(q4.fr)&&q4.noJ&&!q4.gone);
  ok('七龍珠合體不列主持人；其他題照舊',at('solo','N-3025').noJ&&!at('solo','N-3019').noJ);
@@ -338,3 +338,18 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('法文寫 la personne devinée、選項有法文',E9.every(id=>{const q=f('friend',id)[0];return /personne devinée/.test(q.fr)&&!/juge/.test(q.fr)&&(!q.o||q.ofr)}));
  ok('各自為營法文照舊寫 le juge',E9.every(id=>/juge/.test(f('solo',id)[0].fr)));
  ok('標籤跟各自為營一樣',E9.every(id=>f('friend',id)[0].tag===f('solo',id)[0].tag))}
+// 50 12-28 第二批：E-0052、E-1025 三種都出；個人戰選人題（不列主持人）；旅伴題改普通題；H-2008 情侶不出
+{const f=(m,s,id)=>BANKS[m][s].filter(q=>q.id===id&&!q.gone);
+ ok('E-0052 扶手題：情侶、朋友、各自為營各一題',['couple','friend','solo'].every(m=>f(m,3,'E-0052').length===1));
+ const e2=f('couple',3,'E-0052')[0],e3=f('solo',3,'E-0052')[0];
+ ok('E-0052 主詞：團體戰被猜者、各自為營主持人；中法、我版本、選項法文',/^被猜者/.test(e2.zh)&&/^主持人/.test(e3.zh)&&/personne devinée/.test(e2.fr)&&/juge/.test(e3.fr)&&/^我/.test(e2.me)&&e2.mefr&&e2.ofr&&e2.ofr.length===2&&e2.tag==='一般');
+ ok('E-1025 斑馬線：情侶也有（ID 一樣）',['couple','friend','solo'].every(m=>f(m,3,'E-1025').length===1)&&/被猜者/.test(f('couple',3,'E-1025')[0].zh));
+ const N=['N-2064','N-3035','N-3052','N-3053','N-3054','N-3055'];
+ ok('聖誕、情人節、清明、旅伴、Netflix、唱歌：只有各自為營、不列主持人',N.every(id=>f('solo',0,id).length===1&&f('solo',0,id)[0].noJ&&!f('friend',0,id).length&&!f('couple',0,id).length));
+ ok('這 6 題有法文、主詞是主持人',N.every(id=>{const q=f('solo',0,id)[0];return q.fr&&/juge/.test(q.fr)&&/主持人/.test(q.zh)}));
+ ok('標籤：旅伴私密、情人節／Netflix／唱歌熟人、聖誕／清明一般',f('solo',0,'N-3053')[0].tag==='私密'&&['N-3035','N-3054','N-3055'].every(id=>f('solo',0,id)[0].tag==='熟人')&&['N-2064','N-3052'].every(id=>f('solo',0,id)[0].tag==='一般')&&f('solo',0,'N-3034')[0].tag==='熟人');
+ ok('專家題 X-3022 旅伴不出',!f('friend',2,'X-3022').length&&!f('solo',2,'X-3022').length);
+ ok('H-2008 運動題：情侶不出、朋友和各自為營照出',!f('couple',1,'H-2008').length&&f('friend',1,'H-2008').length===1&&f('solo',1,'H-2008').length===1);
+ fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];
+ S.stage=0;S.pool[0]=[cleanQ(f('solo',0,'N-3054')[0])];S.q=0;S.phase='answering';S.picks={};S.pickLock=[];S.inv=null;
+ ok('Netflix 題：選項沒有主持人',!pickOptions().some(o=>o.v==='t'+S.judge)&&pickOptions().length===4)}
