@@ -2757,7 +2757,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_50';let verBad=false;
+const APP_VER='0.1_51';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3322,7 +3322,7 @@ function himgTrap(){return new Promise(ok=>{try{const g=document.getElementById(
 async function histImgSave(r){if(!r||!r.log)return;try{const cvs=himgDraw(r,await himgTrap());
   const blobs=await Promise.all(cvs.map(c=>new Promise(ok=>c.toBlob(ok,'image/png'))));const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),base=`${L('title')}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`;
   const files=blobs.map((b,i)=>new File([b],base+(blobs.length>1?`_${i+1}`:'')+'.png',{type:'image/png'}));
-  if(navigator.canShare&&navigator.share&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(isTouch()&&navigator.canShare&&navigator.share&&navigator.canShare({files}))/* 手機跳分享選單；電腦直接下載（Windows 分享給 LINE 電腦版常常沒反應，12-28） */{try{await navigator.share({files});return}catch(e){if(e&&e.name==='AbortError')return}}
   files.forEach(f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)});toast(L('himgDone'))}
  catch(e){toast(L('himgFail'))}}
 
