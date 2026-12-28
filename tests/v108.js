@@ -329,3 +329,12 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const ot='t'+S.teams.findIndex((t,i)=>i!==S.judge&&t.pa!==me);dispatch({type:'pick',v:ot,pid:me},true);ok('選別人照常可以',(S.picks||{})[me]===ot,JSON.stringify(S.picks));
  ok('機器人隨便選也不會選到主持人',Array.from({length:60},ptRand).every(v=>v!==J));
  S.q=1;ok('一般題（月光族）照舊可以選主持人',pickOptions().some(o=>o.v===J)&&pickOptions().length===5)}
+// 49 12-28：簡單題 9 題（原本寫主持人只放各自為營）團體戰也能出
+{const E9=['E-0056','E-0057','E-0067','E-0068','E-0073','E-0074','E-0080','E-0081','E-0082'];
+ const f=(m,id)=>BANKS[m][3].filter(q=>q.id===id&&!q.gone);
+ ok('情侶、朋友組隊都有這 9 題（各一題、ID 一樣）',['couple','friend'].every(m=>E9.every(id=>f(m,id).length===1)));
+ ok('團體戰寫被猜者、各自為營照舊寫主持人',E9.every(id=>/被猜者/.test(f('friend',id)[0].zh)&&!/主持人/.test(f('friend',id)[0].zh)&&/主持人/.test(f('solo',id)[0].zh)));
+ ok('被猜者自己的手機看「我」版本',E9.every(id=>/^我|我/.test(f('couple',id)[0].me||'')));
+ ok('法文寫 la personne devinée、選項有法文',E9.every(id=>{const q=f('friend',id)[0];return /personne devinée/.test(q.fr)&&!/juge/.test(q.fr)&&(!q.o||q.ofr)}));
+ ok('各自為營法文照舊寫 le juge',E9.every(id=>/juge/.test(f('solo',id)[0].fr)));
+ ok('標籤跟各自為營一樣',E9.every(id=>f('friend',id)[0].tag===f('solo',id)[0].tag))}
