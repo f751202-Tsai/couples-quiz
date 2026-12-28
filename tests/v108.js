@@ -314,3 +314,18 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('組隊：隊名列有職業圖示',/<div class="hrow"><b[^>]*>🏆 小明<\/b><span class="rg">/.test(T));
  ok('以前的紀錄沒有職業：不顯示圖示',(H.match(/class="rg"/g)||[]).length===1);
  ok('存紀錄時記職業',saveHist.toString().includes("j:S.jobsOn&&JOBS[t.job]?t.job:''"))}
+// 48 12-28：雲端藍字：節日題拿掉、誰會贏組隊不出、大學專題、七龍珠和大學專題選人不列主持人
+{const at=(m,id)=>BANKS[m][0].find(q=>q.id===id);
+ ok('聖誕、情人節、清明節不出（各自為營、朋友組隊）',at('solo','N-2064').gone&&at('solo','N-3035').gone&&at('friend','N-3035').gone&&at('friend','N-3034').gone);
+ ok('誰會贏這場遊戲：組隊不出、各自為營照出',at('friend','N-3031').gone&&!at('solo','N-3031').gone);
+ const q4=at('solo','N-3034');ok('N-3034 換成大學專題（中法）、不列主持人',q4.zh.includes('大學專題')&&/projet universitaire/.test(q4.fr)&&q4.noJ&&!q4.gone);
+ ok('七龍珠合體不列主持人；其他題照舊',at('solo','N-3025').noJ&&!at('solo','N-3019').noJ);
+ ok('手機收到的題目保留 noJ',cleanQ(q4).noJ===1&&!cleanQ(at('solo','N-3019')).noJ);
+ fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];
+ S.stage=0;S.pool[0]=[cleanQ(at('solo','N-3025')),cleanQ(at('solo','N-3019'))];S.q=0;S.phase='answering';S.picks={};S.pickLock=[];S.inv=null;
+ const J='t'+S.judge,other=S.teams.find((_,i)=>i!==S.judge),me=other.pa;
+ ok('七龍珠：選項沒有主持人、其他人都在',!pickOptions().some(o=>o.v===J)&&pickOptions().length===4);
+ dispatch({type:'pick',v:J,pid:me},true);ok('手機送「選主持人」被擋下',!(S.picks||{})[me]);
+ const ot='t'+S.teams.findIndex((t,i)=>i!==S.judge&&t.pa!==me);dispatch({type:'pick',v:ot,pid:me},true);ok('選別人照常可以',(S.picks||{})[me]===ot,JSON.stringify(S.picks));
+ ok('機器人隨便選也不會選到主持人',Array.from({length:60},ptRand).every(v=>v!==J));
+ S.q=1;ok('一般題（月光族）照舊可以選主持人',pickOptions().some(o=>o.v===J)&&pickOptions().length===5)}
