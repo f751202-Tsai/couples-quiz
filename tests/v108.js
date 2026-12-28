@@ -415,3 +415,9 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
   ok('繼續後已經送出的人沒有按鈕',!has(pview(pid),'data-act="resume"'))}
  else ok('各自為營普通題：到作答',false,S.phase);
  D({type:'pause'});ui.pzq=[{type:'answer',text:'舊的'}];ui.pzK='別題';now(()=>D({type:'resume'}));ok('換到別題（例如上一步）就不送舊的',!(ui.pzq||[]).length)}
+// 57 12-28：📸 圖片裡的自製圖示：競標場的木槌（GavelIco 字型）、獵人的捕獸夾（畫的）不能變成方框或不見
+{const r={log:[{k:'stage',q:1,s:3,d:{x:'簡單題'}},{k:'q',q:1,s:3,d:{x:'題目'}},{k:'job',q:1,s:3,d:{t:'小美',j:'hunter',to:'炸雞'}},{k:'bid',q:1,s:3,d:{l:[['炸雞',25]]}},{k:'score',q:1,s:3,d:{l:[['小美',-1,2,'（'+jobPic('hunter')+' 獵人 −1）']]}}],teams:[]};
+ const it=himgParse(r).find(x=>x.ans);
+ ok('獵人的捕獸夾換成記號（畫圖時換成圖）',it.ev.some(x=>x.includes('\uE0FE'))&&it.sc['小美'][1].includes('\uE0FE'));
+ ok('競標場的木槌字在',it.ev.some(x=>x.includes('\uE0B1')));
+ ok('畫圖的字型有木槌字型',himgDraw.toString().includes("F='GavelIco,")&&histImgSave.toString().includes("fonts.load('26px GavelIco'"))}
