@@ -38,10 +38,10 @@
 - `human.py` 可以只跑某幾種玩法：`python human.py 0,1`（0～7 代表不同玩法和人數）。
 
 ## 遊戲檔不叫 index.html 的話
-- `run_all.py`：在後面加檔名，例如 `python run_all.py ..\index_8.html`
+- `run_all.py`：在後面加檔名，例如 `python run_all.py ..\index_9.html`
 - 其他工具：先設定環境變數再跑，例如 PowerShell 輸入：
   ```
-  $env:HTML="..\index_8.html"
+  $env:HTML="..\index_9.html"
   python nav.py
   ```
 - 最簡單的做法：把遊戲檔改名成 `index.html`。
