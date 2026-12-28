@@ -723,7 +723,7 @@ button.big,.ctrl button,.pausebig{font-size:18px}
 }
 
 /* 🙋 各自為營大廳（12-27 lobby_spec）：手機、電腦同一套；三段式（頂部／中間／底部按鈕），尺寸用 clamp 同時看寬和高 */
-.slob{--rs:clamp(44px,min(15vw,7.5dvh),64px);--qs:clamp(88px,min(34vw,17dvh),140px);max-width:480px;width:100%;margin:0 auto;box-sizing:border-box;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1.2dvh,12px);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.slob{--rs:clamp(44px,min(15.75vw,7.875dvh),67px)/* 12-28 大頭貼放大 5% */;--qs:clamp(88px,min(34vw,17dvh),140px);max-width:480px;width:100%;margin:0 auto;box-sizing:border-box;height:100dvh;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1.2dvh,12px);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .client.slob{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .slob .cbar{flex:none;flex-wrap:nowrap}.slob .lme{min-width:0;flex:1;justify-content:flex-start;text-align:left}.slob .lme b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sltitle{flex:none;margin:0 auto;padding:.15em 1.2em;color:#ffc74d;font-size:clamp(17px,3dvh,26px);letter-spacing:.2em;border-top:1px solid rgba(255,199,77,.5);border-bottom:1px solid rgba(255,199,77,.5);text-align:center;white-space:nowrap}
@@ -740,15 +740,15 @@ button.slseat:disabled{opacity:1;cursor:default}
 @keyframes slglow{0%,100%{box-shadow:0 0 14px 4px rgba(255,211,107,.55)}50%{box-shadow:0 0 4px 1px rgba(255,211,107,.25)}}
 .slno{position:absolute;top:0;left:2px;z-index:1;width:1.7em;height:1.7em;border-radius:50%;background:#2a1838;border:1px solid rgba(255,211,107,.6);color:#ffd36b;font-size:clamp(10px,1.6dvh,13px);display:flex;align-items:center;justify-content:center;font-weight:800;line-height:1}
 .slseat.r .slno{left:auto;right:2px}.slseat.r .slring .you{right:auto;left:-12px}.slname.ph{visibility:hidden}
-.slname{font-size:clamp(11px,1.7dvh,14px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slname{font-size:clamp(11px,1.785dvh,14.7px)/* 12-28 +5% */;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slring .you{position:absolute;top:-8px;right:-12px;background:#ff5c9a;color:#fff;font-weight:900;font-size:11px;border-radius:999px;padding:1px 7px;line-height:1.4}
 .slmid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
 .slob .qr.slqr{width:var(--qs);height:var(--qs);padding:6px;box-sizing:border-box;border-radius:14px;cursor:pointer;box-shadow:none}
 .slwait{width:var(--qs);height:var(--qs);box-sizing:border-box;border:2px dashed rgba(255,211,107,.5);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;font-size:.78em;line-height:1.35}
 .slcnt{font-size:.9em;color:#d9c7e6;white-space:nowrap}.slbig{font-size:1.8em;font-weight:900;color:#fff}.slbig em{font-style:normal;color:#7dffb0}
 .slchips{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.slst{font-size:clamp(12px,1.8dvh,15px);border:2px solid var(--k);border-radius:10px;padding:.15em .7em;text-align:center;line-height:1.2;background:rgba(255,255,255,.05)}.slst b{display:block;color:var(--k);font-size:.8em}.slst span{font-weight:900}
-.slfeat{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.slfeat .tag{margin:0;font-size:clamp(11px,1.6dvh,14px)}.slfeat .tag.off{opacity:.45}
+.slst{font-size:clamp(12px,min(2.18dvh,4.9vw),18.2px)/* 12-28 +21%（使用者看過示意圖：再大 10%）；窄螢幕照寬度縮，不折行 */;border:2px solid var(--k);border-radius:10px;padding:.15em .7em;text-align:center;line-height:1.2;background:rgba(255,255,255,.05)}.slst b{display:block;color:var(--k);font-size:.8em}.slst span{font-weight:900}
+.slfeat{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.slfeat .tag{margin:0;font-size:clamp(11px,min(1.94dvh,4.4vw),17px)/* 12-28 +21%；窄螢幕照寬度縮 */}.slfeat .tag.off{opacity:.45}
 .slfoot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .slfoot button{min-height:clamp(44px,6.5dvh,56px);padding:.3em .4em;white-space:normal;line-height:1.15;overflow:hidden;font-size:clamp(14px,2.2dvh,18px);min-width:0;margin:0}
 .slfoot .wide{grid-column:1/-1}
@@ -2745,7 +2745,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_46';let verBad=false;
+const APP_VER='0.1_47';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
