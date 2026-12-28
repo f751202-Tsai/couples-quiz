@@ -353,3 +353,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];
  S.stage=0;S.pool[0]=[cleanQ(f('solo',0,'N-3054')[0])];S.q=0;S.phase='answering';S.picks={};S.pickLock=[];S.inv=null;
  ok('Netflix 題：選項沒有主持人',!pickOptions().some(o=>o.v==='t'+S.judge)&&pickOptions().length===4)}
+// 51 12-28：N-3051 誰比較常大便：朋友組隊新增；各自為營那題 ID 從 N-1003 改成 N-3051；情侶照舊 N-1003
+{const f=(m,id)=>BANKS[m][0].filter(q=>q.id===id&&!q.gone);
+ ok('朋友、各自為營各一題 N-3051（私密、歡樂、有法文）',['friend','solo'].every(m=>f(m,'N-3051').length===1&&f(m,'N-3051')[0].tag==='私密'&&f(m,'N-3051')[0].adv&&f(m,'N-3051')[0].fr));
+ ok('各自為營不會有兩題大便題、N-1003 只剩情侶',BANKS.solo[0].filter(q=>!q.gone&&/大便/.test(q.zh)).length===1&&!f('solo','N-1003').length&&f('couple','N-1003').length===1)}
