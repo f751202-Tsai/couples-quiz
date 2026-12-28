@@ -2720,7 +2720,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_39';let verBad=false;
+const APP_VER='0.1_40';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3210,7 +3210,7 @@ const loadHist=()=>{try{const a=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')
 function saveHist(){if(!S||S.phase!=='final'||!S.gid||!(S.log||[]).length)return;
  const av=id=>{const v=pav(id);return v&&AVATARS[v]?v:'a1'};
  const rec={gid:S.gid,at:Date.now(),kind:S.gkind||(S.solo?'solo':'friend'),solo:!!S.solo,
-  teams:S.teams.map((t,i)=>({n:tn(i),a:S.solo?pname(t.pa)||tn(i):(t.a||''),b:S.solo?'':(t.b||''),av:[av(t.pa),av(t.pb)],sc:t.score|0,c:i})),log:(S.log||[]).slice(-400)};
+  teams:S.teams.map((t,i)=>({n:tn(i),a:S.solo?pname(t.pa)||tn(i):(t.a||''),b:S.solo?'':(t.b||''),av:[av(t.pa),av(t.pb)],sc:t.score|0,c:i,j:S.jobsOn&&JOBS[t.job]?t.job:''/* 職業（遊戲結束時的；12-28） */})),log:(S.log||[]).slice(-400)};
  let H=loadHist();const old=H.find(x=>x.gid===rec.gid);if(old)rec.at=old.at;H=[rec].concat(H.filter(x=>x.gid!==rec.gid)).slice(0,10);
  try{localStorage.setItem(HIST_KEY,JSON.stringify(H))}catch(e){try{localStorage.setItem(HIST_KEY,JSON.stringify(H.slice(0,5)))}catch(_){}}}
 const fmtAt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
@@ -3220,7 +3220,7 @@ const histBar=act=>`<header class="bar">${wzBackTop(act)}<div class="tools">${la
 function histHTML(){const H=loadHist();
  if(typeof ui.hist==='number'&&H[ui.hist]){const r=H[ui.hist],rk=r.teams.slice().sort((x,y)=>y.sc-x.sc);
   const top=rk.length?rk[0].sc:0;
-  const teamRow=t=>`<div class="hteam" style="--c:${TC[t.c%TC.length]}"><div class="hrow"><b>${t.sc===top?'🏆 ':''}${esc(t.n)}</b><span class="hsc">${t.sc} ${L('ptsUnit')}</span></div>${r.solo?`<div class="mem">${avatarHTML(t.av[0],24)} ${esc(t.a)}</div>`:`<div class="mem">🎯 ${L('guesser')} ${avatarHTML(t.av[0],24)} ${esc(t.a||'—')}</div><div class="mem">💭 ${L('guessed')} ${avatarHTML(t.av[1],24)} ${esc(t.b||'—')}</div>`}</div>`;
+  const hj=t=>t.j&&JOBS[t.j]?`<span class="rg">${jobPic(t.j)}</span>`:'',teamRow=t=>`<div class="hteam" style="--c:${TC[t.c%TC.length]}">${r.solo?`<div class="hrow"><span class="mem" style="margin:0;min-width:0;flex:1">${t.sc===top?'🏆 ':''}${avatarHTML(t.av[0],24)} <b class="rnn">${esc(t.a||t.n)}</b></span>${hj(t)}<span class="hsc">${t.sc} ${L('ptsUnit')}</span></div>`/* 各自為營：跟目前排名一樣一行（頭像、名字、職業圖示、分數），名字不重複（12-28） */:`<div class="hrow"><b style="flex:1;min-width:0">${t.sc===top?'🏆 ':''}${esc(t.n)}</b>${hj(t)}<span class="hsc">${t.sc} ${L('ptsUnit')}</span></div><div class="mem">🎯 ${L('guesser')} ${avatarHTML(t.av[0],24)} ${esc(t.a||'—')}</div><div class="mem">💭 ${L('guessed')} ${avatarHTML(t.av[1],24)} ${esc(t.b||'—')}</div>`}</div>`;
   return `<div class="host">${histBar('histBack')}<div class="hist">
    <h2>${kindL(r.kind)}</h2><div class="muted">${fmtAt(r.at)}・${L(r.solo?'histNP':r.kind==='couple'?'histNC':'histNT',{n:r.teams.length})}</div>
    <div class="hteams">${rk.map(teamRow).join('')}</div>

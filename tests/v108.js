@@ -304,3 +304,13 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('矮畫面（700 以下）底部分頁、按鈕壓扁',/@media \(max-height:700px\)\{\/\*[^*]*\*\/\s*\.stabs\{/.test(SRC));
  ok('底部不透明',/\.foot\{position:sticky;bottom:0;z-index:6;margin-top:auto;background:#1a0e26;/.test(SRC));
  ok('題號列沒有空的欄位',!/<span class="sinfo">\$\{!PK/.test(SRC))}
+// 47 12-28：遊戲紀錄分數列補上職業、名字只寫一次（跟排名一樣一行）
+{for(const k in store)delete store[k];
+ const rec=(solo,j)=>({gid:'g'+solo,at:1,kind:solo?'solo':'friend',solo,teams:[{n:'小明',a:'小明',b:solo?'':'小華',av:['a1','a1'],sc:5,c:0,j},{n:'阿美',a:'阿美',b:solo?'':'阿強',av:['a1','a1'],sc:3,c:1}],log:[]});
+ store[HIST_KEY]=JSON.stringify([rec(true,'doc'),rec(false,'doc')]);
+ ui.hist=0;const H=histHTML();ui.hist=1;const T=histHTML();ui.hist=null;
+ ok('各自為營：名字只出現一次',(H.match(/小明/g)||[]).length===1,H.slice(0,300));
+ ok('各自為營：職業圖示和分數在同一列',/<div class="hrow">[^]*?小明[^]*?<span class="rg">[^]*?<span class="hsc">5/.test(H));
+ ok('組隊：隊名列有職業圖示',/<div class="hrow"><b[^>]*>🏆 小明<\/b><span class="rg">/.test(T));
+ ok('以前的紀錄沒有職業：不顯示圖示',(H.match(/class="rg"/g)||[]).length===1);
+ ok('存紀錄時記職業',saveHist.toString().includes("j:S.jobsOn&&JOBS[t.job]?t.job:''"))}
