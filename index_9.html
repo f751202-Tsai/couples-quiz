@@ -2297,7 +2297,7 @@ const jobWhy=i=>{const t=S.teams[i];if(!S.jobsOn||!t||!JOBS[t.job]||t.job==='see
 const jobOk=(i,kind)=>(kind||(S.win&&S.win.kind))==='pre'&&!jobWhy(i);
 const canPlay=(i,kind)=>usable(i,kind).length>0||(kind==='pre'&&jobOk(i,kind));
 /* 對象：不能自己；獵人不能選主持人（強盜、政客可以，看的是自己有沒有猜對）；強盜不能選 0 分的，政客不能選沒有手牌的 */
-const jobTgtOk=(i,j)=>{const x=S.teams[j],J=S.teams[i]&&S.teams[i].job;if(j===i||!x||(S.solo&&j===S.judge&&J==='hunter'))return false;if(J==='robber')return x.score>0;if(J==='pol')return freeHand(j).length>0;return true};
+/* 獵人、強盜、政客都不能選主持人（12-29 使用者決定，原本只有獵人） */const JOB_NOJ=['hunter','robber','pol'];const jobTgtOk=(i,j)=>{const x=S.teams[j],J=S.teams[i]&&S.teams[i].job;if(j===i||!x||(S.solo&&j===S.judge&&JOB_NOJ.includes(J)))return false;if(J==='robber')return x.score>0;if(J==='pol')return freeHand(j).length>0;return true};
 const isDoc=i=>{const t=S.teams[i];return!!t&&t.jobOn&&t.job==='doc'};
 /* 翻牌顯示：職業卡用 it.j 記哪一個職業 */
 const rcl=x=>x&&x.c==='job'?jl(x.j):lcl(x&&x.c);
@@ -2436,7 +2436,7 @@ function scorePass(){
  S.teams.forEach((t,i)=>{if(!t.pen)return;if(isDoc(i)){dh[i]+=t.pen;dsrc.push([i,'punish']);return}add(i,-t.pen,'card',{c:'punish'})});
  /* 🎭 職業（照座位）：「猜對」＝自己的答案至少拿到 1 分 */
  S.teams.forEach((t,i)=>{if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
-  if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(j==='hunter'&&o===S.judge))){no('jneJudge');return}
+  if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(JOB_NOJ.includes(j)&&o===S.judge))){no('jneJudge');return}
   if(j==='gam'){const d=add(i,ok?2:-1,'card',{j});if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
   if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}add(o,-1,'card',{j});add(i,1,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o});return}
   if(j==='hunter'&&T&&wrongQ(o)){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'hunter']);return}const d=add(o,-1,'card',{j});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o});return}
@@ -2898,7 +2898,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_61';let verBad=false;
+const APP_VER='0.1_62';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4610,7 +4610,7 @@ function lrCardEffect(a,B){const c=a.card,i=a.team,t=S.teams[i],b=B.teams[i],tg=
 function lrJobTgtChk(){const A=S.rev&&S.rev.ask;if(!A||A.c!=='job')return;const key=[S.qNum,S.stage,A.t,S.undoN|0].join('|');if(LR.g.tgtK===key)return;LR.g.tgtK=key;
  const i=A.t,J=S.teams[i].job,H=targetChooser(i,'job')||'',R=S.rev;
  const cover=j=>R.list.filter((x,k)=>k!==R.k&&!x.r&&x.t===j&&x.c&&x.c!=='job').length;
- const rule=S.teams.map((x,j)=>j!==i&&!(S.solo&&j===S.judge&&J==='hunter')&&(J!=='robber'||x.score>0)&&(J!=='pol'||x.hand.length-cover(j)>0));
+ const rule=S.teams.map((x,j)=>j!==i&&!(S.solo&&j===S.judge&&JOB_NOJ.includes(J))&&(J!=='robber'||x.score>0)&&(J!=='pol'||x.hand.length-cover(j)>0));
  const shown=S.teams.map((_,j)=>{const m=H.match(new RegExp('<button[^>]*data-target="'+j+'"[^>]*>'));return !!m&&!/\bdisabled\b/.test(m[0])});
  if(JSON.stringify(rule)!==JSON.stringify(shown))lrIssue('職業選對象：能點／不能點跟規則不同',`${jn(J)}（${tn(i)}）畫面 ${shown.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}｜規則 ${rule.map((v,j)=>tn(j)+(v?'✓':'✗')).join(' ')}`);
  LR.g.tgtN=(LR.g.tgtN|0)+1}

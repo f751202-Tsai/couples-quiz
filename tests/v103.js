@@ -77,8 +77,8 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const r=S.teams[0];r.job='pol';r.jobOn=true;r.jobT=2;r.base=4;S.teams[2].hand=['plus'];applyScores();fxUntil=0;tick(16000);ok('15 秒沒選：隨機給',!S.steal&&r.hand.includes('plus'))}
 // 8 對象限制：不能自己；獵人不能選主持人（強盜、政客可以）；強盜不能選 0 分；政客不能選沒手牌；不能選的只變灰
 {toQ('solo',5,1,[]);const J=S.judge,me=(J+1)%5,t=S.teams[me];t.job='robber';S.teams.forEach(x=>x.score=3);S.teams[(J+2)%5].score=0;
- const o=blTargets(me,'job');ok('強盜：不能自己、0 分的；可以選主持人',!o.includes(me)&&o.includes(J)&&!o.includes((J+2)%5)&&o.length===3,o);
- t.job='pol';S.teams[(J+3)%5].hand=[];S.teams[J].hand=['plus'];const o2=blTargets(me,'job');ok('政客：不能選沒手牌的；可以選主持人',!o2.includes((J+3)%5)&&o2.includes(J));
+ const o=blTargets(me,'job');ok('強盜：不能自己、0 分的、主持人（12-29）',!o.includes(me)&&!o.includes(J)&&!o.includes((J+2)%5)&&o.length===2,o);
+ t.job='pol';S.teams[(J+3)%5].hand=[];S.teams[J].hand=['plus'];const o2=blTargets(me,'job');ok('政客：不能選沒手牌的、主持人（12-29）',!o2.includes((J+3)%5)&&!o2.includes(J));
  t.job='hunter';const H=targetChooser(me,'job',false,'rTarget');ok('對象視窗：其他人都列出來，不能選的只變灰',(H.match(/data-act="rTarget"/g)||[]).length===4&&(H.match(/disabled/g)||[]).length===1&&!H.includes('原因'))}
 // 9 主持人不能用（醫生、探險家可以）；次數用完
 {toQ('solo',4,1,['gam','gam','gam','gam']);const J=S.judge;ok('賭徒：主持人不能用',jobWhy(J)==='jobJudge'&&!S.win.can[J]||!jobOk(J,'pre'));
@@ -169,14 +169,14 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const raw=JSON.stringify(S);applyScores();const after=S.teams.map(t=>t.score);
  ok('結算有動到分數（強盜、獵人）',JSON.stringify(after)!==JSON.stringify(sc),[sc,after]);
  S=JSON.parse(raw);ok('還原到結算前：分數、手牌都回來',JSON.stringify(S.teams.map(t=>t.score))===JSON.stringify(sc)&&JSON.stringify(S.teams.map(t=>t.hand.length))===JSON.stringify(hd))}
-// 21 你遇到的情況：各自為營、強盜＋懲罰卡、按上一步後重選對象：主持人可以選、其他人照分數／手牌判斷
+// 21 你遇到的情況：各自為營、強盜＋懲罰卡、按上一步後重選對象：主持人不能選（12-29）、其他人照分數／手牌判斷
 {toQ('solo',4,1,['robber','hunter','doc','gam']);const J=S.judge,me=(J+1)%NT();S.teams.forEach((t,i)=>{t.score=i===(J+2)%NT()?0:5;t.hand=['punish','plus']});
  S.teams[me].job='robber';S.teams[me].jobN=3;
  const order=[];S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(i===me?{type:'bPick',team:i,card:'job'}:i===(me+1)%NT()&&i!==J?{type:'bPick',team:i,card:'punish'}:{type:'bPick',team:i,mode:'no'})});
  let g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
- const exp=S.teams.map((t,j)=>j!==me&&t.score>0);
+ const exp=S.teams.map((t,j)=>j!==me&&j!==J&&t.score>0);
  const chk=lab=>{const P=pview(S.teams[me].pa),got=S.teams.map((_,j)=>j===me?false:new RegExp('data-target="'+j+'"[^>]*>').test(P)&&!new RegExp('data-target="'+j+'"[^>]*disabled').test(P));ok(lab,JSON.stringify(got)===JSON.stringify(exp),{能點:got,規則:exp,主持人:J})};
- ok('翻到強盜要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('強盜選對象：自己、0 分的不能點，主持人和其他人都能點');
+ ok('翻到強盜要選對象',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('強盜選對象：自己、0 分的、主持人不能點，其他人能點');
  D({type:'undo'});g=0;while(S.rev&&!(S.rev.ask&&S.rev.ask.t===me)&&g++<30){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:blTargets(S.rev.ask.t,'job')[0]});continue}D({type:'rStep'})}
  ok('上一步後又翻到強盜',!!(S.rev&&S.rev.ask&&S.rev.ask.t===me));chk('上一步之後：能點的人一樣')}
 // 22 上一步（續）：結算（強盜拿分、獵人扣分、政客要牌）、政客給牌、占卜師、職訓局重選
@@ -194,12 +194,12 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');S.ack=ackNeed().slice();D({type:'fieldGo'});
  D({type:'jobPick',team:0,mode:'robber'});D({type:'jobPick',team:1,mode:'keep'});
  U('職訓局重選公布（職業、次數退回）',()=>D({type:'jobEnd'}))}
-// 23 主持人（12-25 改）：醫生、探險家主持人也能用，用了之後變主持人照樣有效；強盜、政客可以選主持人；獵人不能選主持人、賭徒主持人不能用
+// 23 主持人（12-25 改）：醫生、探險家主持人也能用，用了之後變主持人照樣有效；獵人、強盜、政客都不能選主持人（對象後來變成主持人：沒效果，12-29）、賭徒主持人不能用
 {function ssc(setup){toQ('solo',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.jobT=null;t.job='gam';t.pen=0});const J=S.judge,o=(J+1)%4;setup(J,o);return [scorePass(),J,o]}
  let [r,J,o]=ssc((J,o)=>{const d=S.teams[J];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:o}]});ok('醫生當主持人：擋下懲罰卡',r.s[J]===5&&r.dh[J],r.s);
  [r,J,o]=ssc((J,o)=>{const d=S.teams[o];d.job='doc';d.jobOn=true;d.pen=1;S.punish=[{by:J}];S.judge=o});ok('醫生用了之後變成主持人：照樣有效',r.s[o]===5&&r.dh[o]&&!r.jlog.length,r);
- const r0=ssc((J,o)=>{S.teams[o].base=4})[0];[r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='robber';t.jobOn=true;t.jobT=J;t.base=4});ok('強盜選主持人：猜對拿主持人 1 分',r.s[J]===r0.s[J]-1&&r.s[o]===r0.s[o]+1,[r0.s,r.s]);
- [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('政客選主持人：猜對排進要牌',r.polT.length===1&&r.polT[0][1]===J,r.polT);
+ const r0=ssc((J,o)=>{S.teams[o].base=4})[0];[r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='robber';t.jobOn=true;t.jobT=J;t.base=4});ok('強盜：對象變成主持人沒效果（12-29）',r.s[J]===r0.s[J]&&r.s[o]===r0.s[o]&&r.jlog.some(x=>x[1].why==='變成主持人了'),[r0.s,r.s,r.jlog]);
+ [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('政客：對象變成主持人沒效果（12-29）',r.polT.length===0&&r.jlog.some(x=>x[1].why==='變成主持人了'),[r.polT,r.jlog]);
  [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='hunter';t.jobOn=true;t.jobT=J});ok('獵人：對象變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
  [r,J,o]=ssc((J,o)=>{const t=S.teams[J];t.job='gam';t.jobOn=true});ok('賭徒：變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
  toQ('solo',4,1,['exp','exp','exp','exp']);J=S.judge;const h0=S.teams[J].hand.length,n0=S.teams[J].jobN;play(S.teams.map((_,i)=>i===J?'job':null),0);
