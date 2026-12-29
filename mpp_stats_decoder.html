@@ -203,7 +203,7 @@ $('qbRe').onclick=qbLoad;
 $('qbFile').onchange=ev=>{const fs=[...ev.target.files];let left=fs.length;const nq={...QB};let n=0;fs.forEach(f=>{const rd=new FileReader();rd.onload=()=>{n+=bankFromRows(parseCSV(String(rd.result)),nq);if(--left===0){if(n){QB=nq;QB_AT=Date.now();qbSave();qbShow();showErr('');render()}else showErr('CSV 裡沒有題目（A 欄要是 N-0001 這種編號）')}};rd.readAsText(f)});ev.target.value=''};
 try{const o=JSON.parse(localStorage.getItem('mpp_decoder_questions')||'null');if(o&&o.q){QB=o.q;QB_AT=o.at}}catch(e){}
 function qText(id){if(id==='custom')return'<span class="muted">（自己寫的題目）</span>';const q=QB[id];
- if(/^T/.test(id))return esc(id)+' <span class="tagx">暫時編號</span>';if(!q)return'<span class="muted">雲端沒有這題</span>';return esc(q.t)}
+ if(/^T/.test(id))return esc(id)+' <span class="tagx">暫時編號</span>';if(!q)return Object.keys(QB).length?'<span class="muted">雲端沒有這題</span>':'<span class="muted">（還沒讀題庫）</span>';return esc(q.t)}
 function qTags(id){const q=QB[id];if(!q)return'';const o=[];const a=q.avail||{};const k=['solo','friend','couple'].filter(m=>a[m]);
  if(k.length===1)o.push('只出'+MODES[k[0]]);else if(k.length===2)o.push('只出'+k.map(m=>MODES[m]).join('、'));
  if(q.noSelf)o.push('不列自己');if(q.off)o.push('已停用');return o.map(x=>`<span class="tagx">${esc(x)}</span>`).join('')}
@@ -362,7 +362,7 @@ function pageGameList(R){return `<h2>單場明細</h2><div class="tw"><table dat
 
 // ── 結論 ─────────────────────────────────────────────
 function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t,p});
- Object.values(Q.M).filter(x=>x.n>=MIN.q).forEach(x=>{const nmq=`${x.id}『${QB[x.id]?QB[x.id].t:'雲端沒有這題'}』`;
+ Object.values(Q.M).filter(x=>x.n>=MIN.q).forEach(x=>{const nmq=`${x.id}『${QB[x.id]?QB[x.id].t:Object.keys(QB).length?'雲端沒有這題':'還沒讀題庫'}』`;
   if(x.fl[0])add(x.fl[0],`${nmq} 被換掉 ${x.sw}/${x.n} 次（${pct(x.sw,x.n)}），大家可能不想答`,'q');
   if(x.fl[1])add(x.fl[1],`${nmq} 答對率 ${pct(x.cor,x.ans)}，${x.corR<.5?'太難':'太簡單'}`,'q');
   if(x.fl[2])add(x.fl[2],`${nmq} 平均作答 ${r1(x.awA)} 秒，比${DIFF[x.d]}題平均久很多`,'q');
@@ -375,7 +375,7 @@ function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t
  if(Fa.fcb)add(Fa.fcb,`中場最後一名只有 ${pct(Math.round(Fa.cb*Fa.lastN),Fa.lastN)} 最後進前三名，追分機制不夠`,'fair');else if(Fa.lastN>=MIN.q&&Fa.cb!=null)add('g',`中場最後一名有 ${pct(Math.round(Fa.cb*Fa.lastN),Fa.lastN)} 最後進前三名，追分機制有在作用`,'fair');
  Fa.gapRows.forEach(g=>{if(g.f&&g.n>=MIN.q)add(g.f,`${g.tq} 題的場，第一名和最後一名平均差 ${r1(g.g)} 分`,'fair')});
  const conn=R.map(r=>obj(r.s.sys).conn).filter(v=>typeof v==='number');if(conn.length>=MIN.q){const f=flagOf(conn.filter(v=>v>10).length/conn.length,TH.conn10,'ge');if(f)add(f,`有 ${pct(conn.filter(v=>v>10).length,conn.length)} 的房間連上伺服器超過 10 秒`,'set')}
- const good=Object.values(Q.M).filter(x=>x.n>=MIN.q&&!x.flag&&x.swR!=null&&x.swR<.1).sort((a,b)=>b.n-a.n).slice(0,3);good.forEach(x=>add('g',`${x.id}『${QB[x.id]?QB[x.id].t:'雲端沒有這題'}』出現 ${x.n} 次、很少被換掉（${pct(x.sw,x.n)}），很受歡迎`,'q'));
+ const good=Object.values(Q.M).filter(x=>x.n>=MIN.q&&!x.flag&&x.swR!=null&&x.swR<.1).sort((a,b)=>b.n-a.n).slice(0,3);good.forEach(x=>add('g',`${x.id}『${QB[x.id]?QB[x.id].t:Object.keys(QB).length?'雲端沒有這題':'還沒讀題庫'}』出現 ${x.n} 次、很少被換掉（${pct(x.sw,x.n)}），很受歡迎`,'q'));
  const sec=(lv,t)=>{const a=it.filter(x=>x.lv===lv);return `<h3>${t}（${a.length}）</h3>${a.length?`<ul class="concl">${a.map(x=>`<li data-go="${x.p}">${esc(x.t)}</li>`).join('')}</ul>`:'<p class="muted">沒有</p>'}`};
  return `<h2>結論</h2>${R.length?'':'<p class="muted">還沒有資料：按上面的「📂 資料來源」，登入讀取後台，或讀統計檔。</p>'}<p class="muted small">樣本太少不下結論：題目出現少於 ${MIN.q} 次、卡片或場地少於 ${MIN.card} 次、職業被選少於 ${MIN.job} 次。點一項跳到對應的頁面。</p>${sec('r','🔴 需要處理')}${sec('y','🟡 值得注意')}${sec('g','🟢 表現良好')}`}
 
