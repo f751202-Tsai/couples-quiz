@@ -43,10 +43,11 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  [2,3,4].forEach(n=>{fresh('friend');D({type:'cfgTeams',v:n});modeUse('adv');ok(`組隊派對 ${n} 隊：炸彈 1 張`,(S.cfg.cards.n.bomb|0)===1)})}
 // 10 分數走勢從 3 分畫起
 {ok('起始分數常數＝3',START_SC===3);ok('分數走勢第一點用起始分數',/s:\[START_SC,/.test(playRace.toString()))}
-// 11 規則頁：確認題目 3 秒自動開始；各自為營全部送出就公布；法文寫 juge；職業段只寫這場的模式
-{ok('確認題目：3 秒自動開始',zh.rF3d.includes('3 秒')&&!zh.rF3d.includes('✅')&&fr.rF3d.includes('3 s'));ok('各自為營作答：全部送出就公布',zh.rF4dS.includes('全部人都送出')&&/juge/.test(fr.rF4dS)&&!/animateur/.test(fr.rF4dS));
- toQ('solo',4,1,['gam','gam','gam','gam']);let R=rulesHTML();ok('各自為營規則頁職業段寫「每人」不寫「每隊」',R.includes('每人一個職業')&&!R.includes('（各自為營'));
- toQ('friend',3,1,['gam','gam','gam']);R=rulesHTML();ok('組隊規則頁職業段寫「每隊」',R.includes('每隊一個職業'))}
+// 11 規則頁（12-29 改版）：不寫流程優化（3 秒自動、全部送出就公布、蓋了還能重選）；各自為營法文寫 juge；職業段只寫這場的模式
+{ok('規則字串拿掉「確認題目」',zh.rF3d===undefined&&fr.rF3d===undefined&&zh.rRevS===undefined);ok('各自為營作答：法文寫 juge',/juge/.test(fr.rF4d_S)&&!/animateur/.test(fr.rF4d_S));
+ toQ('solo',4,1,['gam','gam','gam','gam']);let R=rulesHTML();ok('各自為營規則頁職業段寫「每人」不寫「每隊」',R.includes('每人選一個職業')&&!R.includes('（各自為營'));
+ ok('規則頁不寫流程優化',!/3 秒自動|全部人都送出|蓋了還能重選|大家都決定好/.test(R));ok('遊戲中沒有分頁',!R.includes('data-act="rTab"'));
+ toQ('friend',3,1,['gam','gam','gam']);R=rulesHTML();ok('組隊規則頁職業段寫「每隊」',R.includes('每隊選一個職業'))}
 // 12 組隊手機公布選擇題：不加 ○／×
 {toQ('friend',2,0,[]);const t=S.teams[0];S.picks={};S.picks[t.pa]='a';S.picks[t.pb]='a';S.picksShown=true;S.phase='reveal';const P=pview(t.pa);ok('組隊手機公布：沒有 ○／×',!/[○×]<\/span>/.test(P)&&!P.includes('bigmark'))}
 // 14 手機改名字頁：「✅ 儲存」＋左上角「‹ 返回」，下面沒有「↩ 返回」
@@ -444,7 +445,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  stQ(()=>Array.from({length:25},(_,i)=>({gid:'g'+i})));ok('待送最多存 20 筆',stQ().length===20);stQ(()=>[]);
  ok('自動跑的那筆標 bot、不送（後台也拒收）',stFinish.toString().includes('if(T.bot){lrStats.push(o);return}'));
  ok('只放公開金鑰',/ST_KEY='sb_publishable_/.test(stPost.toString()+'ST_KEY=\''+ST_KEY+'\'')&&!/service_role/.test(String(ST_KEY)));
- ok('說明視窗中文、法文都有',['mShare','shareYesL','shareNoL','shareFoot'].every(k=>I18N.zh[k]&&I18N.fr[k]));
+ ok('說明視窗中文、法文都有（12-29 拿掉關閉上面的小字 shareFoot）',['mShare','shareWhy','shareYesL','shareNoL'].every(k=>I18N.zh[k]&&I18N.fr[k])&&!I18N.zh.shareFoot&&!shareModal.toString().includes('shareFoot'));
  delete globalThis.__STT;shareOn=keepShare}
 // 60 12-29：統計記錄修正（占卜師成功、無效的卡、搶奪卡最低分自己挑、暫停、觀眾、排序題分數）＋超過 5 人得分頁不放玩家框
 {const keepShare=shareOn,keepNow=Date.now;globalThis.__STT={on:true};shareOn=true;
@@ -508,3 +509,31 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  C.on=false;ok('沒開卡片：有提醒',fairHTML(NN)!=='');
  C.on=true;C.n.swapP=3;ok('有換人卡：沒有提醒',fairHTML(NN)==='');
  C.n.swapP=0;ok('卡片開著但換人卡 0 張：有提醒',fairHTML(NN)!=='')}
+// 67 12-29：首頁規則頁分成各自為營／組隊兩頁，卡片、場地、職業全部列出，不受這場模式影響
+{role=null;S=null;ui.rTab='solo';let R=rulesHTML();ok('首頁：有兩個分頁、S 還原',R.includes('data-act="rTab"')&&S===null);
+ ok('各自為營頁：換人卡、調查局、職業、主持人輪流，沒有大風吹卡',R.includes('換人卡')&&R.includes('調查局')&&R.includes('醫生')&&R.includes('主持人照座位輪流')&&!R.includes('大風吹卡')&&!R.includes('比手畫腳卡'));
+ ok('場地寫難度限制、職訓局沒有「；，」、標題寫（選用）',R.includes('只在困難、專家題出現')&&!R.includes('；，')&&R.includes('卡片效果（選用）'));
+ ok('結算 ② 有國稅局、主持人得分寫清楚',R.includes('脫口秀、國稅局')&&R.includes('主持人得到這題的分數'));
+ ui.rTab='team';R=rulesHTML();ok('組隊頁：大風吹卡、比手畫腳卡、被猜者／猜題者，沒有換人卡、調查局',R.includes('大風吹卡')&&R.includes('比手畫腳卡')&&R.includes('一人是被猜者')&&!R.includes('換人卡')&&!R.includes('調查局')&&S===null);
+ ok('組隊頁困難題由房主判斷、抽題目寫房主',R.includes('由房主判斷')&&R.includes('房主抽題目'));
+ fresh('solo');S.cfg.cards.on=false;ui.rTab=null;R=rulesHTML();ok('房間設置沒開卡片：照樣列出所有卡片、預設各自為營頁',R.includes('換人卡')&&R.includes('搶奪卡')&&R.includes('seg on" style="flex:1" data-act="rTab" data-mode="solo"')&&S.cfg.cards.on===false);
+ ok('首頁分頁法文沒有中文',(()=>{LANG='fr';ui.rTab='team';const h=rulesHTML();LANG='zh';return !/[\u4e00-\u9fff]/.test(h.replace(/<[^>]*>/g,''))})())}
+// 68 12-29：離開畫面中：滿 3 秒房主畫面、每支手機都顯示；回來、送出答案、作答結束、上一步都拿掉
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});
+ const J=S.judge,a=S.teams[(J+1)%4].pa,b=S.teams[(J+2)%4].pa,nm=pname(a);
+ PD(a,{type:'awayOn'});ok('收到離開：開始計時',S.awayNow&&S.awayNow[a]===0);
+ tick(2500);let H=hview();ok('不到 3 秒不顯示',!H.includes('離開畫面中'));
+ tick(1000);H=hview();ok('滿 3 秒：房主畫面紅字＋玩家框標籤',H.includes(nm+' 離開畫面中…（3 秒）')&&H.includes('離開中 3 秒'));
+ let P=pview(b);ok('其他手機也看得到',P.includes(nm+' 離開畫面中'));
+ ok('手機收到的狀態保留離開中',JSON.stringify(cleanState(JSON.parse(JSON.stringify(stateFor(b)))).awayNow)===JSON.stringify({[a]:S.awayNow[a]}));
+ tick(2000);ok('秒數往上跳',hview().includes('（5 秒）'));
+ PD(a,{type:'away',sec:6});H=hview();ok('回來：紅字拿掉，改成原本的離開警報',!H.includes('離開畫面中')&&!S.awayNow&&S.away[a]===6);
+ PD(b,{type:'awayOn'});tick(3500);ok('第二個人離開',hview().includes(pname(b)+' 離開畫面中'));PD(b,{type:'awayOff'});ok('不滿 3 秒回來（手機算的）：拿掉',!S.awayNow&&!hview().includes('離開畫面中'));
+ PD(b,{type:'awayOn'});tick(3500);S.done2=(S.done2||[]).concat([b]);S.written=(S.written||[]).concat([b]);ok('已經送出答案的人不顯示',!hview().includes('離開畫面中'));
+ S.done2=S.done2.filter(x=>x!==b);S.written=S.written.filter(x=>x!==b);ok('還沒送出又顯示',hview().includes('離開畫面中'));
+ S.pickLock=[b];ok('選擇題按了送出的人不顯示',!hview().includes('離開畫面中'));S.pickLock=[];
+ {const st=S.stage,jr=S.jready,jp=S.teams[J].pa;S.stage=1;S.jready=true;S.awayNow[jp]=4000;ok('寫好答案的主持人切走不顯示',awayNowS(jp)===0);S.jready=false;ok('還沒寫好的主持人切走要顯示',awayNowS(jp)===4);delete S.awayNow[jp];S.stage=st;S.jready=jr}
+ D({type:'undo'});ok('上一步：拿掉離開中',!S.awayNow);
+ if(S.phase!=='answering')D({type:'startAnswer'});PD(b,{type:'awayOn'});tick(3500);S.phase='reveal';tick(16);ok('作答結束：拿掉',!S.awayNow);
+ S.phase='pre';PD(b,{type:'awayOn'});ok('不在作答時收到離開：不理',!S.awayNow);
+ ok('法文有離開中',!!fr.awayNow&&!!fr.awayNowTag)}
