@@ -494,3 +494,5 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  performance.now=keepPN;
  const cq=curQ();const e0=cq.each;cq.each=true;const nr=stNewQ();ok('逐項給分的題目記 ea',nr.ea===1);cq.each=e0;
  delete globalThis.__STT;shareOn=keepShare}
+// 64 12-29：選職業兩欄小卡（使用者選方案 A）
+{ok('選職業卡片用 jobgrid（兩欄小卡）',/deckgrid jobgrid/.test(jobPickHTML.toString())&&/\.deckgrid\.jobgrid \.pcard \.cc\{display:none\}/.test(SRC))}
