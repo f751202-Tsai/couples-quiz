@@ -537,3 +537,14 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  if(S.phase!=='answering')D({type:'startAnswer'});PD(b,{type:'awayOn'});tick(3500);S.phase='reveal';tick(16);ok('作答結束：拿掉',!S.awayNow);
  S.phase='pre';PD(b,{type:'awayOn'});ok('不在作答時收到離開：不理',!S.awayNow);
  ok('法文有離開中',!!fr.awayNow&&!!fr.awayNowTag)}
+// 69 12-29：房間設置的預計遊玩時間、統計多記每題時間 qt 和預計時間 cfg.est
+{fresh('solo');D({type:'cfgSoloN',v:6});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
+ ok('各難度 3 題、都不開：21 分鐘',estSec()===1260&&estHTML().includes('約 21 分鐘'),estSec());ok('房主畫面在設定完成上面',(()=>{ui.wzSub=null;const h=hview(),i=h.indexOf('預計遊玩時間');return i>0&&i<h.indexOf('data-act="cfgDone"')})());
+ S.cfg.cards.on=true;S.cfg.fields.on=true;S.cfg.jobs={on:true};ok('卡片＋場地＋職業都開：33 分鐘',fieldSel().length>0&&estSec()===1980&&estHTML().includes('約 33 分鐘'),estSec());
+ S.cfg.st[2].on=false;ok('關掉一關會重算',estSec()===1980-3*(150+60));ok('法文有預計時間',!!fr.estT&&!/[\u4e00-\u9fff]/.test(fr.estT))}
+{const keepShare=shareOn,keepNow=Date.now;globalThis.__STT={on:true};shareOn=true;let t=keepNow();Date.now=()=>t;
+ toQ('solo',4,0,[]);ok('開始遊戲時記下預計時間',S.stat.est>0&&S.stat.est===estSec(),[S.stat.est]);const r=stCur();stTick();
+ t+=20000;S.paused=true;stTick();t+=10000;S.paused=false;stTick();t+=10000;stLog('swap',{});const n=stCur();ok('換題：新的一題接著算',n!==r&&n._q0===r._q0);
+ t+=5000;stLog('q',{});ok('下一題抽出：前一題時間扣掉暫停',n.qt===35&&r.qt==null,[n.qt,r.qt]);const m=stCur();t+=7000;stSE();ok('這關結束：最後一題算到這裡',m.qt===7,[m.qt]);t+=9000;
+ const o=stBuild('quit');ok('送出的資料有 qt 和 cfg.est、沒有暫存欄位',o.qs.some(q=>q.qt===35)&&o.qs.every(q=>q.fate==='ok'||q.qt==null)&&o.cfg.est===S.stat.est&&!JSON.stringify(o).includes('_q0'));
+ Date.now=keepNow;delete globalThis.__STT;shareOn=keepShare}
