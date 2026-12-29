@@ -9,7 +9,14 @@
 :root{--bg:#160a22;--pn:#24142f;--pn2:#2f1c3e;--ln:#ffffff1a;--tx:#f4ecff;--mu:#b9a6cf;--pk:#ff5c9a;--gr:#3ddc84;--ye:#ffc74d;--rd:#ff5d5d;--bl:#7cc4ff}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-@media (max-width:700px){header{position:static}th{position:static}}
+.toprow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.toprow h1{margin:0}
+.btnrow{margin-top:6px}
+.frow{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.fl{flex:0 0 64px;color:var(--mu);padding-top:7px}
+.fbtn{display:inline-block;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;cursor:pointer}.fbtn:hover{border-color:#ffffff55}
+#cEmail{width:210px}#cPass{width:140px}
+.filters input[type=number]{width:64px}
+
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 header{position:sticky;top:0;z-index:5;background:#1d0f2b;border-bottom:1px solid var(--ln);padding:10px 16px}
 h1{font-size:19px;margin:0 0 6px}
@@ -47,30 +54,32 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .chip{border-radius:16px;padding:2px 10px;font-size:13px}
 a{color:var(--bl)}
 .game{cursor:pointer}.game:hover td{background:#ffffff08}
+.fv{flex:1 1 0;min-width:0;display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center}
+.frow input[type=date]{width:150px}
+@media (max-width:700px){header{position:static}th{position:static}.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{white-space:nowrap;flex:0 0 auto}#cEmail,#cPass{width:100%}#loginF{width:100%}#loginF input{flex:1 1 100%}.fl{flex-basis:56px}h1{font-size:18px}}
 </style>
 </head>
 <body>
 <header>
- <h1>📊 讀心派對：遊玩統計解碼</h1>
- <div class="row small">
-  <form id="loginF" class="row" autocomplete="on">
-   <input id="cEmail" type="email" placeholder="Email" autocomplete="username" style="width:200px">
-   <input id="cPass" type="password" placeholder="密碼" autocomplete="current-password" style="width:140px">
-   <button class="pri" id="cBtn" type="submit">從後台讀取</button>
-  </form>
-  <span id="cOn" hidden>已登入 <b id="cWho"></b> <button id="cRe" type="button">重新讀取後台</button> <button id="cOut" type="button">登出</button></span>
-  <label class="row">📂 讀檔 <input id="fileIn" type="file" accept=".json,application/json" multiple></label>
-  <button id="pasteBtn" type="button">貼上 JSON</button>
-  <span id="info" class="muted"></span>
- </div>
- <div class="row small" style="margin-top:6px">
-  <span id="qbInfo" class="muted"></span>
-  <button id="qbRe" type="button">🔄 重新讀取題庫</button>
-  <label class="row">讀題庫檔（CSV）<input id="qbFile" type="file" accept=".csv,text/csv" multiple></label>
+ <div class="toprow"><h1>📊 讀心派對統計</h1><span id="stLine" class="muted small"></span></div>
+ <div class="row small btnrow"><button id="dataBtn" type="button">📂 資料來源 ▾</button><button id="filtBtn" type="button" hidden>🔍 篩選 ▾</button><span id="sum"></span></div>
+ <div id="dataPanel" class="panel small">
+  <div class="frow"><span class="fl">後台</span><span class="fv">
+   <form id="loginF" class="row" autocomplete="on">
+    <input id="cEmail" type="email" placeholder="Email" autocomplete="username">
+    <input id="cPass" type="password" placeholder="密碼" autocomplete="current-password">
+    <button class="pri" id="cBtn" type="submit">登入並讀取</button>
+   </form>
+   <span id="cOn" class="row" hidden><span>已登入 <b id="cWho"></b></span><button id="cRe" type="button">重新讀取</button><button id="cOut" type="button">登出</button></span>
+  </span></div>
+  <div class="frow"><span class="fl">檔案</span><span class="fv"><label class="fbtn">📂 讀統計檔<input id="fileIn" type="file" accept=".json,application/json" multiple hidden></label><button id="pasteBtn" type="button">貼上 JSON</button></span></div>
+  <div class="frow"><span class="fl">題庫</span><span class="fv"><button id="qbRe" type="button">🔄 重新讀取題庫</button><label class="fbtn">📄 讀題庫檔（CSV）<input id="qbFile" type="file" accept=".csv,text/csv" multiple hidden></label></span></div>
+  <div class="frow"><span class="fl"></span><span class="fv"><span id="qbInfo" class="muted"></span></span></div>
+  <div class="frow"><span class="fl"></span><span class="fv"><span id="info" class="muted"></span></span></div>
  </div>
  <div id="err" class="err" hidden></div>
  <div id="pasteBox" class="panel" hidden><textarea id="pasteTx" rows="6" style="width:100%" placeholder="把 JSON 貼在這裡（後台回傳的陣列，或自動跑下載的統計檔）"></textarea><div class="row"><button class="pri" id="pasteGo" type="button">讀入</button><button id="pasteX" type="button">取消</button></div></div>
- <div id="filters" class="filters small"></div>
+ <div id="filters" class="panel filters small" hidden></div>
  <div class="tabs" id="tabs"></div>
 </header>
 <main id="main"></main>
@@ -138,7 +147,7 @@ function bar(parts,w){const t=sum(parts.map(p=>p[0]))||1;return `<span class="ba
 // ── 資料 ─────────────────────────────────────────────
 let RECS=[];          // {gid, at, app, v, s}
 let QB={},QB_AT=null; // 題庫：編號 → {t, tag, seg, avail:{solo,friend,couple}, noSelf, off}
-function addRows(list,src){let n=0;arr(list).forEach(x=>{x=obj(x);const s=obj(x.stats&&typeof x.stats==='object'?x.stats:x);const gid=String(x.gid||s.gid||'');if(!gid||!Array.isArray(s.qs))return;
+let addRows=function(list,src){let n=0;arr(list).forEach(x=>{x=obj(x);const s=obj(x.stats&&typeof x.stats==='object'?x.stats:x);const gid=String(x.gid||s.gid||'');if(!gid||!Array.isArray(s.qs))return;
  const r={gid,at:x.created_at||s.at||null,app:String(x.app||s.app||'?'),v:num(x.v||s.v)||1,s};const k=RECS.findIndex(y=>y.gid===gid);if(k>=0)RECS[k]=r;else RECS.push(r);n++});
  RECS.sort((a,b)=>String(a.at).localeCompare(String(b.at)));return n}
 function loadJSONText(t,src){let j;try{j=JSON.parse(t)}catch(e){showErr('讀不懂這個檔案：不是 JSON 格式');return}const n=addRows(Array.isArray(j)?j:[j],src);if(!n){showErr('檔案裡沒有統計資料（需要有 gid 和 qs）');return}showErr('');initFilters();render()}
@@ -157,7 +166,7 @@ function cloudMsg(e){const m=String(e&&e.message||e);
 function sbFetch(path,body,token){const h={apikey:SB_KEY,'Content-Type':'application/json'};if(token)h.Authorization='Bearer '+token;
  return fetch(SB_URL+path,{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(r=>r.text().then(t=>{let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok){const m=j&&(j.error_code||j.code||j.error)?[j.error_code||j.code||j.error,j.msg||j.message||j.error_description||''].join(' '):(r.status+' '+t.slice(0,200));throw new Error(m+' ('+r.status+')')}return j}))}
-function cloudShow(){$('loginF').hidden=!!cloud.token;$('cOn').hidden=!cloud.token;$('cWho').textContent=cloud.email}
+function cloudShow(){$('loginF').hidden=!!cloud.token;$('cOn').hidden=!cloud.token;$('cWho').textContent=cloud.email;if(typeof stLine==='function')stLine()}
 function cloudLoad(){if(!cloud.token||cloud.busy)return;cloud.busy=true;$('cRe').disabled=true;showErr('');$('info').textContent='讀取後台中…';
  sbFetch('/rest/v1/rpc/admin_export_game_stats',{since:null},cloud.token).then(rows=>{RECS=[];addRows(rows||[],'cloud');initFilters();render();$('info').textContent=`後台 ${RECS.length} 場・${fmtTime(Date.now())}`})
  .catch(e=>{if(/JWT expired|PGRST301|\(401\)/.test(String(e.message))){cloud.token='';cloudShow()}showErr('讀取後台失敗：'+cloudMsg(e));$('info').textContent=''})
@@ -207,16 +216,14 @@ function filtered(anyEnd){return RECS.filter(r=>{const s=r.s,c=obj(s.cfg),d=ymd(
  if(F.m!=='all'&&c.m!==F.m)return false;if(F.npMin!==''&&num(c.np)<+F.npMin)return false;if(F.npMax!==''&&num(c.np)>+F.npMax)return false;
  if(F.pre&&c.pre&&PRESETS[c.pre]&&!F.pre.has(c.pre))return false;const lv=arr(c.lv).join('');if(F.lvF&&!lv.includes('F'))return false;if(F.lvP&&!lv.includes('P'))return false;
  if(F.src==='human'&&s.bot)return false;if(F.src==='bot'&&!s.bot)return false;if(F.done&&!anyEnd&&s.end!=='done')return false;return true})}
-function filtersHTML(n){const vs=F._seen?[...F._seen]:[];
- return `<div class="row">日期 <input type="date" data-f="from" value="${esc(F.from)}"> ～ <input type="date" data-f="to" value="${esc(F.to)}">
-  ｜ 組隊方式 <select data-f="m">${[['all','全部'],...Object.entries(MODES)].map(([k,v])=>`<option value="${k}" ${F.m===k?'selected':''}>${v}</option>`).join('')}</select>
-  ｜ 人數 <input type="number" min="2" max="20" data-f="npMin" value="${esc(F.npMin)}" style="width:60px"> ～ <input type="number" min="2" max="20" data-f="npMax" value="${esc(F.npMax)}" style="width:60px">
-  ｜ 資料來源 <select data-f="src"><option value="human" ${F.src==='human'?'selected':''}>真人</option><option value="bot" ${F.src==='bot'?'selected':''}>自動跑</option><option value="all" ${F.src==='all'?'selected':''}>全部</option></select>
-  <label><input type="checkbox" data-f="done" ${F.done?'checked':''}>只看完整玩完的</label></div>
- <div class="row">版本 ${vs.map(v=>`<button class="chip ${F.vers&&F.vers.has(v)?'on':''}" data-fv="${esc(v)}">${esc(v)}</button>`).join('')||'<span class="muted">—</span>'}
-  ｜ 遊戲模式 ${Object.entries(PRESETS).map(([k,v])=>`<button class="chip ${F.pre&&F.pre.has(k)?'on':''}" data-fp="${k}">${v}</button>`).join('')}
-  ｜ 題目尺度 <label><input type="checkbox" data-f="lvF" ${F.lvF?'checked':''}>有開熟人</label><label><input type="checkbox" data-f="lvP" ${F.lvP?'checked':''}>有開私密</label>
-  ｜ <b>目前分析 ${n} 場</b>${F.src!=='human'?' <span class="flag-y">（含自動跑：答對率只能參考）</span>':''}</div>`}
+function filtersHTML(){const vs=F._seen?[...F._seen]:[];const fr=(l,h)=>`<div class="frow"><span class="fl">${l}</span><span class="fv">${h}</span></div>`;
+ return fr('日期',`<input type="date" data-f="from" value="${esc(F.from)}"> ～ <input type="date" data-f="to" value="${esc(F.to)}">`)
+  +fr('組隊方式',`<select data-f="m">${[['all','全部'],...Object.entries(MODES)].map(([k,v])=>`<option value="${k}" ${F.m===k?'selected':''}>${v}</option>`).join('')}</select>`)
+  +fr('人數',`<input type="number" min="2" max="20" data-f="npMin" value="${esc(F.npMin)}"> ～ <input type="number" min="2" max="20" data-f="npMax" value="${esc(F.npMax)}">`)
+  +fr('資料來源',`<select data-f="src"><option value="human" ${F.src==='human'?'selected':''}>真人</option><option value="bot" ${F.src==='bot'?'selected':''}>自動跑</option><option value="all" ${F.src==='all'?'selected':''}>全部</option></select><label><input type="checkbox" data-f="done" ${F.done?'checked':''}>只看完整玩完的</label>`)
+  +fr('版本',vs.map(v=>`<button class="chip ${F.vers&&F.vers.has(v)?'on':''}" data-fv="${esc(v)}">${esc(v)}</button>`).join('')||'<span class="muted">—</span>')
+  +fr('遊戲模式',Object.entries(PRESETS).map(([k,v])=>`<button class="chip ${F.pre&&F.pre.has(k)?'on':''}" data-fp="${k}">${v}</button>`).join(''))
+  +fr('題目尺度',`<label><input type="checkbox" data-f="lvF" ${F.lvF?'checked':''}>有開熟人</label><label><input type="checkbox" data-f="lvP" ${F.lvP?'checked':''}>有開私密</label>`)}
 $('filters').addEventListener('change',ev=>{const k=ev.target.dataset.f;if(!k)return;F[k]=ev.target.type==='checkbox'?ev.target.checked:ev.target.value;render()});
 $('filters').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.fv!=null){const v=b.dataset.fv;F.vers.has(v)?F.vers.delete(v):F.vers.add(v);render()}if(b.dataset.fp){const v=b.dataset.fp;F.pre.has(v)?F.pre.delete(v):F.pre.add(v);render()}});
 
@@ -370,14 +377,19 @@ function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t
  const conn=R.map(r=>obj(r.s.sys).conn).filter(v=>typeof v==='number');if(conn.length>=MIN.q){const f=flagOf(conn.filter(v=>v>10).length/conn.length,TH.conn10,'ge');if(f)add(f,`有 ${pct(conn.filter(v=>v>10).length,conn.length)} 的房間連上伺服器超過 10 秒`,'set')}
  const good=Object.values(Q.M).filter(x=>x.n>=MIN.q&&!x.flag&&x.swR!=null&&x.swR<.1).sort((a,b)=>b.n-a.n).slice(0,3);good.forEach(x=>add('g',`${x.id}『${QB[x.id]?QB[x.id].t:'雲端沒有這題'}』出現 ${x.n} 次、很少被換掉（${pct(x.sw,x.n)}），很受歡迎`,'q'));
  const sec=(lv,t)=>{const a=it.filter(x=>x.lv===lv);return `<h3>${t}（${a.length}）</h3>${a.length?`<ul class="concl">${a.map(x=>`<li data-go="${x.p}">${esc(x.t)}</li>`).join('')}</ul>`:'<p class="muted">沒有</p>'}`};
- return `<h2>結論</h2>${R.length?'':'<p class="muted">還沒有資料：登入讀取後台，或按「讀檔」。</p>'}<p class="muted small">樣本太少不下結論：題目出現少於 ${MIN.q} 次、卡片或場地少於 ${MIN.card} 次、職業被選少於 ${MIN.job} 次。點一項跳到對應的頁面。</p>${sec('r','🔴 需要處理')}${sec('y','🟡 值得注意')}${sec('g','🟢 表現良好')}`}
+ return `<h2>結論</h2>${R.length?'':'<p class="muted">還沒有資料：按上面的「📂 資料來源」，登入讀取後台，或讀統計檔。</p>'}<p class="muted small">樣本太少不下結論：題目出現少於 ${MIN.q} 次、卡片或場地少於 ${MIN.card} 次、職業被選少於 ${MIN.job} 次。點一項跳到對應的頁面。</p>${sec('r','🔴 需要處理')}${sec('y','🟡 值得注意')}${sec('g','🟢 表現良好')}`}
 
 // ── 畫面 ─────────────────────────────────────────────
-function render(){const R=filtered();$('filters').innerHTML=RECS.length?filtersHTML(R.length):'';[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
+function render(){const R=filtered();$('filtBtn').hidden=!RECS.length;if(RECS.length)$('filters').innerHTML=filtersHTML();else $('filters').hidden=true;
+ $('sum').innerHTML=RECS.length?`<b>目前分析 ${R.length} 場</b>${F.src!=='human'?' <span class="flag-y">含自動跑</span>':''}`:'';stLine();[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
  let h='';try{const Q=calcQ(R),K=calcCards(R),Fd=calcFields(R),Jb=calcJobs(R),Fa=calcFair(R);
   h=PAGE==='concl'?pageConcl(R,Q,K,Fd,Jb,Fa):PAGE==='q'?pageQ(R,Q):PAGE==='card'?pageCard(R,K):PAGE==='field'?pageField(R,Fd):PAGE==='job'?pageJob(R,Jb):PAGE==='fair'?pageFair(R,Fa,K,Fd):PAGE==='time'?pageTime(R):PAGE==='set'?pageSet(R):(GAME?pageGame(R):pageGameList(R))}
  catch(e){h=`<div class="err">這頁算的時候出錯了：${esc(e&&e.message)}</div>`;console.error(e)}
  $('main').innerHTML=h}
+function stLine(){const q=Object.keys(QB).length;$('stLine').textContent=[cloud.token?'已登入':'',RECS.length?`共 ${RECS.length} 場`:'還沒讀資料',q?`題庫 ${q} 題`:'沒有題庫'].filter(Boolean).join('・')}
+function tog(id,btn,open){const e=$(id);e.hidden=open==null?!e.hidden:!open;const b=$(btn);b.textContent=b.textContent.replace(/[▾▴]$/,e.hidden?'▾':'▴')}
+$('dataBtn').onclick=()=>tog('dataPanel','dataBtn');$('filtBtn').onclick=()=>tog('filters','filtBtn');
+const _ar=addRows;addRows=function(l,src){const n=_ar(l,src);if(n){tog('dataPanel','dataBtn',false);if(innerWidth>=900&&!$('filters')._done){$('filters')._done=1;tog('filters','filtBtn',true)}}return n};
 window.__dec={addRows,parseCSV,bankFromRows,render,get RECS(){return RECS},get QB(){return QB},set QB(v){QB=v},F}; // 測試用
 cloudShow();qbShow();if(SHEET_CSV.E||SHEET_CSV.N)qbLoad();render();
 </script>
