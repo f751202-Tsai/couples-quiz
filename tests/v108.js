@@ -429,3 +429,19 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const hh=histHTML.toString();ok('首頁紀錄：按鈕在紀錄框下面，上面沒有',hh.includes('</section>${histBtns(ui.hist)}')&&!hh.includes('</h2><button'));
  ok('文字檔：UTF-8（BOM）、檔名跟圖片一樣、手機分享電腦下載',histTxtSave.toString().includes("'\\uFEFF'+histTxt(r)")&&histTxtSave.toString().includes("histBase(r)+'.txt'")&&fileOut.toString().includes('isTouch()&&navigator.canShare'));
  ok('文字檔：不執行、不載入紀錄裡的東西（DOMParser）',histTxt.toString().includes('new DOMParser()'))}
+// 59 12-29：📊 分享匿名遊玩數據：開關、只有房主記、上一步一起退回、不送名字、自動跑不送
+{const keepShare=shareOn;
+ delete globalThis.__STT;toQ('solo',4,0,[]);ok('測試模式（沒開測試開關）：不記',!S.stat);
+ globalThis.__STT={on:true};shareOn=false;toQ('solo',4,0,[]);ok('開關關掉：不記',!S.stat);shareOn=true;
+ toQ('solo',4,0,[]);ok('開關開：記這場，第一題有編號',!!S.stat&&S.stat.qs.length>=1&&/^[ENHX]-\d{4}$|^custom$/.test(S.stat.qs[S.stat.qs.length-1].id));
+ ok('手機收不到統計',stateFor(S.teams[1].pa).stat===undefined);
+ const n0=S.stat.qs.length;D({type:'undo'});ok('上一步：統計一起退回',!S.stat||S.stat.qs.length<=n0);
+ toQ('friend',2,0,[]);const o=stBuild('quit'),js=JSON.stringify(o),nm=S.teams.flatMap((t,i)=>[tn(i),pname(t.pa),pname(t.pb)]).filter(x=>x&&x.length>1);
+ ok('整理出來的一筆：沒有名字',o&&!nm.some(x=>js.includes(x)),nm.filter(x=>js.includes(x)));
+ ok('組隊：一隊一個座位、有隊數、沒有主持人座位',o.pl.length===2&&o.cfg.nt===2&&o.cfg.m==='friend'&&o.qs.every(q=>q.j===undefined));
+ ok('格式：版本、遊戲編號、app、結束方式',o.v===1&&o.gid===S.gid&&o.app===APP_VER&&o.end==='quit');
+ stQ(()=>Array.from({length:25},(_,i)=>({gid:'g'+i})));ok('待送最多存 20 筆',stQ().length===20);stQ(()=>[]);
+ ok('自動跑的那筆標 bot、不送（後台也拒收）',stFinish.toString().includes('if(T.bot){lrStats.push(o);return}'));
+ ok('只放公開金鑰',/ST_KEY='sb_publishable_/.test(stPost.toString()+'ST_KEY=\''+ST_KEY+'\'')&&!/service_role/.test(String(ST_KEY)));
+ ok('說明視窗中文、法文都有',['mShare','shareYesL','shareNoL','shareFoot'].every(k=>I18N.zh[k]&&I18N.fr[k]));
+ delete globalThis.__STT;shareOn=keepShare}

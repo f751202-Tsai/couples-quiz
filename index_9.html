@@ -1973,7 +1973,131 @@ function event(e){S.event={id:newId(),...e}}
 /* 換動畫時，如果上一個動畫還沒在房主畫面播（例如最後一個人出卡後馬上就結算），把新的接在它後面，不要蓋掉 */
 function setAnim(A){if(!A)return;const P=S.anim;if(P&&P.id&&lastAnimId!==undefined&&P.id!==lastAnimId){const c={...P,id:newId()};let x=c;while(x.then){x.then={...x.then};x=x.then}x.then=A;S.anim=c}else S.anim=A}
 /* 📜 遊戲紀錄：每題的題目、主持人、出卡順序、答案、得分（存在遊戲狀態裡，所以「上一步」也會一起退回） */
-function glog(k,d){if(LR&&LR.g)lrCov(k,d||{});S.log=S.log||[];const e={k,q:(S.qNum|0)+1,s:S.stage|0,d:d||{}};if(['reveal','fstep','post'].includes(S.phase))e.r=1;S.log.push(e);if(S.log.length>400)S.log.splice(0,S.log.length-400)}
+function glog(k,d){if(LR&&LR.g)lrCov(k,d||{});S.log=S.log||[];const e={k,q:(S.qNum|0)+1,s:S.stage|0,d:d||{}};if(['reveal','fstep','post'].includes(S.phase))e.r=1;S.log.push(e);if(S.log.length>400)S.log.splice(0,S.log.length-400);stLog(k,e.d)}
+/* ===== 📊 遊玩統計（12-29）：只有房主這台記；不記名字、答案、自己寫的題目。
+   S.stat 放在遊戲狀態裡（按上一步會一起退回），stateFor 拿掉不傳給手機；SX 是這台的時間、按鈕、連線（不跟上一步）。
+   自動跑：加 bot:1，不送，跑完跟報告一起下載。測試模式、有機器人、本機開的：不記不送。 ===== */
+const ST_V=1,ST_URL='https://uofxthfbcerayugaxefn.supabase.co/rest/v1/rpc/submit_game_stats',ST_KEY='sb_publishable_-WzDzNfADAl83FBpt2OsOg_vUV1b80s',STQ_KEY='cplq-stats-queue',ST_MAX=32000;
+const ST_DL=['N','H','X','E']/* S.stage → 難度代碼 */,ST_TAG={一般:'G',熟人:'F',私密:'P'};
+let SX=null,lrStats=[];
+const stLocal=()=>{try{return location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.|\[::1\])/.test(location.hostname)}catch(e){return true}};
+const stAllowed=()=>role==='host'&&(!!LR||(shareOn&&((globalThis.__STT&&__STT.on)||(!testMode&&!(bots||[]).length&&!stLocal()))))/* __STT：只有測試程式會設，送出改存在 __STT.sent */;
+const stNow=()=>Date.now(),st1=x=>Math.round(x*10)/10;
+function stSX(){if(!SX)SX={ph:{},phK:null,phT:stNow(),lb0:null,lb:0,ui:{},sys:{pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0},dcSeat:{},gone:{},ns:0};return SX}
+function stSeat(n){if(n==null||n==='')return -1;for(let i=0;i<S.teams.length;i++)if(tn(i)===n)return i;return -1}
+function stRank(i){const t=S.teams[i];return t?1+S.teams.filter(x=>x.score>t.score).length:0}
+function stQid(q){const id=q&&q.id;return typeof id==='string'&&/^([ENHX]-\d{4}|T[a-z]\d-\d+)$/.test(id)?id:'custom'}
+function stInit(){try{if(!stAllowed()){S.stat=null;return}stSX();SX.lb=SX.lb0?st1((stNow()-SX.lb0)/1000):0;SX.ph={};SX.phK=null;SX.ui={};SX.sys={pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0};SX.dcSeat={};SX.gone={};
+ S.stat={t0:stNow(),qs:[],cur:-1,lead:0,ldr:-1,rh:null,cd:{},jb:{},jh:{},tg:[],fx:{inv:0,sushi:[],jobc:[],topic:0},blk:{},bot:LR?1:0,done:0}}catch(e){S.stat=null}}
+const stCd=c=>{const o=S.stat.cd[c]=S.stat.cd[c]||{got:0,use:0,ud:[0,0,0,0],drop:0,eff:0};return o};
+const stJb=j=>{const o=S.stat.jb[j]=S.stat.jb[j]||{pick:0,use:0,ok:0,pts:0,hurt:0};return o};
+const stCur=()=>S.stat&&S.stat.qs[S.stat.cur]||null;
+function stNewQ(extra){const q=curQ(),sc=S.teams.map(t=>t.score),m=Math.min(...sc);
+ const r={id:stQid(q),d:ST_DL[S.stage]||'',st:S.si|0,fate:'ok',cards:[],jobs:[],_s0:sc,low:sc.map((v,i)=>v===m?i:-1).filter(i=>i>=0),_tm:{}};
+ const f=curField();if(f)r.fd=f;Object.assign(r,extra||{});S.stat.qs.push(r);S.stat.cur=S.stat.qs.length-1;return r}
+/* 遊戲紀錄每寫一筆，順便記統計（名字換回座位） */
+function stLog(k,d){const T=S&&S.stat;if(!T)return;try{const r=stCur();
+ switch(k){
+  case'topic':{const P=S.topic;if(P){const o=P.a===S.q?P.b:P.a,oq=(S.pool[S.stage]||[])[o];T.pend={pick:stQid(oq),np:1};if(!d.t)T.fx.topic++}break}
+  case'q':{const p=T.pend;T.pend=null;const nr=stNewQ(p?{pick:p.pick}:null);if(p&&p.np){const o={id:p.pick,d:nr.d,st:nr.st,fate:'np'};if(nr.fd)o.fd=nr.fd;T.qs.splice(T.cur,0,o);T.cur++}break}
+  case'swap':{if(r){r.fate='sw';const keep={cards:r.cards,jobs:r.jobs};r.cards=[];r.jobs=[];const nr=stNewQ();nr.cards=keep.cards;nr.jobs=keep.jobs}break}
+  case'card':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!CARDS[d.c])break;if(r)r.cards.push([i,d.c]);const c=stCd(d.c),u='ENHX'.indexOf(ST_DL[S.stage]);c.use++;if(u>=0)c.ud[u]++;/* ud 照 E,N,H,X */if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.c,stRank(i),stRank(o)]);break}
+  case'job':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!d.j)break;if(r)r.jobs.push([i,d.j,0]);stJb(d.j).use++;if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.j,stRank(i),stRank(o)]);break}
+  case'jobSeer':{const i=stSeat(d.t);if(i<0||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]==='seer')){r.jobs.push([i,'seer',0]);stJb('seer').use++}break}
+  case'jobNoEff':{const i=stSeat(d.t);if(i<0||!d.j||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]===d.j)){r.jobs.push([i,d.j,0]);stJb(d.j).use++}break}
+  case'jobs':{(d.l||[]).forEach(([n,j])=>{const i=stSeat(n);if(i<0||!j)return;const h=T.jh[i]=T.jh[i]||[];if(h[h.length-1]!==j){h.push(j);stJb(j).pick++;if(d.re&&!T.fx.jobc.includes(S.si))T.fx.jobc.push(S.si)}});break}
+  case'sushiPass':if(!T.fx.sushi.includes(S.si))T.fx.sushi.push(S.si);break;
+  case'inv':T.fx.inv++;break;
+  case'bombBoom':{stCd('bomb').eff++;const i=stSeat(d.t);if(i>=0&&d.d)stAdj(i,'c',d.d|0);else if(i>=0&&isDoc(i))T.blk.bomb=(T.blk.bomb||0)+1;break}
+  case'jobDoc':{const i=stSeat(d.t);if(i>=0){stAdj(i,'j',1);stJb('doc').pts+=1}break}
+ }}catch(e){}}
+/* 結算後才加減的分（炸彈爆炸 −2、醫生擋下後 +1）：補到這題 */
+function stAdj(i,k,v){const r=stCur();if(!r)return;if(!r.pts){(r._adj=r._adj||[]).push([i,k,v]);return}r.pts[i]+=v;r.src=r.src||{};r.src[k]=r.src[k]||S.teams.map(()=>0);r.src[k][i]+=v}
+function stGot(i,c){try{if(S&&S.stat&&CARDS[c])stCd(c).got++}catch(e){}}
+function stDrop(c){try{if(S&&S.stat&&CARDS[c])stCd(c).drop++}catch(e){}}
+function stEff(c){try{if(S&&S.stat&&CARDS[c])stCd(c).eff++}catch(e){}}
+/* 每題結算完：得分、來源、答對、作答秒數、職業成功、最低分、第一名換人、中場名次 */
+function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if(!r||r.pts)return;const R=S.settle||{},it=R.it||[],N=S.teams.length,z=()=>S.teams.map(()=>0);
+ r.pts=S.teams.map(t=>t.gained|0);const src={q:z(),c:z(),f:z(),j:z()};
+ S.teams.forEach((t,i)=>(it[i]||[]).forEach(x=>{const v=x.d|0;if(!v||x.t==='stBoom'||(x.j==='doc'&&x.b!=null))return/* 炸彈、醫生 +1 另外補（stAdj） */;const k=x.f?'f':x.j?'j':x.c?'c':'q';src[k][i]+=v;
+  if(x.j){if(t.job===x.j)stJb(x.j).pts+=v/* 自己的職業帶來的（賭徒輸了是負的） */;else if(v<0)stJb(x.j).hurt+=-v}
+  if(x.c==='plus'&&v>=2)stCd('plus').eff++;if(x.c==='punish'&&v<0&&S.solo&&i===S.judge)stCd('punish').eff++}));
+ for(const k in src)if(src[k].some(v=>v))(r.src=r.src||{})[k]=src[k];
+ (r._adj||[]).forEach(([i,k,v])=>{if(k!=='q')r.pts[i]+=v;(r.src=r.src||{})[k]=r.src[k]||S.teams.map(()=>0);r.src[k][i]+=v});delete r._adj;
+ if(S.solo)r.j=S.judge;
+ r.ok=S.teams.map((t,i)=>!(S.solo&&i===S.judge)&&t.base>0?i:-1).filter(i=>i>=0);
+ const J=S.judged||{},man=r.ok.filter(i=>J[i]);if(man.length)r.man=man;
+ /* 作答秒數：主持人／被猜者從開始作答算；猜題者從可以猜（主持人寫好）算 */
+ const tm=r._tm,a0=r._a0,m0=r._m0||a0,sec=(p,t0)=>p&&tm[p]&&t0?st1(Math.max(0,tm[p]-t0)/1000):null;
+ if(S.solo){const jp=(S.teams[S.judge]||{}).pa;const jw=sec(jp,a0);if(jw!=null)r.jw=jw;r.aw=S.teams.map((t,i)=>i===S.judge?null:sec(t.pa,m0))}
+ else{r.aw=S.teams.map(t=>sec(t.pa,m0));r.aw2=S.teams.map(t=>sec(t.pb,a0))}
+ const aw=r.aw.map((v,i)=>v==null?null:[v,i]).filter(Boolean).sort((a,b)=>a[0]-b[0]);if(aw.length)r.fast=aw[0][1];
+ (jok||[]).forEach(o=>{const x=r.jobs.find(y=>y[0]===o.t&&y[1]===o.j&&!y[2]);if(x){x[2]=1;stJb(o.j).ok++}else if(o.j==='doc'){r.jobs.push([o.t,'doc',1]);stJb('doc').use++;stJb('doc').ok++}});
+ (dsrc||[]).forEach(([i,k])=>{T.blk[k]=(T.blk[k]||0)+1});
+ /* 國稅局：這題開始時第一名領先第二名 2 分以上才算 */
+ if(r.fd==='tax'){const s0=r._s0.slice().sort((a,b)=>b-a);const L0=r._s0.indexOf(s0[0]);if(N>1&&s0[0]-s0[1]>=2){r.elig=1;const tf=src.f[L0]|0;if(tf<0&&S.solo&&L0===S.judge)r.jq=1;if(!tf&&!r.ok.includes(L0)&&!(S.solo&&L0===S.judge)&&r._s0[L0]<=0)r.zero=1;if((dsrc||[]).some(([i,k])=>k==='tax'))r.tblk=1}}
+ const sc=S.teams.map(t=>t.score),mx=Math.max(...sc),top=sc.filter(v=>v===mx).length===1?sc.indexOf(mx):-1;if(top>=0){if(T.ldr>=0&&top!==T.ldr)T.lead++;T.ldr=top}
+ const tot=T.qs.filter(x=>x.fate==='ok'&&x.pts).length,all=(S.order||[]).reduce((n,s)=>n+((S.cfg&&S.cfg.st[s]&&S.cfg.st[s].count)|0),0);if(!T.rh&&all&&tot>=Math.ceil(all/2))T.rh=S.teams.map((_,i)=>stRank(i))}catch(e){}}
+/* 每次畫面更新：階段時間、誰什麼時候送出答案、遊戲結束就送 */
+function stTick(){try{if(role!=='host'||!S)return;const X=stSX(),now=stNow();
+ if(S.phase==='lobby'&&!X.lb0)X.lb0=now;if(S.phase==='config')X.lb0=null;
+ if(X.phK!==S.phase){if(X.phK&&!['config','lobby'].includes(X.phK)&&S.stat)X.ph[X.phK]=st1((X.ph[X.phK]||0)+(now-X.phT)/1000);X.phK=S.phase;X.phT=now}
+ try{X.ns=Math.max(X.ns|0,watchN()|0)}catch(e){}
+ const T=S.stat;if(!T)return;const r=stCur();
+ if(r&&S.phase==='answering'&&!r.pts){if(!r._a0)r._a0=now;if(!r._m0&&jReady())r._m0=now;[S.ansFrom,S.done2,S.written,S.pickLock].forEach(A=>(A||[]).forEach(p=>{if(p&&!r._tm[p])r._tm[p]=now}))}
+ if(S.phase==='final'&&!T.done){T.done=1;stFinish('done')}}catch(e){}}
+function stAct(a){try{if(!S||!S.stat||!SX)return;if(['pause','undo','reclaim'].includes(a.type))SX.sys[a.type]++}catch(e){}}
+const ST_UI=['homeMore','moreOpen','morePage','rulesOpen','showQR','toggleSound','toggleShare','shareInfo','clearData','cinfo','toggleLog','histImg','histTxt','sheet','leaveSlot','backCfg','reclaimOpen','leaveRoom','profOpen','zoomImg','viewImg','fieldView','cardView'];
+function stUi(t){try{if(S&&S.stat&&SX&&ST_UI.includes(t))SX.ui[t]=(SX.ui[t]|0)+1}catch(e){}}
+function stDev(){const u=navigator.userAgent||'';const dev=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iOS':/Android/.test(u)?'Android':'PC';
+ const br=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/.test(u)?'inapp':/Edg\//.test(u)?'Edge':/Firefox\/|FxiOS/.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'其他';return{dev,br}}
+/* 整理成要送的一筆（只有代碼和數字） */
+function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();if(X.phK&&!['config','lobby'].includes(X.phK))X.ph[X.phK]=st1((X.ph[X.phK]||0)+(now-X.phT)/1000),X.phT=now;
+ const qs=T.qs.map(r=>{const o={};for(const k in r)if(k[0]!=='_')o[k]=r[k];if(o.cards&&!o.cards.length)delete o.cards;if(o.jobs&&!o.jobs.length)delete o.jobs;return o});
+ const done=qs.filter(r=>r.fate==='ok'&&r.pts),rk=S.teams.map((_,i)=>stRank(i)),c=S.cfg||{};
+ const pl=S.teams.map((t,i)=>{const by={q:0,c:0,f:0,j:0};done.forEach(r=>{if(r.src)for(const k in r.src)by[k]+=r.src[k][i]|0});
+  const o={s:t.score|0,r:rk[i],na:done.filter(r=>S.solo?r.j!==i:true).length,nc:done.filter(r=>r.ok.includes(i)).length,by,low:done.filter(r=>r.low.includes(i)).length,dc:X.dcSeat[i]|0};
+  if(T.rh)o.rh=T.rh[i];if(S.solo){o.nj=done.filter(r=>r.j===i).length;o.jg=done.filter(r=>r.j===i&&r.ok.length).length}
+  const h=T.jh[i];if(S.jobsOn&&h&&h.length)o.job=h.length>1?h.slice():h[0];return o});
+ const on={cd:S.cardsOn?1:0,fd:S.fieldsOn?1:0,jb:S.jobsOn?1:0};
+ const cfg={m:S.gkind||(S.solo?'solo':'friend'),np:S.solo?N:S.teams.reduce((n,t)=>n+(t.pa?1:0)+(t.pb?1:0),0),nq:{E:0,N:0,H:0,X:0},pre:c.cust!=null||!['basic','normal','adv'].includes(c.preset)?'custom':c.preset,on,
+  lv:[0,1,2,3].map(s=>(S.order||[]).includes(s)?cfgTags(c,s).map(x=>ST_TAG[x]||'').join(''):''),hp:slotOf(hostPid())?1:0,ns:X.ns|0,mus:S.mus?1:0};
+ if(!S.solo)cfg.nt=N;(S.order||[]).forEach(s=>{const n=(c.st&&c.st[s]&&c.st[s].count)|0;cfg.nq[ST_DL[s]]+=n});
+ if(S.cardsOn){cfg.deck={};for(const k in (S.deckDef||{}))if(S.deckDef[k])cfg.deck[k]=S.deckDef[k];cfg.hand=S.dealN|0}
+ if(S.fieldsOn)cfg.fds=(S.fieldOf||[]).filter(Boolean);
+ const o={v:ST_V,gid:S.gid,app:APP_VER,at:new Date(now).toISOString(),end,dur:st1((now-T.t0)/1000),lb:X.lb|0,dev:stDev(),cfg,ph:X.ph,qs,pl};
+ if(S.cardsOn){o.cd={};const left={};S.teams.forEach(t=>(t.hand||[]).forEach(k=>{left[k]=(left[k]|0)+1}));
+  Object.keys(CARDS).forEach(k=>{const v=T.cd[k],n=(S.deckDef||{})[k]|0;if(!v&&!n)return;const x=v||{got:0,use:0,ud:[0,0,0,0],drop:0,eff:0};o.cd[k]={in:n,got:x.got,use:x.use,ud:x.ud,drop:x.drop,left:left[k]|0,...(['plus','steal','punish','bomb'].includes(k)?{eff:x.eff}:{})}})}
+ if(S.fieldsOn){o.fd={};const ss=(S.fieldOf||[]).map((f,si)=>[f,si]).filter(x=>x[0]);
+  ss.forEach(([f])=>{const x=o.fd[f]=o.fd[f]||{st:0,q:0,hit:0,pts:0};x.st++});
+  done.forEach(r=>{if(!r.fd||!o.fd[r.fd])return;const x=o.fd[r.fd],fp=r.src&&r.src.f?r.src.f:[];x.q++;const sum=fp.reduce((a,b)=>a+b,0);x.pts+=sum;
+   if(r.fd==='tax'){if(fp.some(v=>v<0))x.hit++;x.elig=(x.elig|0)+(r.elig|0);x.jq=(x.jq|0)+(r.jq|0);x.zero=(x.zero|0)+(r.zero|0);x.blk=(x.blk|0)+(r.tblk|0)}
+   else if(['rev','yue','bid','school','talk'].includes(r.fd)&&fp.some(v=>v>0))x.hit++});
+  qs.forEach(r=>{if(r.fd==='topic'&&r.fate==='np'&&o.fd.topic)o.fd.topic.q++});
+  if(o.fd.topic)o.fd.topic.hit=T.fx.topic;if(o.fd.inv)o.fd.inv.hit=T.fx.inv;if(o.fd.sushi)o.fd.sushi.hit=T.fx.sushi.length;if(o.fd.jobc)o.fd.jobc.hit=T.fx.jobc.length;
+  qs.forEach(r=>{delete r.elig;delete r.jq;delete r.zero;delete r.tblk})}
+ if(S.jobsOn){o.jb={};for(const j in T.jb){const x=T.jb[j];o.jb[j]={pick:x.pick,use:x.use,ok:x.ok,pts:x.pts,hurt:x.hurt,rk:[]}}
+  for(const i in T.jh)T.jh[i].forEach(j=>{if(o.jb[j])o.jb[j].rk.push(rk[i])});if(o.jb.doc&&Object.keys(T.blk).length)o.jb.doc.blk={...T.blk}}
+ if(T.tg.length)o.tg=T.tg;o.lead=T.lead;if(Object.keys(X.ui).length)o.ui={...X.ui};o.sys={...X.sys};if(X.conn!=null)o.sys.conn=X.conn;if(T.bot)o.bot=1;
+ let js=JSON.stringify(o);if(js.length>ST_MAX){delete o.tg;delete o.ui;js=JSON.stringify(o)}if(js.length>ST_MAX){o.qs=o.qs.map(r=>{const y={...r};delete y.aw;delete y.aw2;delete y.src;return y});js=JSON.stringify(o)}
+ return js.length>ST_MAX?null:o}
+function stPost(o,keep){if(globalThis.__STT){(__STT.sent=__STT.sent||[]).push({o,keep:!!keep});return __STT.fail?Promise.reject(new Error('off')):Promise.resolve(true)}return fetch(ST_URL,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'application/json',apikey:ST_KEY,Authorization:'Bearer '+ST_KEY},body:JSON.stringify({p:o})}).then(r=>{if(!r.ok&&r.status>=500)throw new Error('http '+r.status);return r.ok})}
+function stQ(f){let q=[];try{q=JSON.parse(localStorage.getItem(STQ_KEY)||'[]');if(!Array.isArray(q))q=[]}catch(e){q=[]}if(f){q=f(q).slice(-20);try{q.length?localStorage.setItem(STQ_KEY,JSON.stringify(q)):localStorage.removeItem(STQ_KEY)}catch(e){}}return q}
+/* 送出：先存起來再送，送成功才刪（沒網路下次打開再送）；整理和送都在背景，不卡畫面 */
+function stFinish(end,keep){try{const T=S&&S.stat;if(!T||T.sent)return;T.sent=1;const o=stBuild(end);if(!o)return;
+ if(T.bot){lrStats.push(o);return}
+ if(!shareOn||!stAllowed())return;stQ(q=>q.filter(x=>x.gid!==o.gid).concat([o]));
+ const go=()=>stPost(o,keep).then(ok=>{stQ(q=>q.filter(x=>x.gid!==o.gid))}).catch(()=>{});keep?go():setTimeout(go,1500)}catch(e){}}
+/* 中途結束：按「結束房間」馬上送（keepalive）；關掉分頁只先存起來（可能只是重新整理，回來接著玩就不送），下次打開再送 */
+function stQuit(send){try{if(role!=='host'||!S||!S.stat||S.stat.sent||S.phase==='final'||['config','lobby'].includes(S.phase))return;
+ if(send){stFinish('quit',true);return}if(S.stat.bot||!shareOn||!stAllowed())return;const o=stBuild('quit');if(o)stQ(q=>q.filter(x=>x.gid!==o.gid).concat([o]))}catch(e){}}
+function stFlush(){try{if(!shareOn||(!globalThis.__STT&&(stLocal()||testMode)))return;const q=stQ().filter(o=>!(S&&S.gid===o.gid&&S.phase!=='final'))/* 回來接著玩的那場：等玩完再送 */;if(!q.length)return;q.forEach(o=>stPost(o).then(()=>stQ(x=>x.filter(y=>y.gid!==o.gid))).catch(()=>{}))}catch(e){}}
+try{window.addEventListener('pagehide',()=>stQuit(false))}catch(e){}
+try{window.addEventListener('error',e=>{try{if(S&&S.stat&&SX){SX.sys.err++;SX.sys.errMsg=String(e&&(e.message||e.error)||'').slice(0,200)}}catch(_){}})}catch(e){}
+setTimeout(stFlush,4000);
+function stGone(p){try{if(!S||!S.stat||!SX||!p||['config','lobby','final'].includes(S.phase))return;const sl=slotOf(p);if(!sl)return;SX.sys.dc++;SX.dcSeat[sl.team]=(SX.dcSeat[sl.team]|0)+1;SX.gone[p]=1}catch(e){}}
+function stBack(p){try{if(SX&&p&&SX.gone[p]){delete SX.gone[p];SX.sys.rc++}}catch(e){}}
+function stConn(){try{const X=stSX();if(X.conn==null&&netSince)X.conn=st1((Date.now()-netSince)/1000)}catch(e){}}
 /* 存進紀錄的文字不能帶 HTML（紀錄顯示時會再跳脫一次） */
 const plainTxt=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 const qtxt=()=>{const q=curQ();return q?q.zh:''};
@@ -2291,18 +2415,18 @@ function scorePass(){
  S.teams.forEach((t,i)=>{t.fg=add(i,fd[i],'fld',{f})});
  S.teams.forEach((t,i)=>{add(i,t.double?Math.min(t.base,4):0,'card',{c:'double'});add(i,t.plusG,'card',{c:'plus'})});
  /* 懲罰卡：答錯的各扣 1 分（0 分扣不到就是 0 分）；🩺 醫生擋下 */
- const dh=S.teams.map(()=>0)/* 🩺 醫生擋下幾分：照規則本來要扣的分（0 分扣不到也照算，12-26 使用者決定） */,jlog=[],polT=[],jfx=[];taxDoc.forEach(i=>{dh[i]+=1});
- S.teams.forEach((t,i)=>{if(!t.pen)return;if(isDoc(i)){dh[i]+=t.pen;return}add(i,-t.pen,'card',{c:'punish'})});
+ const dh=S.teams.map(()=>0)/* 🩺 醫生擋下幾分：照規則本來要扣的分（0 分扣不到也照算，12-26 使用者決定） */,jlog=[],polT=[],jfx=[],dsrc=[]/* 統計：醫生擋下的來源 */;taxDoc.forEach(i=>{dh[i]+=1;dsrc.push([i,'tax'])});
+ S.teams.forEach((t,i)=>{if(!t.pen)return;if(isDoc(i)){dh[i]+=t.pen;dsrc.push([i,'punish']);return}add(i,-t.pen,'card',{c:'punish'})});
  /* 🎭 職業（照座位）：「猜對」＝自己的答案至少拿到 1 分 */
  S.teams.forEach((t,i)=>{if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
   if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(j==='hunter'&&o===S.judge))){no('jneJudge');return}
   if(j==='gam'){const d=add(i,ok?2:-1,'card',{j});if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
-  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;return}if(s[o]<=0){no('jneZero');return}add(o,-1,'card',{j});add(i,1,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o});return}
-  if(j==='hunter'&&T&&wrongQ(o)){if(isDoc(o)){dh[o]+=1;return}const d=add(o,-1,'card',{j});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o});return}
+  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}add(o,-1,'card',{j});add(i,1,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o});return}
+  if(j==='hunter'&&T&&wrongQ(o)){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'hunter']);return}const d=add(o,-1,'card',{j});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o});return}
   if(j==='pol'&&ok&&T)polT.push([i,o])});
- return{s,st,it,dh,jlog,polT,jfx}}
+ return{s,st,it,dh,jlog,polT,jfx,dsrc}}
 function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrIssue('重複結算',S.qNum+'');return}const dbl=[],f=curField();
- const {s,st,it,dh,jlog,polT,jfx}=scorePass();S.teams.forEach((t,i)=>{t.docHit=dh[i]});
+ const {s,st,it,dh,jlog,polT,jfx,dsrc}=scorePass();S.teams.forEach((t,i)=>{t.docHit=dh[i]});
  const RN=S.teams.map((t,i)=>!(S.solo&&i===S.judge)&&t.base>0)/* 答對題數只看自己的答案 */;S.teams.forEach((t,i)=>{if(RN[i])t.nRight=(t.nRight|0)+1});
  if(S.solo&&S.teams[S.judge]){const J=S.teams[S.judge];J.jQ=(J.jQ|0)+1;J.jHits=(J.jHits|0)+RN.filter(Boolean).length}
  S.teams.forEach((t,i)=>{t.gained=s[i]-t.score;t.score=s[i];if(t.double&&t.base>0)dbl.push(i)});
@@ -2317,7 +2441,7 @@ function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrI
   jlog.forEach(([k,d])=>glog(k,d));
   glog('score',{l:S.teams.map((t,i)=>[tn(i),t.gained,t.score,settleTag(i)])});
  /* 分數走勢：職業發動成功的時間點也記下（12-26）：賭徒中大獎、強盜搶到、獵人夾到、醫生擋下、政客要到牌、占卜師、探險家 */const JK={jobGam:'gam',jobRob:'robber',jobHunter:'hunter'},jok=[];jfx.forEach(f=>{if(JK[f.k])jok.push({t:f.team,j:JK[f.k]})});polT.forEach(([i])=>jok.push({t:i,j:'pol'}));S.teams.forEach((t,i)=>{if(dh[i]>0&&isDoc(i))jok.push({t:i,j:'doc'});if(t.jobOn&&(t.job==='seer'||t.job==='exp')&&!(S.solo&&i===S.judge&&!JOB_JOK(t.job)))jok.push({t:i,j:t.job})});
- (S.hist=S.hist||[]).push({st:S.stage,s:S.teams.map(t=>t.score),c:(S.qCards||[]).slice(),j:jok,ans:{...(S.answers||{})}});
+ (S.hist=S.hist||[]).push({st:S.stage,s:S.teams.map(t=>t.score),c:(S.qCards||[]).slice(),j:jok,ans:{...(S.answers||{})}});stScore(jok,dsrc)/* 📊 統計 */;
  /* 場地動畫先播（結算順序：場地 → 卡片） */
  const FX=[];
  if(['rev','yue','talk','tax'].includes(f)){const l=S.teams.map((_,i)=>[i,(it[i].find(x=>x.f===f)||{}).d|0]).filter(r=>f==='tax'?r[1]<0:r[1]>0);if(l.length)FX.push({id:newId(),k:'rev',f,l})}/* 國稅局：扣到分的人 */
@@ -2368,7 +2492,7 @@ function drawOne(){if(!S.deck.length&&(S.discard||[]).length){S.deck=shuffle(S.d
 const bombXs=n=>n?'❌'.repeat(n):L('bombX0');/* 炸彈的叉一律用紅色 ❌ emoji */
 const bombAt=()=>S&&S.teams?S.teams.findIndex(t=>(t.hand||[]).includes('bomb')):-1;
 /* 抽到／拿到炸彈都寫紀錄 */
-function gotCard(i,c){if(c==='bomb'&&S.teams[i])glog('bombGot',{t:tn(i)})}
+function gotCard(i,c){stGot(i,c);if(c==='bomb'&&S.teams[i])glog('bombGot',{t:tn(i)})}
 /* 這題答錯（各自為營主持人不算） */
 const wrongQ=i=>{const t=S.teams[i];return!!t&&!(t.base>0)&&!(S.solo&&i===S.judge)};
 /* 結算後還在等：傳炸彈 */
@@ -2395,7 +2519,7 @@ function cardEffect(team,card,target,text,give,take){
   case'storm':S.teams.forEach(x=>{[x.a,x.b]=[x.b,x.a];[x.pa,x.pb]=[x.pb,x.pa]});S.anim={id:newId(),k:'storm',team};break;
   case'steal':{const tt=S.teams[target];t.stealUsed=true;
    const fh=freeHand(target);if(isLowest(team)&&!take){S.steal={by:team,to:target,pick:true,free:fh};break}
-   if(isLowest(team)){const tk=take&&fh.includes(take)?take:fh[Math.floor(Math.random()*fh.length)];if(!tk)break;const n0=tt.hand.length;tt.hand.splice(tt.hand.indexOf(tk),1);t.hand.push(tk);if(tk==='bomb')glog('bombSteal',{t:tn(team),x:S.bombX|0});S.anim={id:newId(),k:'steal',team,target,n:n0}}
+   if(isLowest(team)){stEff('steal');const tk=take&&fh.includes(take)?take:fh[Math.floor(Math.random()*fh.length)];if(!tk)break;const n0=tt.hand.length;tt.hand.splice(tt.hand.indexOf(tk),1);t.hand.push(tk);if(tk==='bomb')glog('bombSteal',{t:tn(team),x:S.bombX|0});S.anim={id:newId(),k:'steal',team,target,n:n0}}
    else S.steal={by:team,to:target,free:fh};break}
   case'plus':t.plusUsed=true;t.plusOn=true;t.plusLow=isLowest(team);pv=t.plusLow;break;/* 加分卡：出牌時記下是不是最低分；答對才在結算加分（答錯也用掉） */
   case'punish':S.punish=(S.punish||[]).concat({by:team});S.anim={id:newId(),k:'punish',team};break;/* 懲罰卡：除了出牌的人（隊），其他答錯的 −1；各自為營主持人沒被猜中也 −1 */
@@ -2435,7 +2559,7 @@ function trimStart(){S.trimSel={};S.wleft=(S.cardTime||15)*1000;S.win={kind:'tri
 function trimEnd(){const sel=S.trimSel||{},out=[];
  S.teams.forEach((t,i)=>{const n=trimNeed(i);if(!n)return;let ix=(sel[i]||[]).filter((v,k,a)=>v>=0&&v<t.hand.length&&a.indexOf(v)===k);
   ix=ix.filter(k=>t.hand[k]!=='bomb');if(ix.length!==n){ix=shuffle(t.hand.map((_,k)=>k).filter(k=>t.hand[k]!=='bomb')).slice(0,n)}/* 炸彈卡不能丟 */
-  ix.sort((a,b)=>b-a).forEach(k=>{(S.discard=S.discard||[]).push(t.hand.splice(k,1)[0])});out.push([tn(i),n])});
+  ix.sort((a,b)=>b-a).forEach(k=>{const c=t.hand.splice(k,1)[0];(S.discard=S.discard||[]).push(c);stDrop(c)});out.push([tn(i),n])});
  if(out.length)glog('trim',{l:out});S.trimSel=null;S.win=null;stageEndDraws()}
 const ACK_PH=['intro','deal','stageEnd'];
 const ackPhs=()=>S&&S.solo?[]:['map','field','deal','stageEnd'];/* 各自為營：不用大家按「知道了」，改讀秒自動往下（autoDur） */const inAck=()=>!!S&&ackPhs().includes(S.phase)&&!(S.phase==='map'&&!S.mapStep);
@@ -2553,7 +2677,7 @@ break}
  case'revealNext':{if(!['reveal','fstep','post','result'].includes(S.phase))return false;const nx=ansOrder().find(id=>S.answers&&id in S.answers&&!S.revealed.includes(id)&&!(fsHold()&&isPb(id)));if(!nx)return false;S.revealed.push(nx);break}
  case'setField':{if(S.solo||!['config','lobby'].includes(S.phase)||a.field!=='name')return false;S.teams[a.team].name=String(a.value??'').slice(0,12);break}
  case'swapRoles':{if(S.solo||S.phase!=='lobby')return false;const t=S.teams[a.team];[t.pa,t.pb]=[t.pb,t.pa];syncNames();break}
- case'start':if(S.phase!=='lobby'||(S.solo&&NT()<3))return false;if(startBlock()&&!a.force&&!allowEmpty())return false;S.log=[];S.gid=newId();S.teams.forEach(t=>{t.score=START_SC});S.gkind=S.solo?'solo':(S.cfg&&S.cfg.mode)||'friend';S.bombX=0;S.bombGone=false;S.bpass=null;if(S.solo){const hs=slotOf(hostPid()),h0=hs?hs.team:0;S.jorder=[h0].concat(shuffle(S.teams.map((_,i)=>i).filter(i=>i!==h0)));S.jpos=0;S.judge=S.jorder[0];S.ordBy=S.teams[h0]?S.teams[h0].pa:null;S.ordDone=false;S.ordN=0;S.ordBase=null;S.ack=[];if(NT()<=2&&S.deckDef){S.deckDef.punish=0}}assignFields();S.phase='intro';break;
+ case'start':if(S.phase!=='lobby'||(S.solo&&NT()<3))return false;if(startBlock()&&!a.force&&!allowEmpty())return false;S.log=[];S.gid=newId();stInit()/* 📊 統計：這時開關是開的才記這場 */;S.teams.forEach(t=>{t.score=START_SC});S.gkind=S.solo?'solo':(S.cfg&&S.cfg.mode)||'friend';S.bombX=0;S.bombGone=false;S.bpass=null;if(S.solo){const hs=slotOf(hostPid()),h0=hs?hs.team:0;S.jorder=[h0].concat(shuffle(S.teams.map((_,i)=>i).filter(i=>i!==h0)));S.jpos=0;S.judge=S.jorder[0];S.ordBy=S.teams[h0]?S.teams[h0].pa:null;S.ordDone=false;S.ordN=0;S.ordBase=null;S.ack=[];if(NT()<=2&&S.deckDef){S.deckDef.punish=0}}assignFields();S.phase='intro';break;
  case'joinSolo':{if(!S.solo||!['config','lobby'].includes(S.phase)||!a.pid||slotOf(a.pid)||NT()>=soloCap())return false;const nm=String(a.name||'').trim().slice(0,12);if(!nm)return false;
   let p=S.players.find(p=>p.id===a.pid);if(!p){p={id:a.pid,name:nm,av:validAv(a.av)||'a1'};S.players.push(p)}else{p.name=nm;if(validAv(a.av))p.av=a.av}setProf(p,a);const t=mkTeam();t.pa=a.pid;S.teams.push(t);S.specs=(S.specs||[]).filter(x=>x!==a.pid);syncNames();break}
  case'ordTo':{if(S.phase!=='intro'||!S.solo||!Array.isArray(S.jorder)||S.ordDone)return false;const o=S.jorder,f=a.qi|0,t=a.v|0,n0=S.ordN|0,n=a.n==null?n0:Math.max(0,Math.min(o.length,a.n|0));if(f<0||f>=o.length||t<0||t>=o.length||(f===t&&n===n0))return false;/* 黃色編號存在 S 裡（12-27）：房主畫面、主持人手機、玩家看到的號碼一樣 */if(!n0)S.ordBase=o.slice();if(f!==t)o.splice(t,0,o.splice(f,1)[0]);S.ordN=n;if(!n)S.ordBase=null;S.judge=o[0];S.ack=[];break}
@@ -2683,13 +2807,13 @@ function dispatch(a,fromClient,sys){
  const before=JSON.stringify(S);
  const lrB=LR&&S?{phase:S.phase,scores:S.teams.map(t=>t.score),anim:S.anim&&S.anim.id,ev:S.event&&S.event.id,raw:a.type==='useCard'?before:null}:null;
  if(reduce(a)===false){if(LR)lrHook(a,fromClient,false,lrB);if(testMode&&fromClient){const w=globalThis.__REJ=globalThis.__REJ||[];if(w.length<200)w.push({a:a.type,pid:a.pid,card:a.card,mode:a.mode,target:a.target,ph:S.phase+(S.win?'/'+S.win.kind:'')})}/* 測試模式：記下玩家按了被擋下（human.py、deadbtn.py 讀） */return}
- if(LR)lrHook(a,fromClient,true,lrB);
+ if(LR)lrHook(a,fromClient,true,lrB);stAct(a);
  if(!NO_HIST.includes(a.type)&&a.type!=='reset'){undoStack.push(before);if(undoStack.length>60)undoStack.shift()}
  /* 進到新的畫面：記下這個畫面的開頭，上一步可以回到這裡（自動過場的畫面不記） */if(a.type!=='undo'&&a.type!=='reset'){const k=stepKey();if(k!==stepK){stepK=k;if(stepTarget()){undoStack.push({k,s:JSON.stringify(S)});if(undoStack.length>60)undoStack.shift()}}}
  commit();
 }
 const cfgStore=c=>{const o=JSON.parse(JSON.stringify(c));o.st.forEach((x,s)=>{delete x.sel;Object.assign(x,stPack(c.mode,s,c.st[s]))});return o};
-function commit(){save();if(role==='host'&&S.cfg&&S.phase==='config'){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfgStore(S.cfg)))}catch(e){}pruneQImgs()}if(role==='bank'&&S.cfg){saveBankQs();modeStash();pruneQImgs()}broadcast();render();checkFx()}
+function commit(){stTick();save();if(role==='host'&&S.cfg&&S.phase==='config'){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfgStore(S.cfg)))}catch(e){}pruneQImgs()}if(role==='bank'&&S.cfg){saveBankQs();modeStash();pruneQImgs()}broadcast();render();checkFx()}
 /* 我的自訂（首頁進，不開房間）：只把自己寫的題目存回 CFG_KEY，房間設置的其他選擇不動 */
 function saveBankQs(){try{let o=null;try{o=JSON.parse(localStorage.getItem(CFG_KEY))}catch(e){}if(!o||!BANKS[o.mode]){o=JSON.parse(JSON.stringify(newState().cfg));delete o.cust}
  o.st=Array.isArray(o.st)?o.st:[];[0,1,2,3].forEach(s=>{o.st[s]=o.st[s]||{on:true,count:6};o.st[s].custom=S.cfg.st[s].custom});localStorage.setItem(CFG_KEY,JSON.stringify(o))}catch(e){}}
@@ -2755,9 +2879,9 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  /* 暗選：別人蓋了什麼看不到（只知道蓋了）；還沒翻開的牌也看不到 */
  const myT=(slotOf(pid)||{}).team;const win=S.win&&S.win.sel?{...S.win,sel:S.win.sel.map((v,i)=>i===myT||v==null||v==='no'?v:'x')}:S.win;
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
- return{...S,mus:undefined,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
+ return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_54';let verBad=false;
+const APP_VER='0.1_55';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -2776,18 +2900,18 @@ function hostNet(){
  const p=peer=new Peer('cplq-'+code);
  const live=()=>gen===netGen;
  clearTimeout(watchT);watchT=setTimeout(()=>{if(live()&&!peerOk)hostNet()},12000);
- p.on('open',()=>{if(!live())return;peerOk=true;netFirst=0;clearTimeout(watchT);setNet(null);render()});
+ p.on('open',()=>{if(!live())return;stConn();peerOk=true;netFirst=0;clearTimeout(watchT);setNet(null);render()});
  p.on('connection',c=>{
   if(!live())return;
   c._t0=Date.now();c.on('open',()=>{if(!conns.includes(c))conns.push(c);sendState(c);updateNet()});
   c.on('data',d=>{
-   if(d&&d.t==='hello'){c.pid=validPid(d.pid);try{c.send({t:'ver',v:APP_VER})}catch(e){}if(S&&['config','lobby'].includes(S.phase)){broadcast();render()}else sendState(c);return}
+   if(d&&d.t==='hello'){c.pid=validPid(d.pid);stBack(c.pid);try{c.send({t:'ver',v:APP_VER})}catch(e){}if(S&&['config','lobby'].includes(S.phase)){broadcast();render()}else sendState(c);return}
    if(d&&d.t==='sync'){sendState(c);return}
    if(!d||d.t!=='act'||!d.a||typeof d.a!=='object'||typeof d.a.type!=='string')return;
    const pid=validPid(d.a.pid);if(pid)c.pid=pid;
    dispatch(cleanAct(d.a),true);
   });
-  c.on('close',()=>{conns=conns.filter(x=>x!==c);updateNet();if(S&&['config','lobby'].includes(S.phase))broadcast()});
+  c.on('close',()=>{conns=conns.filter(x=>x!==c);stGone(c.pid);updateNet();if(S&&['config','lobby'].includes(S.phase))broadcast()});
   c.on('error',()=>{});
  });
  p.on('error',e=>{
@@ -2891,7 +3015,7 @@ let soundOn=true;
 /* 📊 分享匿名遊玩數據：這台裝置的設定（預設開；只有房主這台會送） */
 let shareOn=true;try{shareOn=localStorage.getItem('cplq-share')!=='0'}catch(e){}
 const shareRow=()=>`<div class="mrow"><span>📊 ${L('mShare')} <button class="ilink" data-act="shareInfo" title="${esc(L('shareInfoT'))}">ⓘ</button></span>${swHTML(shareOn,'toggleShare',L('mShare'))}</div>`;
-const shareModal=()=>!ui.shareInfo?'':`<div class="modal" style="z-index:76"><div class="sheet ssheet"><h3 style="text-align:center">📊 ${L('mShare')}</h3><p class="muted small" style="text-align:center">${L('shareWhy')}</p><div class="morelist"><div class="mrow" style="display:block"><b>${L('shareYes')}</b><br>${L('shareYesL')}</div><div class="mrow" style="display:block"><b>${L('shareNo')}</b><br>${L('shareNoL')}</div></div><p class="muted small" style="text-align:center">${L('shareFoot')}</p><button class="ghost big full" data-act="shareInfoClose">${L('close')}</button></div></div>`;try{soundOn=localStorage.getItem('cplq-sound')!=='0'}catch(e){}
+const shareModal=()=>!ui.shareInfo?'':`<div class="modal" style="z-index:76"><div class="sheet ssheet"><h3 style="text-align:center">📊 ${L('mShare')}</h3><p class="muted small" style="text-align:center">${L('shareWhy')}</p><div class="morelist"><div class="mrow" style="display:block"><b>${L('shareYes')}</b><br>${L('shareYesL')}</div><div class="mrow" style="display:block"><b>${L('shareNo')}</b><br>${L('shareNoL')}</div></div><p class="muted small" style="text-align:center">${L('shareFoot')}</p><button class="big full stickbtn" data-act="shareInfoClose">${L('close')}</button></div></div>`;try{soundOn=localStorage.getItem('cplq-sound')!=='0'}catch(e){}
 function beep(f,d){if(!actx||!soundOn)return;try{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d+.05)}catch(e){}}
 /* 🎵 我的玩法的音樂（結算、有人答對、沒人答對）：檔案存在房主這台電腦的 IndexedDB；只有房主畫面播，關掉音效就不播 */
 const MUS_K=['end','ok','no'],MUS_IC={end:'🎵',ok:'🎉',no:'😢'},MUS_MAX=5*1024*1024;let musDbP=null,musEl=null,musEndDone=null,musEndOn=false;const musCache=new Map();const musPlayed=new Set();
@@ -4856,7 +4980,7 @@ function startHost(resume){
  lastEventId=S.event?S.event.id:null;lastAnimId=S.anim?S.anim.id:null;
  save();render();hostNet();
 }
-function handleLocal(a){
+function handleLocal(a){stUi(a&&a.type);
  switch(a.type){
  case'hostNew':startHost(false);return true;
  case'hostResume':startHost(true);return true;
@@ -4981,6 +5105,7 @@ function handleLocal(a){
  case'retryRoom':location.reload();return true;
  case'goHome':{if(role==='host'&&!(S&&S.phase==='config')&&!askOk(a,L('homeConfirm')))return true;
   if(role==='host'){try{localStorage.setItem('cplq-oldroom',JSON.stringify({c:code,at:Date.now()}))}catch(e){}conns.forEach(c=>{try{c.send({t:'closed'})}catch(e){}});try{localStorage.removeItem('cplq-host2')}catch(e){}}
+  if(role==='host')stQuit(true)/* 📊 中途結束房間：送到目前為止的 */;
   setTimeout(()=>{try{if(conn)conn.close();if(peer)peer.destroy()}catch(e){}location.href=location.pathname},role==='host'&&conns.length?400:0);return true}
  case'cfgDeal':if(a.v>0&&S.cfg.cards.deal<HANDMAX&&S.cfg.cards.deal>=dealPlan().cap){toast(L('dealCapToast',{n:dealPlan().tot}));return true}return false;
  case'cfgAdd':{const el=$('#cust-'+a.stage),ty=$('#ctype-'+a.stage);a.text=el?el.value:'';a.ctype=ty?ty.value:'pts';if(!a.text.trim()){toast(L('cfgEmpty'));return true}if(el)el.value='';/* 加好的題目要清空，不被「保留打字中的內容」留下來 */
@@ -5009,7 +5134,7 @@ function handleLocal(a){
  case'lrTog':{const o=ui.lr,[k,v0]=String(a.mode||'').split(':'),v=/N$/.test(k)?+v0:v0;if(!o||!o[k])return true;o[k]=o[k].includes(v)?o[k].filter(x=>x!==v):[...o[k],v];render();return true}
  case'lrRuns':if(ui.lr)ui.lr.runs=+a.v||1;render();return true;
  case'lrGo':{const o=ui.lr;if(!o)return true;const b=document.querySelector('[data-act="lrGo"]');if(b)b.disabled=true;
-  lrStart(o,txt=>{ui.lr=null;try{const u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),el=document.createElement('a');el.href=u;el.download='longrun-'+APP_VER+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'')+'.txt';document.body.appendChild(el);el.click();el.remove()}catch(e){}render()});return true}
+  lrStart(o,txt=>{ui.lr=null;if(lrStats.length){try{const u=URL.createObjectURL(new Blob([JSON.stringify(lrStats)],{type:'application/json'})),el=document.createElement('a');el.href=u;el.download='stats-bot-'+APP_VER+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'')+'.json';document.body.appendChild(el);el.click();el.remove()}catch(e){}lrStats=[]}/* 📊 自動跑的統計（bot:1）不送，跟報告一起下載 */try{const u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),el=document.createElement('a');el.href=u;el.download='longrun-'+APP_VER+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'')+'.txt';document.body.appendChild(el);el.click();el.remove()}catch(e){}render()});return true}
  /* 設定頁換玩法、減少隊伍：已經坐好的人會被請出座位，先確認 */
  case'cfgMode':case'cfgTeams':{if(!S||S.phase!=='config'||role!=='host')return false;const seat=t=>(t.pa?1:0)+(t.pb?1:0);let n=0;
   if(a.type==='cfgMode'){if((S.cfg.mode==='solo')!==(a.mode==='solo'))n=S.teams.reduce((s,t)=>s+seat(t),0)}else n=S.teams.slice(Math.max(2,a.v|0)).reduce((s,t)=>s+seat(t),0);
