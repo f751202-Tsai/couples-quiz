@@ -445,3 +445,19 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('只放公開金鑰',/ST_KEY='sb_publishable_/.test(stPost.toString()+'ST_KEY=\''+ST_KEY+'\'')&&!/service_role/.test(String(ST_KEY)));
  ok('說明視窗中文、法文都有',['mShare','shareYesL','shareNoL','shareFoot'].every(k=>I18N.zh[k]&&I18N.fr[k]));
  delete globalThis.__STT;shareOn=keepShare}
+// 60 12-29：統計記錄修正（占卜師成功、無效的卡、搶奪卡最低分自己挑、暫停、觀眾、排序題分數）＋超過 5 人得分頁不放玩家框
+{const keepShare=shareOn,keepNow=Date.now;globalThis.__STT={on:true};shareOn=true;
+ toQ('solo',4,0,[]);const r=stCur();
+ stLog('cardNoEff',{t:tn(1),c:'intel'});ok('翻開但做不到的卡：算出掉，也記無效',S.stat.cd.intel.use===1&&S.stat.cd.intel.nx===1&&r.cards.some(x=>x[0]===1&&x[1]==='intel'&&x[2]===0));
+ stLog('card',{t:tn(2),c:'double'});stLog('cardNoEff',{t:tn(2),c:'double'});ok('已發動後被改變：只加無效，不重算出掉',S.stat.cd.double.use===1&&S.stat.cd.double.nx===1);
+ const j=S.judge,g=(j+1)%4;r.jobs.push([g,'seer',0]);S.teams.forEach((t,i)=>{t.base=i===g?1:0;t.gained=t.base});S.settle={it:[]};stScore([],[]);
+ ok('占卜師用了而且猜對：算成功',S.stat.jb.seer&&S.stat.jb.seer.ok===1&&r.jobs.find(x=>x[1]==='seer')[2]===1);
+ ok('每題記答案分和滿分',r.fp===fullPts()&&Array.isArray(r.bs)&&r.bs[j]===null&&r.bs[g]===1);
+ S.teams[2].hand=['plus'];S.steal={by:1,to:2,pick:true,free:['plus']};const e0=(S.stat.cd.steal||{}).eff|0;resolveSteal('plus');ok('搶奪卡最低分自己挑：記特殊效果',S.stat.cd.steal.eff===e0+1);
+ let t=keepNow();Date.now=()=>t;stTick();const ph0=SX.phK;S.paused=true;stTick();t+=60000;stTick();S.paused=false;stTick();t+=1000;
+ const o=stBuild('quit');ok('暫停的 60 秒不算進總時間和階段時間，另記暫停秒數',o.sys.pzs===60&&o.dur<60&&(o.ph[ph0]||0)<60,[o.sys.pzs,o.dur,o.ph[ph0]]);
+ Date.now=keepNow;
+ ok('觀眾只在開始遊戲後算',/if\(!\['config','lobby'\]\.includes\(S\.phase\)\)try\{X\.ns=/.test(stTick.toString()));
+ toQ('solo',8,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};let H=hview();ok('8 人：得分頁不放玩家框',!H.includes('class="scores"'));
+ toQ('solo',4,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};H=hview();ok('4 人：得分頁照舊有玩家框',H.includes('class="scores"'));
+ delete globalThis.__STT;shareOn=keepShare}
