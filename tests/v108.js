@@ -482,7 +482,15 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  toQ('solo',4,1,[]);S.phase='reveal';S.jShown=true;S.judged={};S.teams.forEach(t=>{t.base=0});const g=(S.judge+1)%4;
  let H=soloPanelHTML(true);ok('主持人還沒判：房主畫面不亮答錯',!/opt vn on/.test(H));
  S.judged[g]=true;H=soloPanelHTML(true);ok('判了答錯：亮紅色',(H.match(/opt vn on/g)||[]).length===1);
- S.rev={kind:'pre',list:[{t:0,c:'plus',r:null}],k:0,wl:800,ask:null};S.phase='pre';SX.pc={};revTick(500);ok('翻牌倒數算遊戲節奏',SX.pc.preF===500,SX.pc);
+ fxEnd=0;S.rev={kind:'pre',list:[{t:0,c:'plus',r:null}],k:0,wl:800,ask:null};S.phase='pre';SX.pc={};revTick(500);ok('翻牌倒數算遊戲節奏',SX.pc.preF===500,SX.pc);
  S.rev.ask={left:15000};revTick(500);ok('等人選目標不算遊戲節奏',SX.pc.preF===500);S.rev=null;
  const o=stBuild('quit');ok('送出的一筆有遊戲節奏秒數',o.pc&&o.pc.preF===0.5,o.pc);
+ delete globalThis.__STT;shareOn=keepShare}
+// 63 12-29：遊戲節奏也算自動倒數（確認題目、各自為營公布場地／抽到的卡／關卡結束；關卡開頭不算）；記逐項給分的題目
+{const keepShare=shareOn,keepPN=performance.now;globalThis.__STT={on:true};shareOn=true;
+ toQ('solo',4,1,[]);fxEnd=0;SX.pc={};S.phase='qconf';S.wleft=3000;let t=1e6;performance.now=()=>t;lastT=t;t+=500;mainTick();ok('確認題目倒數算遊戲節奏',SX.pc.qconf===500,SX.pc);
+ S.phase='stageIntro';S.autoK=null;t+=500;mainTick();ok('關卡開頭不算遊戲節奏',!SX.pc.stageIntro,SX.pc);
+ S.phase='field';S.autoK=null;t+=500;mainTick();ok('公布場地倒數算遊戲節奏',SX.pc.field>0,SX.pc);
+ performance.now=keepPN;
+ const cq=curQ();const e0=cq.each;cq.each=true;const nr=stNewQ();ok('逐項給分的題目記 ea',nr.ea===1);cq.each=e0;
  delete globalThis.__STT;shareOn=keepShare}

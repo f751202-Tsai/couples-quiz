@@ -237,6 +237,7 @@ button.pcard{cursor:pointer;font-weight:400}
 .sologrid .atile .txt,.sologrid .atile button{font-size:clamp(16px,1.9vw,28px)}
 .sologrid .atile .tag,.sologrid .atile .muted,.sologrid .atile .okc,.sologrid .atile .badc{font-size:clamp(13px,1.35vw,20px)}
 .sologrid .atile .opt{padding:.2em .6em;min-width:0}
+@media (max-width:760px){.sologrid.two,.anspanel.two{grid-template-columns:1fr!important;grid-auto-flow:row;grid-template-rows:none}.sologrid .atile .opt{white-space:nowrap}}/* 手機當房主（12-29）：超過 5 人也排一欄，判分按鈕字不斷行、右邊不被切掉 */
 .anspanel.jp .ansrow.jr>.sopts>.opt{min-width:3.6em;padding:.3em .7em}
 .stage-main:has(.anspanel.jp){gap:1vh}
 .stage-main:has(.anspanel.jp) .call{margin:0}
@@ -1991,8 +1992,8 @@ function stQid(q){const id=q&&q.id;return typeof id==='string'&&/^([ENHX]-\d{4}|
 function stPK(){return S.phase==='pre'&&S.rev?'preF':S.phase}
 function stPh(X,end){const k=X.phK;if(!k||['config','lobby'].includes(k))return;const b0=X.phT;X.ph[k]=st1((X.ph[k]||0)+(end-b0)/1000);let a=0;(X.ai||[]).forEach(([b,e])=>{a+=Math.max(0,Math.min(e,end)-Math.max(b,b0))});if(a>0)X.pa[k]=st1(Math.min(X.ph[k],(X.pa[k]||0)+a/1000));X.ai=(X.ai||[]).filter(x=>x[1]>end)}
 function stAnim(sec){try{if(role!=='host'||!S||!S.stat||!(sec>0))return;const X=stSX(),n=stNow(),e=n+sec*1000,A=X.ai||(X.ai=[]),l=A[A.length-1];if(l&&n<=l[1])l[1]=Math.max(l[1],e);else A.push([n,e])}catch(e){}}
-/* 遊戲節奏：翻牌的移動、翻牌和停頓（遊戲自己在倒數，沒有人需要動作；播卡片動畫時這個倒數不走，不會跟看動畫重複算） */
-function stPace(dt){try{if(role!=='host'||!S||!S.stat||!(dt>0))return;const X=stSX(),k=stPK();X.pc=X.pc||{};X.pc[k]=(X.pc[k]||0)+dt}catch(e){}}
+/* 遊戲節奏：遊戲自己在走、沒有人需要動作的時間——翻牌的移動、翻牌和停頓，確認題目倒數，各自為營自動往下的頁面（公布場地、抽到的卡、關卡結束；關卡開頭可以提早按，不算）。播動畫時不算，不會跟看動畫重複算 */
+function stPace(dt){try{if(role!=='host'||!S||!S.stat||!(dt>0)||(typeof fxEnd==='number'&&Date.now()<fxEnd))return;const X=stSX(),k=stPK();X.pc=X.pc||{};X.pc[k]=(X.pc[k]||0)+dt}catch(e){}}
 /* 每關結束時的分數（看名次和差距） */
 function stSE(){const T=S.stat;if(!T)return;const d=ST_DL[S.stage]||'';T.se=(T.se||[]).filter(x=>x.d!==d);T.se.push({d,s:S.teams.map(t=>t.score|0)})}
 let stSPby=-1/* 換人卡正在讓新主持人的卡失效：出換人卡的座位 */;
@@ -2003,7 +2004,7 @@ const stJb=j=>{const o=S.stat.jb[j]=S.stat.jb[j]||{pick:0,use:0,ok:0,pts:0,hurt:
 const stCur=()=>S.stat&&S.stat.qs[S.stat.cur]||null;
 function stNewQ(extra){const q=curQ(),sc=S.teams.map(t=>t.score),m=Math.min(...sc);
  const r={id:stQid(q),d:ST_DL[S.stage]||'',st:S.si|0,fate:'ok',cards:[],jobs:[],_s0:sc,low:sc.map((v,i)=>v===m?i:-1).filter(i=>i>=0),_tm:{}};
- const f=curField();if(f)r.fd=f;Object.assign(r,extra||{});S.stat.qs.push(r);S.stat.cur=S.stat.qs.length-1;return r}
+ const f=curField();if(f)r.fd=f;if(q&&q.each)r.ea=1/* 逐項給分的題目：一定要人工判，不算「人工判對」 */;Object.assign(r,extra||{});S.stat.qs.push(r);S.stat.cur=S.stat.qs.length-1;return r}
 /* 遊戲紀錄每寫一筆，順便記統計（名字換回座位） */
 function stLog(k,d){const T=S&&S.stat;if(!T)return;try{const r=stCur();
  switch(k){
@@ -2896,7 +2897,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_58';let verBad=false;
+const APP_VER='0.1_59';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3079,7 +3080,7 @@ function autoDur(){if(!S||!S.solo)return 0;const ph=S.phase;
  return 0}
 const autoAct=()=>({field:'fieldGo',deal:'stageIntro',stageIntro:'draw',stageEnd:!S.endStep&&S.cardsOn?'mapNext':'nextStage'})[S.phase];
 function autoTick(dt){const d=autoDur();if(!d){S.autoK=null;return false}const k=[S.phase,S.si,S.endStep|0,S.fShow].join('|');if(S.autoK!==k){S.autoK=k;S.wleft=d}
- S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){S.autoK=null;dispatch({type:autoAct()},false,true);return true}updateTimer();tickBroadcast();return true}
+ if(S.phase!=='stageIntro')stPace(Math.min(dt,S.wleft||0));S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){S.autoK=null;dispatch({type:autoAct()},false,true);return true}updateTimer();tickBroadcast();return true}
 function mainTick(){
  const now=performance.now(),dt=now-lastT;lastT=now;
  if(role!=='host'||!S||S.paused)return;
@@ -3099,7 +3100,7 @@ function mainTick(){
  if(autoTick(dt))return;
  if(S.phase==='jobPick'){S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){dispatch({type:'jobEnd'},false,true);return}updateTimer();tickBroadcast();return}
  if(S.phase==='result'&&S.steal){S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){dispatch({type:'stealAuto'},false,true);return}updateTimer();tickBroadcast();return}/* 🎩 政客：對方 15 秒沒選就隨機給 */
- if(S.phase==='qconf'){S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){dispatch({type:'qcGo'},false,true);return}updateTimer();tickBroadcast();return}
+ if(S.phase==='qconf'){stPace(Math.min(dt,S.wleft||0));S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){dispatch({type:'qcGo'},false,true);return}updateTimer();tickBroadcast();return}
  if(S.phase==='topic'){S.wleft=Math.max(0,(S.wleft||0)-dt);if(S.wleft<=0){dispatch({type:'topicPick',mode:'a',auto:true},false,true);return}updateTimer();tickBroadcast();return}
  if(S.phase!=='answering'||!S.timer.running)return;
  if(!jReady()){
