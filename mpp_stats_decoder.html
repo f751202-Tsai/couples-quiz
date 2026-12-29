@@ -89,7 +89,12 @@ a{color:var(--bl)}
 // 後台：跟遊戲同一個 Supabase 專案；只能放公開金鑰（publishable key），絕對不要放 service_role 金鑰，也不要把密碼寫進來
 const SB_URL='https://uofxthfbcerayugaxefn.supabase.co',SB_KEY='sb_publishable_-WzDzNfADAl83FBpt2OsOg_vUV1b80s';
 // 雲端題庫：試算表「檔案 → 共用 → 發布到網路」，四個題目分頁各發布成 CSV，把網址貼在這裡
-const SHEET_CSV={E:'',N:'',H:'',X:''};
+const SHEET_CSV={
+ E:'https://docs.google.com/spreadsheets/d/e/2PACX-1vQRw7LSM5jnLhAH6DnzSxL286LZC-K8D8NuxYVWyaeMW8PM2gX1v8CzI1kXJVYaRMVCi66Q_f7u29IV/pub?single=true&output=csv&gid=0',
+ N:'https://docs.google.com/spreadsheets/d/e/2PACX-1vQRw7LSM5jnLhAH6DnzSxL286LZC-K8D8NuxYVWyaeMW8PM2gX1v8CzI1kXJVYaRMVCi66Q_f7u29IV/pub?single=true&output=csv&gid=11210198',
+ H:'https://docs.google.com/spreadsheets/d/e/2PACX-1vQRw7LSM5jnLhAH6DnzSxL286LZC-K8D8NuxYVWyaeMW8PM2gX1v8CzI1kXJVYaRMVCi66Q_f7u29IV/pub?single=true&output=csv&gid=797948477',
+ X:'https://docs.google.com/spreadsheets/d/e/2PACX-1vQRw7LSM5jnLhAH6DnzSxL286LZC-K8D8NuxYVWyaeMW8PM2gX1v8CzI1kXJVYaRMVCi66Q_f7u29IV/pub?single=true&output=csv&gid=1022486093'
+};
 // 判斷標準（可以調整）：r＝🔴 需要處理，y＝🟡 值得注意
 const TH={
  qSwap:{r:.40,y:.25},              // 題目被換掉的比例 ≥
@@ -197,7 +202,7 @@ function qbShow(){const n=Object.keys(QB).length;$('qbInfo').textContent=n?`題�
 function qbLoad(){const urls=DORD.map(d=>SHEET_CSV[d]).filter(Boolean);if(!urls.length){showErr('還沒設定雲端題庫的 CSV 網址（檔案開頭的 SHEET_CSV），先用存的題庫'+(Object.keys(QB).length?'。':'；也可以按「讀題庫檔」選 CSV。'));return}
  $('qbRe').disabled=true;Promise.all(urls.map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})))
  .then(ts=>{const nq={};let n=0;ts.forEach(t=>{n+=bankFromRows(parseCSV(t),nq)});if(!n)throw new Error('沒有題目');QB=nq;QB_AT=Date.now();qbSave();qbShow();showErr('');render()})
- .catch(e=>showErr('讀不到雲端題庫（沒網路或網址錯），先用存的題庫。'))
+ .catch(e=>showErr(location.protocol==='file:'?'用電腦直接打開這個檔案時，Google 不讓它讀雲端題庫：請用 Vercel 網址打開（…/mpp_stats_decoder.html），或按「讀題庫檔」選下載的 CSV。'+(Object.keys(QB).length?'先用存的題庫。':''):'讀不到雲端題庫（沒網路或網址錯），先用存的題庫。'))
  .then(()=>{$('qbRe').disabled=false})}
 $('qbRe').onclick=qbLoad;
 $('qbFile').onchange=ev=>{const fs=[...ev.target.files];let left=fs.length;const nq={...QB};let n=0;fs.forEach(f=>{const rd=new FileReader();rd.onload=()=>{n+=bankFromRows(parseCSV(String(rd.result)),nq);if(--left===0){if(n){QB=nq;QB_AT=Date.now();qbSave();qbShow();showErr('');render()}else showErr('CSV 裡沒有題目（A 欄要是 N-0001 這種編號）')}};rd.readAsText(f)});ev.target.value=''};
