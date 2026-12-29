@@ -107,9 +107,8 @@ const TH={
  fieldHit:{r:.20,y:.35},           // 場地觸發率 ≤
  jobPickHi:{r:2,y:1.5},jobPickLo:{r:.5,y:2/3}, // 職業被選比例是平均的幾倍
  jobRank:{r:1.5,y:1},              // 職業選擇者平均名次跟全體差幾名
- comeback:{r:.10,y:.20},           // 中場最後一名最後進前三名 ≤
+ comeback:{r:.3,y:.7},             // 中場最後一名到最後平均升幾名 ≤
  gap:{r:1.5,y:1},                  // 第一名和最後一名平均差距 ≥ 題數 × 幾
- dblIntel:{r:.50,y:.35},           // 雙倍卡同一題搭情報卡 ≥
  taxLow:{r:.15,y:.25},taxHigh:{r:.70,y:.55}, // 國稅局被扣率 ≤ 或 ≥
  conn10:{r:.20,y:.10}              // 房間連上伺服器超過 10 秒的比例 ≥
 };
@@ -122,7 +121,7 @@ const CARD_EFF={plus:'最低分 +2',steal:'最低分自己挑',punish:'扣到主
 const FIELDS={rev:['⛰️','逆轉之丘'],yue:['⛩️','月老廟'],bid:['🔨','競標場'],school:['🏫','學校'],inv:['🔎','調查局'],topic:['🗂️','命題中心'],talk:['🎤','脫口秀'],jobc:['🏢','職訓局'],tax:['🧾','國稅局'],sushi:['🍣','迴轉壽司店']};
 const FIELD_PER_STAGE=['sushi','jobc']; // 觸發用「關」算
 const JOBS={seer:['🔮','占卜師'],pol:['🎩','政客'],robber:['🗡️','強盜'],gam:['🎲','賭徒'],exp:['🧭','探險家'],hunter:['🪤','獵人'],doc:['🩺','醫生']};
-const PHASES={intro:'開場',oath:'宣誓',map:'地圖',jobPick:'選職業',jobIntro:'職業介紹',field:'場地',deal:'發牌',stageIntro:'關卡開頭',topic:'命題中心選題',pre:'題目（出卡前）',qconf:'確認題目',answering:'作答',reveal:'公布答案',fstep:'場地步驟',post:'結算前',result:'得分',stageEnd:'關卡結束',final:'最終結算'};
+const PHASES={intro:'開場',oath:'宣誓',map:'地圖',jobPick:'選職業',jobIntro:'職業介紹',field:'場地',deal:'發牌',stageIntro:'關卡開頭',topic:'命題中心選題',pre:'出卡前（選牌）',preF:'出卡前（翻牌）',qconf:'確認題目',answering:'作答',reveal:'公布答案',fstep:'場地步驟',post:'結算前',result:'得分',stageEnd:'關卡結束',final:'最終結算'};
 const BUTTONS={homeMore:'首頁 ⋯ 更多',moreOpen:'⋯ 更多',morePage:'⋯ 更多（整頁）',rulesOpen:'📖 規則',showQR:'QR 放大',toggleSound:'🔊 音效開關',toggleShare:'📊 分享數據開關',shareInfo:'📊 ⓘ 說明',clearData:'🧹 清除資料',cinfo:'卡片 ⓘ',toggleLog:'📜 遊戲紀錄',histImg:'📸 存成圖片',histTxt:'📄 存成文字檔',sheet:'手機分頁（分數／卡片／更多）',leaveSlot:'離開位置',backCfg:'回到設定',reclaimOpen:'「我是 ○○」',leaveRoom:'🚪 離開房間',profOpen:'改名字／頭像',zoomImg:'放大圖片',viewImg:'看圖片',fieldView:'看場地卡',cardView:'看卡片'};
 const PRESETS={basic:'🌱 基本',normal:'🎲 桌遊',adv:'🎉 派對',custom:'🛠️ 我的玩法'};
 const MODES={solo:'各自為營',friend:'朋友組隊',couple:'情侶搭檔'};
@@ -140,6 +139,9 @@ const r1=v=>v==null||!isFinite(v)?'—':Math.round(v*10)/10;
 const avg=a=>{a=a.filter(v=>typeof v==='number'&&isFinite(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 const sum=a=>a.reduce((x,y)=>x+num(y),0);
 const newc='<span class="newc">新項目，請更新對照表</span>';
+const v57=r=>{const m=/^(\d+)\.(\d+)_(\d+)$/.exec(String(r.app||''));return!!m&&(+m[1]*1e6+ +m[2]*1e3+ +m[3])>=1057}; // 0.1_57 以後才有：動畫秒數、選牌／翻牌、每張卡實際加扣分、醫生擋下幾分、換題換人、每關結束分數
+const NEW57='<span class="muted">0.1_57 以後的資料才有</span>';
+const sg=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+r1(v);
 const nm=(M,k)=>M[k]?esc(M[k][0]+' '+M[k][1]):esc(k)+newc;
 const nmTxt=(M,k)=>M[k]?(typeof M[k]==='string'?esc(M[k]):esc(M[k][0]+' '+M[k][1])):esc(k)+newc;
 function fmtTime(d){try{return new Date(d).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return String(d)}}
@@ -207,6 +209,10 @@ function qbLoad(){const urls=DORD.map(d=>SHEET_CSV[d]).filter(Boolean);if(!urls.
 $('qbRe').onclick=qbLoad;
 $('qbFile').onchange=ev=>{const fs=[...ev.target.files];let left=fs.length;const nq={...QB};let n=0;fs.forEach(f=>{const rd=new FileReader();rd.onload=()=>{n+=bankFromRows(parseCSV(String(rd.result)),nq);if(--left===0){if(n){QB=nq;QB_AT=Date.now();qbSave();qbShow();showErr('');render()}else showErr('CSV 裡沒有題目（A 欄要是 N-0001 這種編號）')}};rd.readAsText(f)});ev.target.value=''};
 try{const o=JSON.parse(localStorage.getItem('mpp_decoder_questions')||'null');if(o&&o.q){QB=o.q;QB_AT=o.at}}catch(e){}
+/* 🧪 測試場：記在這台電腦，標了的場不算進統計（12-29：先標好 Claude 跑的 3 人、8 人兩場） */
+const TEST_KEY='mpp_decoder_test';let TESTG=new Set();
+function testSave(){try{localStorage.setItem(TEST_KEY,JSON.stringify([...TESTG]))}catch(e){}}
+try{const t=localStorage.getItem(TEST_KEY);if(t==null){TESTG=new Set(['1798510053600-0.5590080417460378','1798512835545-0.7524236870524297']);testSave()}else TESTG=new Set(JSON.parse(t))}catch(e){}
 function qText(id){if(id==='custom')return'<span class="muted">（自己寫的題目）</span>';const q=QB[id];
  if(/^T/.test(id))return esc(id)+' <span class="tagx">暫時編號</span>';if(!q)return Object.keys(QB).length?'<span class="muted">雲端沒有這題</span>':'<span class="muted">（還沒讀題庫）</span>';return esc(q.t)}
 function qTags(id){const q=QB[id];if(!q)return'';const o=[];const a=q.avail||{};const k=['solo','friend','couple'].filter(m=>a[m]);
@@ -216,7 +222,7 @@ function qTags(id){const q=QB[id];if(!q)return'';const o=[];const a=q.avail||{};
 // ── 篩選 ─────────────────────────────────────────────
 const F={from:'',to:'',vers:null,m:'all',npMin:'',npMax:'',pre:null,lvF:false,lvP:false,src:'human',done:true};
 function initFilters(){const vs=[...new Set(RECS.map(r=>r.app))].sort();if(!F.vers)F.vers=new Set(vs);else vs.forEach(v=>{if(!F._seen||!F._seen.has(v))F.vers.add(v)});F._seen=new Set(vs);if(!F.pre)F.pre=new Set(Object.keys(PRESETS))}
-function filtered(anyEnd){return RECS.filter(r=>{const s=r.s,c=obj(s.cfg),d=ymd(r.at);
+function filtered(anyEnd,incTest){return RECS.filter(r=>{const s=r.s,c=obj(s.cfg),d=ymd(r.at);if(!incTest&&TESTG.has(r.gid))return false;
  if(F.from&&d<F.from)return false;if(F.to&&d>F.to)return false;if(F.vers&&!F.vers.has(r.app))return false;
  if(F.m!=='all'&&c.m!==F.m)return false;if(F.npMin!==''&&num(c.np)<+F.npMin)return false;if(F.npMax!==''&&num(c.np)>+F.npMax)return false;
  if(F.pre&&c.pre&&PRESETS[c.pre]&&!F.pre.has(c.pre))return false;const lv=arr(c.lv).join('');if(F.lvF&&!lv.includes('F'))return false;if(F.lvP&&!lv.includes('P'))return false;
@@ -243,6 +249,7 @@ function table(id,cols,rows,def){const st=SORT[id]||def||{k:0,d:-1};const c=cols
  const rs=rows.slice().sort((a,b)=>{const x=c[1](a),y=c[1](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*st.d});
  return `<div class="tw"><table data-tid="${id}"><thead><tr>${cols.map((c,i)=>`<th class="${c[3]||''}" data-k="${i}">${c[0]}${st.k===i?(st.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr${c[4]?c[4](r):''}>${cols.map(c=>`<td class="${c[3]||''}">${c[2]?c[2](r):esc(c[1](r)??'—')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="muted">沒有資料</td></tr>`}</tbody></table></div>`}
 $('main').addEventListener('click',ev=>{const th=ev.target.closest('th[data-k]');if(th){const id=th.closest('table').dataset.tid,k=+th.dataset.k,o=SORT[id]||{k:-1,d:-1};SORT[id]={k,d:o.k===k?-o.d:-1};render();return}
+ const tb=ev.target.closest('[data-tg]');if(tb){const g=tb.dataset.tg;TESTG.has(g)?TESTG.delete(g):TESTG.add(g);testSave();render();return}
  const li=ev.target.closest('[data-go]');if(li){PAGE=li.dataset.go;GAME=null;render();scrollTo(0,0);return}
  const g=ev.target.closest('[data-gid]');if(g){GAME=g.dataset.gid;PAGE='game';render();scrollTo(0,0)}});
 $('main').addEventListener('input',ev=>{if(ev.target.id==='qSearch'){QSEARCH=ev.target.value;const p=ev.target.selectionStart;render();const e=$('qSearch');if(e){e.focus();try{e.setSelectionRange(p,p)}catch(_){}}}});
@@ -262,13 +269,15 @@ function calcQ(R){const M={},byD={};
   const fl1=x.n>=MIN.q?[flagOf(x.swR,TH.qSwap,'ge'),x.corR!=null&&(x.corR<=TH.qOkLow.y)?flagOf(x.corR,TH.qOkLow,'le'):x.corR!=null&&x.corR>=TH.qOkHigh.y?flagOf(x.corR,TH.qOkHigh,'ge'):'',byD[x.d]&&byD[x.d].awA&&x.awA!=null?flagOf(x.awA/byD[x.d].awA-1,TH.qTime,'ge'):'',(x.d==='H'||x.d==='X')?flagOf(x.manR,TH.qMan,'ge'):'']:[];
   x.fl=fl1;x.flag=fl1.includes('r')?'r':fl1.includes('y')?'y':''});
  return{M,byD}}
-function calcCards(R){const C={},combo={},pd={use:0,ok:0,pts:0};let dbl=0,dblInt=0,dblIntX=0;const per={};
- R.forEach(r=>{const s=r.s;for(const k in obj(s.cd)){const v=obj(s.cd[k]);const x=C[k]=C[k]||{k,games:0,in:0,got:0,use:0,ud:[0,0,0,0],drop:0,left:0,eff:0,pts:[],cor:0,nuse:0};x.games++;x.in+=num(v.in);x.got+=num(v.got);x.use+=num(v.use);arr(v.ud).forEach((u,i)=>{x.ud[i]+=num(u)});x.drop+=num(v.drop);x.left+=num(v.left);x.eff+=num(v.eff);x.nx=(x.nx||0)+num(v.nx)}
-  doneQs(s).forEach(q=>{const bySeat={};arr(q.cards).forEach(([i,c])=>{(bySeat[i]=bySeat[i]||[]).push(c);const x=C[c]=C[c]||{k:c,games:0,in:0,got:0,use:0,ud:[0,0,0,0],drop:0,left:0,eff:0,pts:[],cor:0,nuse:0};x.pts.push(num(arr(q.pts)[i]));x.nuse++;if(arr(q.ok).includes(i))x.cor++});
-   for(const i in bySeat){const cs=bySeat[i];if(cs.includes('double')){dbl++;if(cs.includes('intel')){dblInt++;if(q.d==='X')dblIntX++}}
-    if(cs.length>=2){const key=cs.slice().sort().join('+');const o=combo[key]=combo[key]||{key,n:0,d:{E:0,N:0,H:0,X:0},pts:[]};o.n++;if(o.d[q.d]!=null)o.d[q.d]++;o.pts.push(num(arr(q.pts)[+i]))}}})});
- Object.values(C).forEach(x=>{x.useR=x.got?x.use/x.got:null;x.dropR=x.got?x.drop/x.got:null;x.ptsA=avg(x.pts);x.corR=x.nuse?x.cor/x.nuse:null;x.fu=x.got>=MIN.card?flagOf(x.useR,TH.cardUse,'le'):'';x.fd=x.got>=MIN.card?flagOf(x.dropR,TH.cardDrop,'ge'):''});
- const di=dbl?dblInt/dbl:null;return{C,combo:Object.values(combo),dbl,dblInt,dblIntX,di,fdi:dbl>=MIN.card?flagOf(di,TH.dblIntel,'ge'):''}}
+function calcCards(R){const C={};const sw={h:0,o:0,t:0},sp={n:0,v:0,k:{}},db={E:0,N:0,H:0,X:0};let n57=0;
+ const mk=c=>C[c]=C[c]||{k:c,games:0,in:0,got:0,use:0,ud:[0,0,0,0],drop:0,left:0,eff:0,pts:[],cor:0,nuse:0,ceN:0,ceP:0,ceV:0};
+ R.forEach(r=>{const s=r.s,N57=v57(r);if(N57)n57++;for(const k in obj(s.cd)){const v=obj(s.cd[k]);const x=mk(k);x.games++;x.in+=num(v.in);x.got+=num(v.got);x.use+=num(v.use);arr(v.ud).forEach((u,i)=>{x.ud[i]+=num(u)});x.drop+=num(v.drop);x.left+=num(v.left);x.eff+=num(v.eff);x.nx=(x.nx||0)+num(v.nx)}
+  doneQs(s).forEach(q=>{arr(q.cards).forEach(([i,c,ok])=>{const x=mk(c);x.pts.push(num(arr(q.pts)[i]));x.nuse++;if(arr(q.ok).includes(i))x.cor++;if(N57&&ok!==0){x.ceN++;if(c==='swapP')sp.n++}});
+   if(N57){arr(q.ce).forEach(([b,c,t,v])=>{const x=mk(c);x.ceP+=num(v);x.ceV++});arr(q.db).forEach(([i,k,v])=>{if(db[q.d]!=null)db[q.d]+=num(v)})}});
+  if(N57)arr(s.qs).forEach(q=>{if(q&&q.fate==='sw'&&Array.isArray(q.sb)){if(q.sb.length>1)q.sb[1]?sw.h++:sw.o++;else sw.t++}arr(q&&q.spk).forEach(([a,b,c])=>{sp.k[c]=(sp.k[c]||0)+1;sp.v++})})});
+ Object.values(C).forEach(x=>{x.useR=x.got?x.use/x.got:null;x.dropR=x.got?x.drop/x.got:null;x.ptsA=avg(x.pts);x.corR=x.nuse?x.cor/x.nuse:null;x.fu=x.got>=MIN.card?flagOf(x.useR,TH.cardUse,'le'):'';x.fd=x.got>=MIN.card?flagOf(x.dropR,TH.cardDrop,'ge'):'';
+  x.ceA=x.k==='bomb'?(x.ceV?x.ceP/x.ceV:null):['double','plus','punish'].includes(x.k)&&x.ceN?x.ceP/x.ceN:null/* 實際加減分：每張出掉（有效）的卡平均；炸彈：每次爆炸 */});
+ return{C,sw,sp,db,n57}}
 function calcFields(R){const D={};let withTax=[],noTax=[];
  R.forEach(r=>{const s=r.s,solo=obj(s.cfg).m==='solo';const hasTax=!!obj(s.fd).tax;const fin=arr(s.pl).map(p=>num(p.s)).sort((a,b)=>b-a);const g={lead:num(s.lead),gap12:fin.length>1?fin[0]-fin[1]:null};(hasTax?withTax:noTax).push(g);
   for(const k in obj(s.fd)){const v=obj(s.fd[k]);const x=D[k]=D[k]||{k,st:0,q:0,hit:0,pts:0,elig:0,jq:0,zero:0,blk:0,s:{st:0,q:0,hit:0,pts:0},t:{st:0,q:0,hit:0,pts:0}};['st','q','hit','pts','elig','jq','zero','blk'].forEach(f=>{x[f]+=num(v[f])});const y=solo?x.s:x.t;['st','q','hit','pts'].forEach(f=>{y[f]+=num(v[f])})}});
@@ -282,15 +291,16 @@ function calcJobs(R){const J={};let picks=0;const allRk=[];const blk={};const ch
  Object.values(J).forEach(x=>{x.pickR=picks?x.pick/picks:null;x.rel=base?x.pick/base:null;x.useA=x.pick?x.use/x.pick:null;x.okR=x.use?x.ok/x.use:null;x.ptsA=x.pick?x.pts/x.pick:null;x.hurtA=x.pick?x.hurt/x.pick:null;x.rkA=avg(x.rk);x.rkD=x.rkA!=null&&rkA!=null?x.rkA-rkA:null;
   const f1=x.pick>=MIN.job?(x.rel>=TH.jobPickHi.y?flagOf(x.rel,TH.jobPickHi,'ge'):flagOf(x.rel,TH.jobPickLo,'le')):'',f2=x.pick>=MIN.job&&x.rkD!=null?flagOf(Math.abs(x.rkD),TH.jobRank,'ge'):'';x.f1=f1;x.f2=f2});
  return{J,picks,rkA,blk}}
-function calcFair(R){const mat={};let lastN=0,lastTop3=0;const gaps={},lead=[],src={q:0,c:0,f:0,j:0};const tgR={},tg={n:0,ret:0};let jnBig=[],jnSmall=[];
+function calcFair(R){const mat={};let lastN=0;const up=[],upL=[],se={},xl=[];const gaps={},lead=[],src={q:0,c:0,f:0,j:0};const tgR={},tg={n:0,ret:0};let jnBig=[],jnSmall=[];
  R.forEach(r=>{const s=r.s,pl=arr(s.pl),N=pl.length;if(!N)return;lead.push(num(s.lead));
-  pl.forEach(p=>{if(p.rh==null)return;const k=p.rh===Math.max(...pl.map(x=>num(x.rh)))?'last':String(p.rh);mat[k]=mat[k]||{};mat[k][p.r]=(mat[k][p.r]||0)+1;if(k==='last'){lastN++;if(num(p.r)<=3)lastTop3++}});
+  pl.forEach(p=>{if(p.rh==null)return;const k=p.rh===Math.max(...pl.map(x=>num(x.rh)))?'last':String(p.rh);mat[k]=mat[k]||{};mat[k][p.r]=(mat[k][p.r]||0)+1;const u=num(p.rh)-num(p.r);up.push(u);if(k==='last'){lastN++;upL.push(u)}});
+  if(v57(r)){const E=arr(s.se);E.forEach(e=>{const sc=arr(e&&e.s).map(num);if(sc.length<2)return;const ss=sc.slice().sort((a,b)=>b-a),o=se[e.d]=se[e.d]||{d:e.d,n:0,g:[],g12:[]};o.n++;o.g.push(ss[0]-ss[ss.length-1]);o.g12.push(ss[0]-ss[1])});const xi=E.findIndex(e=>e&&e.d==='X');if(xi>0){const sc=arr(E[xi-1].s).map(num),mn=Math.min(...sc);sc.forEach((v,i)=>{if(v===mn&&pl[i])xl.push(num(pl[i].r))})}}
   const sc=pl.map(p=>num(p.s)),g=Math.max(...sc)-Math.min(...sc),tq=totQ(s);(gaps[tq]=gaps[tq]||[]).push(g);
   pl.forEach(p=>{if(num(p.r)===1)for(const k in src)src[k]+=num(obj(p.by)[k])});
   if(obj(s.cfg).m==='solo'){const nj=pl.map(p=>num(p.nj));const mx=Math.max(...nj),mn=Math.min(...nj);if(mx>mn)pl.forEach(p=>{(num(p.nj)===mx?jnBig:jnSmall).push(num(p.r))})}
   const T=arr(s.tg);T.forEach((t,i)=>{const [q,a,b,code,ra,rb]=t;tg.n++;tgR[rb]=(tgR[rb]||0)+1;if(T.some((u,j)=>j>i&&u[1]===b&&u[2]===a&&u[0]>q&&u[0]<=q+3))tg.ret++})});
  const gapRows=Object.keys(gaps).map(k=>({tq:+k,n:gaps[k].length,g:avg(gaps[k]),f:flagOf(avg(gaps[k])/Math.max(1,+k),TH.gap,'ge')}));
- const cb=lastN?lastTop3/lastN:null;return{mat,lastN,cb,fcb:lastN>=MIN.q?flagOf(cb,TH.comeback,'le'):'',gapRows,leadA:avg(lead),src,tgR,tg,jnBig:avg(jnBig),jnSmall:avg(jnSmall)}}
+ const upLast=avg(upL);return{mat,lastN,upA:avg(up),upLast,fcb:lastN>=MIN.q?flagOf(upLast,TH.comeback,'le'):'',seRows:Object.values(se).sort((a,b)=>DORD.indexOf(a.d)-DORD.indexOf(b.d)),xl:avg(xl),xlN:xl.length,gapRows,leadA:avg(lead),src,tgR,tg,jnBig:avg(jnBig),jnSmall:avg(jnSmall)}}
 
 // ── 頁面 ─────────────────────────────────────────────
 function pageQ(R,Q){const rows=Object.values(Q.M).filter(x=>{if(!QSEARCH)return true;const s=QSEARCH.trim().toLowerCase();return x.id.toLowerCase().includes(s)||(QB[x.id]&&QB[x.id].t.toLowerCase().includes(s))});
@@ -306,10 +316,11 @@ function pageQ(R,Q){const rows=Object.values(Q.M).filter(x=>{if(!QSEARCH)return 
  ${table('q',[['',x=>x.flag==='r'?2:x.flag==='y'?1:0,x=>fl(x.flag)],['編號',x=>x.id,x=>esc(x.id)],['題目',x=>QB[x.id]?QB[x.id].t:'',x=>qText(x.id)+' '+qTags(x.id)],['難度',x=>DORD.indexOf(x.d),x=>esc(DIFF[x.d]||x.d)],['分段',x=>QB[x.id]?QB[x.id].seg:'',x=>esc(QB[x.id]?QB[x.id].seg:'—')],['標籤',x=>QB[x.id]?QB[x.id].tag:'',x=>esc(QB[x.id]?QB[x.id].tag:'—')],
   ['出現',x=>x.ok,null,'n'],['出現率',x=>x.appR,x=>x.n<MIN.q?'<span class="muted">樣本不足</span>':pct(x.games.size,x.elig),'n'],['被換掉',x=>x.swR,x=>`${x.sw}（${pct(x.sw,x.n)}）`,'n'],['命題中心 選／沒選',x=>x.np,x=>x.pick||x.np?`${x.pick}／${x.np}`:'—','n'],['答對率',x=>x.corR,x=>pct(x.cor,x.ans),'n'],['主持人寫（秒）',x=>x.jwA,x=>r1(x.jwA),'n'],['猜題者（秒）',x=>x.awA,x=>r1(x.awA),'n'],['人工判對',x=>x.manR,x=>x.d==='H'||x.d==='X'?pct(x.man,x.manBase):'—','n']],rows,{k:0,d:-1})}`}
 function pageCard(R,K){const rows=Object.values(K.C);const DC=['#7dffb0','#7cc4ff','#ffc74d','#ff6fa5'];
- return `<h2>卡片</h2>${table('card',[['',x=>(x.fu==='r'||x.fd==='r')?2:(x.fu||x.fd)?1:0,x=>fl(x.fu==='r'||x.fd==='r'?'r':x.fu||x.fd)],['卡片',x=>x.k,x=>nm(CARDS,x.k)],['牌堆平均',x=>x.games?x.in/x.games:null,x=>r1(x.games?x.in/x.games:null),'n'],['拿到',x=>x.got,null,'n'],['出掉',x=>x.use,null,'n'],['出掉比例',x=>x.useR,x=>x.got<MIN.card?pct(x.use,x.got)+' <span class="muted small">樣本不足</span>':pct(x.use,x.got),'n'],
-  ['各難度出掉（簡普困專）',x=>x.use,x=>bar(x.ud.map((u,i)=>[u,DC[i]]))+' <span class="small muted">'+x.ud.join('／')+'</span>'],['被 5 張上限丟掉',x=>x.dropR,x=>`${x.drop}（${pct(x.drop,x.got)}）`,'n'],['結束還在手上',x=>x.left,null,'n'],['無效',x=>x.nx||0,x=>x.nx?`${x.nx} <span class="muted small">${pct(x.nx,x.use)}</span>`:'0','n'],['特殊效果',x=>x.eff,x=>CARD_EFF[x.k]?`${x.eff} <span class="muted small">${CARD_EFF[x.k]}</span>`:'—','n'],['出卡那題平均得分',x=>x.ptsA,x=>r1(x.ptsA),'n']],rows,{k:3,d:-1})}
- <h3>卡片組合（同一個人同一題一起出）</h3>${table('combo',[['組合',x=>x.key,x=>x.key.split('+').map(k=>nm(CARDS,k)).join(' ＋ ')],['次數',x=>x.n,null,'n'],['簡／普／困／專',x=>x.n,x=>DORD.map(d=>x.d[d]).join('／')],['那題平均得分',x=>avg(x.pts),x=>r1(avg(x.pts)),'n']],K.combo,{k:1,d:-1})}
- <p>${fl(K.fdi)} 雙倍卡＋情報卡：佔雙倍卡出掉次數的 <b>${pct(K.dblInt,K.dbl)}</b>（${K.dblInt}／${K.dbl}），其中專家題 ${pct(K.dblIntX,K.dblInt)}${K.dbl<MIN.card?' <span class="muted">樣本不足</span>':''}</p>
+ return `<h2>卡片</h2>${table('card',[['',x=>(x.fu==='r'||x.fd==='r')?2:(x.fu||x.fd)?1:0,x=>fl(x.fu==='r'||x.fd==='r'?'r':x.fu||x.fd)],['卡片',x=>x.k,x=>`<span style="white-space:nowrap">${nm(CARDS,x.k)}</span>`],['牌堆平均',x=>x.games?x.in/x.games:null,x=>r1(x.games?x.in/x.games:null),'n'],['拿到',x=>x.got,null,'n'],['出掉',x=>x.use,null,'n'],['出掉比例',x=>x.useR,x=>x.got<MIN.card?pct(x.use,x.got)+' <span class="muted small">樣本不足</span>':pct(x.use,x.got),'n'],
+  ['各難度出掉（簡普困專）',x=>x.use,x=>bar(x.ud.map((u,i)=>[u,DC[i]]))+' <span class="small muted">'+x.ud.join('／')+'</span>'],['被 5 張上限丟掉',x=>x.dropR,x=>`${x.drop}（${pct(x.drop,x.got)}）`,'n'],['結束還在手上',x=>x.left,null,'n'],['無效',x=>x.nx||0,x=>x.nx?`${x.nx} <span class="muted small">${pct(x.nx,x.use)}</span>`:'0','n'],['特殊效果',x=>x.eff,x=>CARD_EFF[x.k]?`${x.eff} <span class="muted small">${CARD_EFF[x.k]}</span>`:'—','n'],['實際加減分',x=>x.ceA,x=>x.ceA==null?'—':`${sg(x.ceA)}${x.k==='punish'?` <span class="muted small">平均扣到 ${r1(x.ceV/x.ceN)} 人</span>`:x.k==='bomb'?' <span class="muted small">每次爆炸</span>':''}`,'n'],['出卡那題平均得分',x=>x.ptsA,x=>r1(x.ptsA),'n']],rows,{k:3,d:-1})}
+ <p class="muted small">實際加減分：每張出掉而且有效的卡，平均讓分數加減幾分（懲罰卡算所有被扣的人加起來；0 分扣不到的不算）。只算 0.1_57 以後的 ${K.n57} 場。</p>
+ <h3>換題、換人打斷了什麼</h3>${K.n57?`<div class="kv"><div>🔄 換題卡（各自為營）<b>主持人出 ${K.sw.h}・其他人出 ${K.sw.o}</b><span class="muted small">主持人出＝不想答這題；其他人出＝干擾主持人。組隊另外 ${K.sw.t} 次。換題後已經出的卡照樣有效</span></div><div>🔀 換人卡<b>${K.sp.n} 張害掉 ${K.sp.v} 張</b><span class="muted small">${Object.entries(K.sp.k).map(([k,v])=>nmTxt(CARDS,k)+' '+v).join('・')||'沒有害掉卡'}（新主持人的雙倍、加分、懲罰、情報卡變無效）</span></div></div>`:`<p>${NEW57}</p>`}
+ <h3>🩺 醫生擋下幾分（照難度）</h3>${K.n57?`<p>${DORD.map(d=>`${DIFF[d]} <b>${K.db[d]}</b> 分`).join('・')}</p>`:`<p>${NEW57}</p>`}
  <h3>加分卡和雙倍卡並排比</h3>${table('pd',[['卡片',x=>x.k,x=>nm(CARDS,x.k)],['出掉比例',x=>x.useR,x=>pct(x.use,x.got),'n'],['出卡那題答對率',x=>x.corR,x=>pct(x.cor,x.nuse),'n'],['那題平均得分',x=>x.ptsA,x=>r1(x.ptsA),'n']],['plus','double'].map(k=>K.C[k]).filter(Boolean))}`}
 function pageField(R,Fd){const rows=Object.values(Fd.D);const t=Fd.D.tax;
  return `<h2>場地</h2>${table('fd',[['',x=>x.flag?1:0,x=>fl(x.flag)],['場地',x=>x.k,x=>nm(FIELDS,x.k)],['出現關數',x=>x.st,null,'n'],['題數',x=>x.q,null,'n'],['觸發率',x=>x.hitR,x=>x.k==='inv'?`<span class="muted">跳出 ${x.hit} 次（不算觸發率）</span>`:(x.den<MIN.field?pct(x.hit,x.den)+' <span class="muted small">樣本不足</span>':pct(x.hit,x.den))+(FIELD_PER_STAGE.includes(x.k)?' <span class="muted small">（關）</span>':''),'n'],['平均每題加減分',x=>x.ptsA,x=>r1(x.ptsA),'n'],
@@ -321,12 +332,13 @@ function pageJob(R,Jb){const rows=Object.values(Jb.J);if(!rows.length)return'<h2
  <h3>🩺 醫生擋下的來源</h3>${Object.keys(Jb.blk).length?`<ul>${Object.entries(Jb.blk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li>${CARDS[k]?nm(CARDS,k):FIELDS[k]?nm(FIELDS,k):k==='robber'||k==='hunter'?nm(JOBS,k):esc(k)+newc}：${v} 次</li>`).join('')}</ul>`:'<p class="muted">沒有資料</p>'}`}
 function pageFair(R,Fa,K,Fd){const keys=Object.keys(Fa.mat).sort((a,b)=>a==='last'?1:b==='last'?-1:a-b);const maxR=Math.max(1,...R.map(r=>arr(r.s.pl).length));
  const cards=K.C;const tot=sum(Object.values(Fa.src));
- return `<h2>公平性</h2><h3>逆轉率：中場名次 → 最終名次 ${fl(Fa.fcb)}</h3><p>中場最後一名最後進前三名：<b>${pct(Math.round((Fa.cb||0)*Fa.lastN),Fa.lastN)}</b>（${Fa.lastN} 人次）${Fa.lastN<MIN.q?' <span class="muted">樣本不足</span>':''}</p>
+ return `<h2>公平性</h2><h3>逆轉：中場名次 → 最終名次 ${fl(Fa.fcb)}</h3><div class="kv"><div>中場到最後，平均升<b>${sg(Fa.upA)} 名</b><span class="muted small">全部人（負的是掉名次）</span></div><div>中場最後一名，平均升<b>${sg(Fa.upLast)} 名</b><span class="muted small">${Fa.lastN} 人次${Fa.lastN<MIN.q?'・樣本不足':''}</span></div></div>
  <div class="tw"><table><thead><tr><th>中場＼最終</th>${Array.from({length:maxR},(_,i)=>`<th class="n">第 ${i+1} 名</th>`).join('')}</tr></thead><tbody>${keys.map(k=>{const row=Fa.mat[k],t=sum(Object.values(row));return `<tr><td>${k==='last'?'最後一名':'第 '+k+' 名'}</td>${Array.from({length:maxR},(_,i)=>`<td class="n">${row[i+1]?pct(row[i+1],t):''}</td>`).join('')}</tr>`}).join('')||`<tr><td class="muted">沒有資料</td></tr>`}</tbody></table></div>
  <div class="kv" style="margin-top:10px"><div>第一名平均換人<b>${r1(Fa.leadA)} 次</b></div><div>誰指定了誰<b>${Fa.tg.n} 次</b><span class="muted small">報復率（3 題內指定回去）${pct(Fa.tg.ret,Fa.tg.n)}</span></div><div>懲罰卡扣到主持人<b>${cards.punish?pct(cards.punish.eff,cards.punish.use):'—'}</b></div>
   <div>最低分機制<b>${cards.plus?cards.plus.eff:0}／${cards.steal?cards.steal.eff:0}／${Fd.D.rev?Fd.D.rev.hit:0}</b><span class="muted small">加分卡 +2／搶奪卡自己挑／逆轉之丘觸發</span></div>
   <div>多當一次主持人的人<b>平均第 ${r1(Fa.jnBig)} 名</b><span class="muted small">其他人平均第 ${r1(Fa.jnSmall)} 名（只算各自為營、次數不平均的場）</span></div></div>
  <h3>第一名和最後一名的平均分差（依題數）</h3>${table('gap',[['',x=>x.f?1:0,x=>fl(x.f)],['總題數',x=>x.tq,null,'n'],['場數',x=>x.n,null,'n'],['平均分差',x=>x.g,x=>r1(x.g),'n']],Fa.gapRows,{k:1,d:1})}
+ <h3>每關結束的名次和差距</h3>${Fa.seRows.length?table('se',[['關卡',x=>DORD.indexOf(x.d),x=>esc(DIFF[x.d]||x.d)],['場數',x=>x.n,null,'n'],['第一名和最後一名平均差',x=>avg(x.g),x=>r1(avg(x.g))+' 分','n'],['第一名和第二名平均差',x=>avg(x.g12),x=>r1(avg(x.g12))+' 分','n']],Fa.seRows,{k:0,d:1})+`<p>專家題前的最後一名，最後平均 <b>第 ${r1(Fa.xl)} 名</b> <span class="muted small">（${Fa.xlN} 人次；同分最後一名都算）</span></p>`:`<p>${NEW57}</p>`}
  <h3>第一名的分數來源</h3><p>${bar([[Fa.src.q,'#7dffb0'],[Fa.src.c,'#ff6fa5'],[Fa.src.f,'#7cc4ff'],[Fa.src.j,'#ffc74d']],'300px')} 題目 ${pct(Fa.src.q,tot)}・卡片 ${pct(Fa.src.c,tot)}・場地 ${pct(Fa.src.f,tot)}・職業 ${pct(Fa.src.j,tot)}</p>
  <h3>被指定的人當時的名次</h3><p>${Object.keys(Fa.tgR).sort((a,b)=>a-b).map(k=>`第 ${esc(k)} 名：${pct(Fa.tgR[k],Fa.tg.n)}`).join('・')||'<span class="muted">沒有資料</span>'}</p>`}
 function pageTime(R){const by={};const ph={};let wait=[];let quit=0,quitQ=[];const RA=filtered(true);
@@ -335,7 +347,15 @@ function pageTime(R){const by={};const ph={};let wait=[];let quit=0,quitQ=[];con
  const phs=Object.entries(ph).sort((a,b)=>b[1]-a[1]);
  return `<h2>時間</h2><div class="kv"><div>一場平均<b>${r1(R.length?dur/R.length/60:null)} 分鐘</b></div><div>每題平均<b>${r1(qN?dur/qN:null)} 秒</b></div><div>平均每題等最慢的人<b>${r1(avg(wait))} 秒</b><span class="muted small">最慢的作答秒數 − 平均</span></div><div>中途結束<b>${pct(quit,RA.length)}</b><span class="muted small">平均玩了 ${r1(avg(quitQ))} 題就結束（這格不管「只看完整玩完的」）</span></div></div>
  <h3>一場平均總時間（依題數）</h3>${table('tq',[['總題數',x=>x.k,null,'n'],['場數',x=>x.n,null,'n'],['平均（分鐘）',x=>x.a,x=>r1(x.a/60),'n']],Object.keys(by).map(k=>({k:+k,n:by[k].length,a:avg(by[k])})),{k:0,d:1})}
- <h3>各階段時間佔比</h3><p>${bar(phs.map(([k,v],i)=>[v,COL[i%COL.length]]),'100%')}</p><ul>${phs.map(([k,v],i)=>`<li><span style="color:${COL[i%COL.length]}">■</span> ${PHASES[k]?esc(PHASES[k]):esc(k)+newc}：${pct(v,pt)}（平均每場 ${r1(R.length?v/R.length:null)} 秒）</li>`).join('')}</ul>`}
+ <h3>各階段時間佔比</h3><p>${bar(phs.map(([k,v],i)=>[v,COL[i%COL.length]]),'100%')}</p><ul>${phs.map(([k,v],i)=>`<li><span style="color:${COL[i%COL.length]}">■</span> ${PHASES[k]?esc(PHASES[k]):esc(k)+newc}：${pct(v,pt)}（平均每場 ${r1(R.length?v/R.length:null)} 秒）</li>`).join('')}</ul><p class="muted small">0.1_56 以前的「出卡前（選牌）」也包含翻牌的時間。</p>
+ ${timeAnim(R)}`}
+/* 等玩家／看動畫、選牌／翻牌（0.1_57 以後） */
+function timeAnim(R){const RN=R.filter(v57);if(!RN.length)return `<h3>等玩家／看動畫</h3><p>${NEW57}</p>`;const t={},a={};
+ RN.forEach(r=>{for(const k in obj(r.s.ph)){t[k]=(t[k]||0)+num(r.s.ph[k]);a[k]=(a[k]||0)+num(obj(r.s.pa)[k])}});const n=RN.length,qN=sum(RN.map(r=>doneQs(r.s).length));
+ const rows=Object.keys(t).map(k=>({k,t:t[k]/n,a:a[k]/n})),T=sum(rows.map(x=>x.t)),A=sum(rows.map(x=>x.a)),ph=k=>sum(RN.map(r=>num(obj(r.s.ph)[k])));
+ return `<h3>等玩家／看動畫</h3><p class="muted small">只算 0.1_57 以後的 ${n} 場。看動畫＝房主畫面在播動畫（抽題、卡片、場地、職業、結算、分數走勢），其他時間是等玩家。</p>
+ <div class="kv"><div>一場平均看動畫<b>${r1(A/60)} 分鐘</b><span class="muted small">佔 ${pct(A,T)}</span></div><div>出卡前平均每題<b>選牌 ${r1(qN?ph('pre')/qN:null)} 秒・翻牌 ${r1(qN?ph('preF')/qN:null)} 秒</b></div></div>
+ ${table('pa',[['階段',x=>x.k,x=>PHASES[x.k]?esc(PHASES[x.k]):esc(x.k)+newc],['平均每場（秒）',x=>x.t,x=>r1(x.t),'n'],['等玩家',x=>x.t-x.a,x=>r1(x.t-x.a),'n'],['看動畫',x=>x.a,x=>r1(x.a),'n'],['<span style="color:#7cc4ff">■</span> 等玩家 <span style="color:#ff6fa5">■</span> 看動畫',x=>x.t?x.a/x.t:0,x=>bar([[x.t-x.a,'#7cc4ff'],[x.a,'#ff6fa5']],'140px')]],rows,{k:1,d:-1})}`}
 function dist(R,f){const o={};R.forEach(r=>{const k=f(r);if(k==null)return;o[k]=(o[k]||0)+1});return o}
 function distHTML(o,lab){const t=sum(Object.values(o));return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${lab?lab(k):esc(k)} ${pct(v,t)}`).join('・')||'<span class="muted">—</span>'}
 function pageSet(R){const C=r=>obj(r.s.cfg),S=r=>obj(r.s.sys);const ui={};R.forEach(r=>{for(const k in obj(r.s.ui))ui[k]=(ui[k]||0)+num(r.s.ui[k])});
@@ -358,12 +378,13 @@ function trend(s){const pl=arr(s.pl),N=pl.length;if(!N)return'';const qs=doneQs(
  const W=760,H=220,P=28,mx=Math.max(1,...pts.flat()),mn=Math.min(0,...pts.flat()),X=k=>P+k*(W-2*P)/Math.max(1,pts.length-1),Y=v=>H-P-(v-mn)*(H-2*P)/Math.max(1,mx-mn);const COL=['#7cc4ff','#ffc74d','#ff9f5a','#7dffb0','#ff6fa5','#c9a0ff','#5ad1c9','#e0e0e0'];
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;background:var(--pn2);border-radius:10px">${pl.map((_,i)=>`<polyline fill="none" stroke="${COL[i%8]}" stroke-width="2.5" points="${pts.map((l,k)=>X(k)+','+Y(l[i])).join(' ')}"/><text x="${W-P+4}" y="${Y(pts[pts.length-1][i])+4}" fill="${COL[i%8]}" font-size="12">${i+1}</text>`).join('')}<text x="${P}" y="14" fill="#b9a6cf" font-size="12">分數走勢（線旁數字＝${obj(s.cfg).m==='solo'?'玩家':'第幾隊'}）</text></svg>`}
 function pageGame(R){if(GAME){const r=RECS.find(x=>x.gid===GAME);if(r){const s=r.s,c=obj(s.cfg),team=c.m!=='solo';
-  return `<p><a href="#" data-go="game">‹ 回場次列表</a></p><h2>${fmtTime(r.at)}・${nmTxt(MODES,c.m)}・${num(c.np)} 人・${esc(r.app)}${s.bot?' <span class="tagx">自動跑</span>':''}</h2>
+  return `<p><a href="#" data-go="game">‹ 回場次列表</a></p><h2>${fmtTime(r.at)}・${nmTxt(MODES,c.m)}・${num(c.np)} 人・${esc(r.app)}${s.bot?' <span class="tagx">自動跑</span>':''}${TESTG.has(r.gid)?' <span class="tagx">測試場</span>':''}</h2>
+  <p><button data-tg="${esc(r.gid)}">${TESTG.has(r.gid)?'取消測試場':'🧪 標成測試場'}</button> <span class="muted small">標成測試場的不算進統計（記在這台電腦）</span></p>
   <p class="muted">${s.end==='done'?'完整玩完':'中途結束'}・${r1(num(s.dur)/60)} 分鐘・${nmTxt(PRESETS,c.pre)}・最終分數：${arr(s.pl).map((p,i)=>`${team?'第 '+(i+1)+' 隊':'玩家 '+(i+1)}：${num(p.s)}（第 ${num(p.r)} 名）`).join('、')}</p>${trend(s)}
   ${table('gq',[['#',x=>x.k,null,'n'],['題目',x=>x.q.id,x=>`${esc(x.q.id)} ${qText(x.q.id)}${x.q.fate==='sw'?' <span class="tagx">被換掉</span>':x.q.fate==='np'?' <span class="tagx">命題中心沒選</span>':''}`],['難度',x=>DORD.indexOf(x.q.d),x=>esc(DIFF[x.q.d]||x.q.d)],['場地',x=>x.q.fd||'',x=>x.q.fd?nm(FIELDS,x.q.fd):'—'],['出的卡',x=>arr(x.q.cards).length,x=>arr(x.q.cards).map(([i,k,ok])=>`${i+1}:${nm(CARDS,k)}${ok===0?'（無效）':''}`).join('、')||'—'],['職業',x=>arr(x.q.jobs).length,x=>arr(x.q.jobs).map(([i,k,o])=>`${i+1}:${nm(JOBS,k)}${o?'✓':''}`).join('、')||'—'],...arr(s.pl).map((_,i)=>[`${team?'第 '+(i+1)+' 隊':'玩家 '+(i+1)}`,x=>Array.isArray(x.q.pts)?num(x.q.pts[i]):null,x=>{if(!Array.isArray(x.q.pts))return'<span class="muted">—</span>';const v=num(x.q.pts[i]);const tag=(!team&&x.q.j===i)?'👑':arr(x.q.ok).includes(i)?'✓':'';return `<span class="${v>0?'flag-g':v<0?'flag-r':'muted'}">${v>0?'+'+v:v}</span>${tag?' <span class="small">'+tag+'</span>':''}`},'n'])],arr(s.qs).map((q,k)=>({k:k+1,q})),{k:0,d:1})}<p class="muted small">每格是這題拿到的分數（含卡片、場地、職業）；👑＝這題的主持人，✓＝猜對。</p>`}}
  return pageGameList(R)}
 /* 單場列表：點一列看細節 */
-function pageGameList(R){return `<h2>單場明細</h2><div class="tw"><table data-tid="games"><thead><tr><th>時間</th><th>版本</th><th>模式</th><th class="n">人數</th><th class="n">題數</th><th class="n">總時間（分鐘）</th><th>結果</th></tr></thead><tbody>${R.slice().reverse().map(x=>{const c=obj(x.s.cfg);return `<tr class="game" data-gid="${esc(x.gid)}"><td>${fmtTime(x.at)}</td><td>${esc(x.app)}</td><td>${nmTxt(MODES,c.m)}${x.s.bot?' <span class="tagx">自動跑</span>':''}</td><td class="n">${num(c.np)}</td><td class="n">${totQ(x.s)}</td><td class="n">${r1(num(x.s.dur)/60)}</td><td>${x.s.end==='done'?'完成':'中途結束'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">沒有資料</td></tr>'}</tbody></table></div>`}
+function pageGameList(R){R=filtered(false,true);return `<h2>單場明細</h2><div class="tw"><table data-tid="games"><thead><tr><th>時間</th><th>版本</th><th>模式</th><th class="n">人數</th><th class="n">題數</th><th class="n">總時間（分鐘）</th><th>結果</th></tr></thead><tbody>${R.slice().reverse().map(x=>{const c=obj(x.s.cfg);return `<tr class="game" data-gid="${esc(x.gid)}"><td>${fmtTime(x.at)}</td><td>${esc(x.app)}</td><td>${nmTxt(MODES,c.m)}${x.s.bot?' <span class="tagx">自動跑</span>':''}${TESTG.has(x.gid)?' <span class="tagx">測試場</span>':''}</td><td class="n">${num(c.np)}</td><td class="n">${totQ(x.s)}</td><td class="n">${r1(num(x.s.dur)/60)}</td><td>${x.s.end==='done'?'完成':'中途結束'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">沒有資料</td></tr>'}</tbody></table></div>`}
 
 // ── 結論 ─────────────────────────────────────────────
 function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t,p});
@@ -374,10 +395,9 @@ function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t
   if(x.fl[3])add(x.fl[3],`${nmq} 人工判對 ${pct(x.man,x.manBase)}，答案可能太難自動判斷`,'q')});
  const tp=Fd.D.topic;if(tp){const nq=Object.values(Q.M).reduce((a,x)=>a+x.np,0),pk=Object.values(Q.M).reduce((a,x)=>a+x.pick,0);const r=nq+pk?nq/(nq+pk):null;const f=nq+pk>=MIN.q?flagOf(r,TH.topicNp,'ge'):'';if(f)add(f,`命題中心有 ${pct(nq,nq+pk)} 的題目沒被選`,'field')}
  Object.values(K.C).forEach(x=>{if(x.fu)add(x.fu,`${CARDS[x.k]?CARDS[x.k].join(' '):x.k} 只出掉 ${pct(x.use,x.got)}（${x.use}/${x.got}），大家不太想用`,'card');if(x.fd)add(x.fd,`${CARDS[x.k]?CARDS[x.k].join(' '):x.k} 有 ${pct(x.drop,x.got)} 被 5 張上限丟掉`,'card')});
- if(K.fdi)add(K.fdi,`雙倍卡有 ${pct(K.dblInt,K.dbl)} 跟情報卡同一題一起出，打法太單一`,'card');
  Object.values(Fd.D).forEach(x=>{if(x.flag)add(x.flag,`${FIELDS[x.k]?FIELDS[x.k].join(' '):x.k} 只有 ${pct(x.hit,x.den)} 的${FIELD_PER_STAGE.includes(x.k)?'關':'題目'}有觸發，場地常常沒效果`,'field');if(x.ftax)add(x.ftax,`國稅局被扣率 ${pct(x.hit,x.elig)}（被扣 ÷ 符合條件）`,'field')});
  Object.values(Jb.J).forEach(x=>{const n=JOBS[x.k]?JOBS[x.k].join(' '):x.k;if(x.f1)add(x.f1,`${n} 被選比例是平均的 ${r1(x.rel)} 倍`,'job');if(x.f2)add(x.f2,`選 ${n} 的人平均第 ${r1(x.rkA)} 名（全體平均 ${r1(Jb.rkA)}），${x.rkD<0?'太強':'太弱'}`,'job')});
- if(Fa.fcb)add(Fa.fcb,`中場最後一名只有 ${pct(Math.round(Fa.cb*Fa.lastN),Fa.lastN)} 最後進前三名，追分機制不夠`,'fair');else if(Fa.lastN>=MIN.q&&Fa.cb!=null)add('g',`中場最後一名有 ${pct(Math.round(Fa.cb*Fa.lastN),Fa.lastN)} 最後進前三名，追分機制有在作用`,'fair');
+ if(Fa.fcb)add(Fa.fcb,`中場最後一名到最後平均只升 ${r1(Fa.upLast)} 名，追分機制不夠`,'fair');else if(Fa.lastN>=MIN.q&&Fa.upLast!=null)add('g',`中場最後一名到最後平均升 ${r1(Fa.upLast)} 名，追分機制有在作用`,'fair');
  Fa.gapRows.forEach(g=>{if(g.f&&g.n>=MIN.q)add(g.f,`${g.tq} 題的場，第一名和最後一名平均差 ${r1(g.g)} 分`,'fair')});
  const conn=R.map(r=>obj(r.s.sys).conn).filter(v=>typeof v==='number');if(conn.length>=MIN.q){const f=flagOf(conn.filter(v=>v>10).length/conn.length,TH.conn10,'ge');if(f)add(f,`有 ${pct(conn.filter(v=>v>10).length,conn.length)} 的房間連上伺服器超過 10 秒`,'set')}
  const good=Object.values(Q.M).filter(x=>x.n>=MIN.q&&!x.flag&&x.swR!=null&&x.swR<.1).sort((a,b)=>b.n-a.n).slice(0,3);good.forEach(x=>add('g',`${x.id}『${QB[x.id]?QB[x.id].t:Object.keys(QB).length?'雲端沒有這題':'還沒讀題庫'}』出現 ${x.n} 次、很少被換掉（${pct(x.sw,x.n)}），很受歡迎`,'q'));
@@ -386,7 +406,7 @@ function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t
 
 // ── 畫面 ─────────────────────────────────────────────
 function render(){const R=filtered();$('filtBtn').hidden=!RECS.length;if(RECS.length)$('filters').innerHTML=filtersHTML();else $('filters').hidden=true;
- $('sum').innerHTML=RECS.length?`<b>目前分析 ${R.length} 場</b>${F.src!=='human'?' <span class="flag-y">含自動跑</span>':''}`:'';stLine();[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
+ const nT=RECS.filter(r=>TESTG.has(r.gid)).length;$('sum').innerHTML=RECS.length?`<b>目前分析 ${R.length} 場</b>${F.src!=='human'?' <span class="flag-y">含自動跑</span>':''}${nT?` <span class="muted small">（不含 ${nT} 場測試場）</span>`:''}`:'';stLine();[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
  let h='';try{const Q=calcQ(R),K=calcCards(R),Fd=calcFields(R),Jb=calcJobs(R),Fa=calcFair(R);
   h=PAGE==='concl'?pageConcl(R,Q,K,Fd,Jb,Fa):PAGE==='q'?pageQ(R,Q):PAGE==='card'?pageCard(R,K):PAGE==='field'?pageField(R,Fd):PAGE==='job'?pageJob(R,Jb):PAGE==='fair'?pageFair(R,Fa,K,Fd):PAGE==='time'?pageTime(R):PAGE==='set'?pageSet(R):(GAME?pageGame(R):pageGameList(R))}
  catch(e){h=`<div class="err">這頁算的時候出錯了：${esc(e&&e.message)}</div>`;console.error(e)}
