@@ -61,8 +61,8 @@ ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.t
  S.stage=3;S.used[3]=[];const got=[];for(let k=0;k<3;k++){drawNewQ('draw');got.push(S.q)}ok('前三題都是星星題',got.every(q=>stz.includes(q)),JSON.stringify(got));
  S.used[3]=[stz[0]];S.q=stz[0];let bad=0;for(let k=0;k<30;k++){S.used[3]=[stz[0]];drawNewQ('swap');if(stz.includes(S.q))bad++}ok('換題卡不會換到星星題',bad===0);
  const ph=cleanState(stateFor(S.teams[1].pa));ok('手機收到星星題資料',JSON.stringify(ph.stars[3])===JSON.stringify(stz))}
-{fresh('solo');D({type:'cfgSoloN',v:3});const before=S.cfg.st[0].count;const f=fairFix(3);if(f&&f.up)D({type:'fairFix',mode:'up'});else D({type:'cfgCountSet',stage:0,v:before+1});
- ok('按「改成 n 題」：題數不再自動、模式不變',S.cfg.countAuto===false&&S.cfg.preset!==null);
+{fresh('solo');D({type:'cfgSoloN',v:3});const before=S.cfg.st[0].count;D({type:'cfgCountSet',stage:0,v:before+1});
+ ok('手動改題數：題數不再自動、模式不變（12-29 拿掉「改成 n 題」按鈕）',S.cfg.countAuto===false&&S.cfg.preset!==null);
  store[CFG_KEY]=JSON.stringify({mode:'couple',st:[{on:true,count:3}]});ok('舊存檔沒有記快速設定：不亮按鈕',loadCfg().preset===null)}
 ok('出櫃題搬到簡單題（歡樂題）',BANKS.friend[3].some(q=>/有機會出櫃/.test(q.zh)&&q.adv)&&BANKS.friend[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone)&&BANKS.solo[1].filter(q=>/有機會出櫃/.test(q.zh)).every(q=>q.gone))
 {fresh('solo');D({type:'cfgSoloN',v:8});D({type:'cfgDone'});render();const cap=soloCap();ok('大廳左排 1～4、右排 5～8（12-27）',(appEl.innerHTML.match(/class="slcol"/g)||[]).length===2,cap);
