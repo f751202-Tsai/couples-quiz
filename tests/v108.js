@@ -503,3 +503,8 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  globalThis.__MPPTEST=true;toQ('solo',4,0,[]);o=stBuild('quit');ok('測試模式帶 tst:1',o.tst===1,o.tst);
  const js=JSON.stringify(o),nm=S.teams.map(t=>pname(t.pa)).filter(x=>x&&x.length>1);ok('測試標記也不送玩家名字',!nm.some(n=>js.includes(n)),nm);
  delete globalThis.__MPPTEST;delete globalThis.__STT;shareOn=keepShare}
+// 66 12-29：人數和題數不是倍數的提醒：這場有換人卡就不顯示；沒開卡片、或換人卡 0 張才顯示
+{fresh('solo');const NN=[3,4,5,6,7].find(n=>{S.cfg.soloN=n;return fairFix(n)});const C=S.cfg.cards;
+ C.on=false;ok('沒開卡片：有提醒',fairHTML(NN)!=='');
+ C.on=true;C.n.swapP=3;ok('有換人卡：沒有提醒',fairHTML(NN)==='');
+ C.n.swapP=0;ok('卡片開著但換人卡 0 張：有提醒',fairHTML(NN)!=='')}

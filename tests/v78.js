@@ -53,7 +53,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  ok('上一步：從抽卡回到場地揭曉',S.phase==='field'&&S.teams.map(t=>t.score).join()===sc);D({type:'undo'});ok('上一步：再退回挑戰清單（場地還沒揭曉）',S.phase==='map'&&!(S.fRev||[])[0]);}
 // 13. 2026-12-06h：轉場卡可以換到後面關卡的場地、設定頁人數不夠的場地、偵訊室送出、手機得分明細
 {globalThis.__NOFIELDS=false;for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'solo'});S.cfg.soloN=3;
- S.cfg.soloN=3;ok('設定頁：人數不是倍數時有提示（12-08j 改回顯示）',!!fairFix(3)===configHTML().includes('fairFix'),!!fairFix(3))}
+ S.cfg.soloN=3;ok('設定頁：人數不是倍數時有提示（12-08j 改回顯示；12-29 有換人卡不顯示）',(!!fairFix(3)&&!fairSwapP())===configHTML().includes('fairFix'),[!!fairFix(3),fairSwapP()])}
 // 14. 2026-12-06i：最後一關也能換勾選過、沒用過的場地；手機送來的動作要保留 mode / qi
 {const x=cleanAct({type:'schoolPick',mode:'abc123',pid:'p1'});ok('手機送來的學校選人保留 mode',x.mode==='abc123');ok('手機送來的題目排序保留 qi',cleanAct({type:'ordMove',qi:3,v:1}).qi===3);
  ok('學校、場地步驟只給本題主持人按',!CLIENT_ACTS.includes('schoolPick')&&!CLIENT_ACTS.includes('fsGo')&&SOLO_CTRL.includes('schoolPick'))}

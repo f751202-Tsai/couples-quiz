@@ -1926,7 +1926,8 @@ const deckTotal=()=>Object.keys(CARDS).filter(deckOn).reduce((a,c)=>a+(S.cfg.car
 function fairFix(n){const ps=playedSt();if(!ps.length)return null;const cnt=s=>Math.min(S.cfg.st[s].count,cfgAvail(s)),tot=ps.reduce((a,s)=>a+cnt(s),0),r=tot%n;if(!r)return null;
  const plan=(need,dir)=>{const ch={};let left=need;for(const s of ps.slice().reverse()){if(!left)break;const c=cnt(s),room=dir<0?c-1:cfgAvail(s)-c,d=Math.min(room,left);if(d>0){ch[s]=c+dir*d;left-=d}}return left?null:ch};
  const dn=tot-r>0?plan(r,-1):null,up=plan(n-r,1);return{tot,n,dn:dn&&{ch:dn,t:tot-r},up:up&&{ch:up,t:tot+n-r}}}
-function fairHTML(n){const f=fairFix(n);if(!f)return'';return `<div class="warn">${L('fairWarn',{t:f.tot,n})}<div class="proxy">${f.dn?`<button class="sm" data-act="fairFix" data-mode="dn">${L('fairTo',{t:f.dn.t})}</button>`:''}${f.up?`<button class="sm" data-act="fairFix" data-mode="up">${L('fairTo',{t:f.up.t})}</button>`:''}</div></div>`}
+/* 有換人卡就不提醒：主持人次數差一次影響不大（12-29 使用者決定） */const fairSwapP=()=>{const c=S&&S.cfg;return!!(c&&c.cards&&c.cards.on&&deckOn('swapP')&&(c.cards.n.swapP|0)>0)};
+function fairHTML(n){const f=fairSwapP()?null:fairFix(n);if(!f)return'';return `<div class="warn">${L('fairWarn',{t:f.tot,n})}<div class="proxy">${f.dn?`<button class="sm" data-act="fairFix" data-mode="dn">${L('fairTo',{t:f.dn.t})}</button>`:''}${f.up?`<button class="sm" data-act="fairFix" data-mode="up">${L('fairTo',{t:f.up.t})}</button>`:''}</div></div>`}
 function refillOff(s){const order=playedSt();
  if(!deckTotal())return L('noDeck');if(!order.includes(s))return L('refOffNo',{s:sn(s)});if(order.indexOf(s)===order.length-1)return L('refOffLast',{s:sn(s)});return''}
 function dealPlan(){
@@ -2899,7 +2900,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_68';let verBad=false;
+const APP_VER='0.1_69';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
