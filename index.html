@@ -1983,11 +1983,18 @@ let SX=null,lrStats=[];
 const stLocal=()=>{try{return location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|192\.168\.|10\.|\[::1\])/.test(location.hostname)}catch(e){return true}};
 const stAllowed=()=>role==='host'&&(!!LR||(shareOn&&((globalThis.__STT&&__STT.on)||(!testMode&&!(bots||[]).length&&!stLocal()))))/* __STT：只有測試程式會設，送出改存在 __STT.sent */;
 const stNow=()=>Date.now(),st1=x=>Math.round(x*10)/10;
-function stSX(){if(!SX)SX={ph:{},phK:null,phT:stNow(),lb0:null,lb:0,ui:{},sys:{pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0},dcSeat:{},gone:{},ns:0};return SX}
+function stSX(){if(!SX)SX={ph:{},pa:{},ai:[],phK:null,phT:stNow(),lb0:null,lb:0,ui:{},sys:{pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0},dcSeat:{},gone:{},ns:0};return SX}
 function stSeat(n){if(n==null||n==='')return -1;for(let i=0;i<S.teams.length;i++)if(tn(i)===n)return i;return -1}
 function stRank(i){const t=S.teams[i];return t?1+S.teams.filter(x=>x.score>t.score).length:0}
 function stQid(q){const id=q&&q.id;return typeof id==='string'&&/^([ENHX]-\d{4}|T[a-z]\d-\d+)$/.test(id)?id:'custom'}
-function stInit(){try{if(!stAllowed()){S.stat=null;return}stSX();SX.lb=SX.lb0?st1((stNow()-SX.lb0)/1000):0;SX.ph={};SX.phK=null;SX.pz=0;SX.pzT=0;SX.ns=0;SX.ui={};SX.sys={pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0};SX.dcSeat={};SX.gone={};
+/* 階段：出卡前分成選牌（pre）和翻牌（preF）；每段另外記房主畫面播動畫的秒數（X.pa），其他是等玩家 */
+function stPK(){return S.phase==='pre'&&S.rev?'preF':S.phase}
+function stPh(X,end){const k=X.phK;if(!k||['config','lobby'].includes(k))return;const b0=X.phT;X.ph[k]=st1((X.ph[k]||0)+(end-b0)/1000);let a=0;(X.ai||[]).forEach(([b,e])=>{a+=Math.max(0,Math.min(e,end)-Math.max(b,b0))});if(a>0)X.pa[k]=st1(Math.min(X.ph[k],(X.pa[k]||0)+a/1000));X.ai=(X.ai||[]).filter(x=>x[1]>end)}
+function stAnim(sec){try{if(role!=='host'||!S||!S.stat||!(sec>0))return;const X=stSX(),n=stNow(),e=n+sec*1000,A=X.ai||(X.ai=[]),l=A[A.length-1];if(l&&n<=l[1])l[1]=Math.max(l[1],e);else A.push([n,e])}catch(e){}}
+/* 每關結束時的分數（看名次和差距） */
+function stSE(){const T=S.stat;if(!T)return;const d=ST_DL[S.stage]||'';T.se=(T.se||[]).filter(x=>x.d!==d);T.se.push({d,s:S.teams.map(t=>t.score|0)})}
+let stSPby=-1/* 換人卡正在讓新主持人的卡失效：出換人卡的座位 */;
+function stInit(){try{if(!stAllowed()){S.stat=null;return}stSX();SX.lb=SX.lb0?st1((stNow()-SX.lb0)/1000):0;SX.ph={};SX.pa={};SX.ai=[];SX.phK=null;SX.pz=0;SX.pzT=0;SX.ns=0;SX.ui={};SX.sys={pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0};SX.dcSeat={};SX.gone={};
  S.stat={t0:stNow(),qs:[],cur:-1,lead:0,ldr:-1,rh:null,cd:{},jb:{},jh:{},tg:[],fx:{inv:0,sushi:[],jobc:[],topic:0},blk:{},bot:LR?1:0,done:0}}catch(e){S.stat=null}}
 const stCd=c=>{const o=S.stat.cd[c]=S.stat.cd[c]||{got:0,use:0,ud:[0,0,0,0],drop:0,eff:0};return o};
 const stJb=j=>{const o=S.stat.jb[j]=S.stat.jb[j]||{pick:0,use:0,ok:0,pts:0,hurt:0};return o};
@@ -2000,16 +2007,16 @@ function stLog(k,d){const T=S&&S.stat;if(!T)return;try{const r=stCur();
  switch(k){
   case'topic':{const P=S.topic;if(P){const o=P.a===S.q?P.b:P.a,oq=(S.pool[S.stage]||[])[o];T.pend={pick:stQid(oq),np:1};if(!d.t)T.fx.topic++}break}
   case'q':{const p=T.pend;T.pend=null;const nr=stNewQ(p?{pick:p.pick}:null);if(p&&p.np){const o={id:p.pick,d:nr.d,st:nr.st,fate:'np'};if(nr.fd)o.fd=nr.fd;T.qs.splice(T.cur,0,o);T.cur++}break}
-  case'swap':{if(r){r.fate='sw';const keep={cards:r.cards,jobs:r.jobs};r.cards=[];r.jobs=[];const nr=stNewQ();nr.cards=keep.cards;nr.jobs=keep.jobs}break}
-  case'card':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!CARDS[d.c])break;if(r)r.cards.push([i,d.c]);const c=stCd(d.c),u='ENHX'.indexOf(ST_DL[S.stage]);c.use++;if(u>=0)c.ud[u]++;/* ud 照 E,N,H,X */if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.c,stRank(i),stRank(o)]);break}
-  case'cardNoEff':{const i=stSeat(d.t);if(i<0||!CARDS[d.c])break;const c=stCd(d.c);c.nx=(c.nx|0)+1;const x=r&&r.cards.find(y=>y[0]===i&&y[1]===d.c&&y[2]!==0);if(x){x[2]=0;break}/* 已經發動、後來被改變：出掉已算過 */if(r)r.cards.push([i,d.c,0]);c.use++;const u='ENHX'.indexOf(ST_DL[S.stage]);if(u>=0)c.ud[u]++;break}/* 翻開但做不到：一樣算出掉 */
+  case'swap':{if(r){r.fate='sw';if(T.sqBy){r.sb=T.sqBy;T.sqBy=null}const keep={cards:r.cards,jobs:r.jobs};r.cards=[];r.jobs=[];const nr=stNewQ();nr.cards=keep.cards;nr.jobs=keep.jobs}break}
+  case'card':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!CARDS[d.c])break;if(r)r.cards.push([i,d.c]);if(d.c==='swapQ')T.sqBy=S.solo?[i,i===S.judge?1:0]:[i]/* 換題卡：各自為營記是不是主持人出的 */;const c=stCd(d.c),u='ENHX'.indexOf(ST_DL[S.stage]);c.use++;if(u>=0)c.ud[u]++;/* ud 照 E,N,H,X */if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.c,stRank(i),stRank(o)]);break}
+  case'cardNoEff':{const i=stSeat(d.t);if(i<0||!CARDS[d.c])break;if(stSPby>=0&&r)(r.spk=r.spk||[]).push([stSPby,i,d.c])/* 換人卡害掉的卡 */;const c=stCd(d.c);c.nx=(c.nx|0)+1;const x=r&&r.cards.find(y=>y[0]===i&&y[1]===d.c&&y[2]!==0);if(x){x[2]=0;break}/* 已經發動、後來被改變：出掉已算過 */if(r)r.cards.push([i,d.c,0]);c.use++;const u='ENHX'.indexOf(ST_DL[S.stage]);if(u>=0)c.ud[u]++;break}/* 翻開但做不到：一樣算出掉 */
   case'job':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!d.j)break;if(r)r.jobs.push([i,d.j,0]);stJb(d.j).use++;if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.j,stRank(i),stRank(o)]);break}
   case'jobSeer':{const i=stSeat(d.t);if(i<0||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]==='seer')){r.jobs.push([i,'seer',0]);stJb('seer').use++}break}
   case'jobNoEff':{const i=stSeat(d.t);if(i<0||!d.j||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]===d.j)){r.jobs.push([i,d.j,0]);stJb(d.j).use++}break}
   case'jobs':{(d.l||[]).forEach(([n,j])=>{const i=stSeat(n);if(i<0||!j)return;const h=T.jh[i]=T.jh[i]||[];if(h[h.length-1]!==j){h.push(j);stJb(j).pick++;if(d.re&&!T.fx.jobc.includes(S.si))T.fx.jobc.push(S.si)}});break}
   case'sushiPass':if(!T.fx.sushi.includes(S.si))T.fx.sushi.push(S.si);break;
   case'inv':T.fx.inv++;break;
-  case'bombBoom':{stCd('bomb').eff++;const i=stSeat(d.t);if(i>=0&&d.d)stAdj(i,'c',d.d|0);else if(i>=0&&isDoc(i))T.blk.bomb=(T.blk.bomb||0)+1;break}
+  case'bombBoom':{stCd('bomb').eff++;const i=stSeat(d.t);if(i>=0&&d.d){stAdj(i,'c',d.d|0);if(r)(r.ce=r.ce||[]).push([-1,'bomb',i,d.d|0])}else if(i>=0&&isDoc(i)){T.blk.bomb=(T.blk.bomb||0)+1;if(r)(r.db=r.db||[]).push([i,'bomb',2])}break}
   case'jobDoc':{const i=stSeat(d.t);if(i>=0){stAdj(i,'j',1);stJb('doc').pts+=1}break}
  }}catch(e){}}
 /* 結算後才加減的分（炸彈爆炸 −2、醫生擋下後 +1）：補到這題 */
@@ -2024,6 +2031,8 @@ function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if
   if(x.j){if(t.job===x.j)stJb(x.j).pts+=v/* 自己的職業帶來的（賭徒輸了是負的） */;else if(v<0)stJb(x.j).hurt+=-v}
   if(x.c==='plus'&&v>=2)stCd('plus').eff++;if(x.c==='punish'&&v<0&&S.solo&&i===S.judge)stCd('punish').eff++}));
  for(const k in src)if(src[k].some(v=>v))(r.src=r.src||{})[k]=src[k];
+ /* 每張卡實際加扣幾分：[出牌座位, 卡, 受影響座位, 分數]；懲罰卡照出牌的人一張一張分（0 分扣不到的不算） */
+ {const ce=[],P=S.punish||[];S.teams.forEach((t,i)=>(it[i]||[]).forEach(x=>{const v=x.d|0;if(!v||!x.c||x.t)return;if(x.c==='punish'){let n=-v;P.filter(p=>p.by!==i).forEach(p=>{if(n>0){ce.push([p.by,'punish',i,-1]);n--}})}else ce.push([i,x.c,i,v])}));if(ce.length)r.ce=(r.ce||[]).concat(ce)}
  (r._adj||[]).forEach(([i,k,v])=>{if(k!=='q')r.pts[i]+=v;(r.src=r.src||{})[k]=r.src[k]||S.teams.map(()=>0);r.src[k][i]+=v});delete r._adj;
  if(S.solo)r.j=S.judge;
  r.ok=S.teams.map((t,i)=>!(S.solo&&i===S.judge)&&t.base>0?i:-1).filter(i=>i>=0);
@@ -2036,7 +2045,7 @@ function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if
  (jok||[]).forEach(o=>{const x=r.jobs.find(y=>y[0]===o.t&&y[1]===o.j&&!y[2]);if(x){x[2]=1;stJb(o.j).ok++}else if(o.j==='doc'){r.jobs.push([o.t,'doc',1]);stJb('doc').use++;stJb('doc').ok++}});
  r.jobs.forEach(y=>{if(y[1]==='seer'&&!y[2]&&r.ok.includes(y[0])){y[2]=1;stJb('seer').ok++}})/* 占卜師：用了而且這題猜對＝成功 */;
  r.fp=fullPts();r.bs=S.teams.map((t,i)=>S.solo&&i===S.judge?null:t.base|0)/* 答案分和滿分：排序題看拿到幾成 */;
- (dsrc||[]).forEach(([i,k])=>{T.blk[k]=(T.blk[k]||0)+1});
+ {const db=[];(dsrc||[]).forEach(([i,k])=>{T.blk[k]=(T.blk[k]||0)+1;db.push([i,k,k==='punish'?(S.teams[i].pen|0):1])});if(db.length)r.db=(r.db||[]).concat(db)}/* 🩺 醫生這題擋下幾分：[座位, 來源, 分數] */
  /* 國稅局：這題開始時第一名領先第二名 2 分以上才算 */
  if(r.fd==='tax'){const s0=r._s0.slice().sort((a,b)=>b-a);const L0=r._s0.indexOf(s0[0]);if(N>1&&s0[0]-s0[1]>=2){r.elig=1;const tf=src.f[L0]|0;if(tf<0&&S.solo&&L0===S.judge)r.jq=1;if(!tf&&!r.ok.includes(L0)&&!(S.solo&&L0===S.judge)&&r._s0[L0]<=0)r.zero=1;if((dsrc||[]).some(([i,k])=>k==='tax'))r.tblk=1}}
  const sc=S.teams.map(t=>t.score),mx=Math.max(...sc),top=sc.filter(v=>v===mx).length===1?sc.indexOf(mx):-1;if(top>=0){if(T.ldr>=0&&top!==T.ldr)T.lead++;T.ldr=top}
@@ -2045,7 +2054,7 @@ function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if
 function stTick(){try{if(role!=='host'||!S)return;const X=stSX(),now=stNow();
  if(S.phase==='lobby'&&!X.lb0)X.lb0=now;if(S.phase==='config')X.lb0=null;
  if(S.paused){if(!X.pz)X.pz=now}else if(X.pz){const d=now-X.pz;X.pz=0;X.phT+=d;X.pzT=(X.pzT|0)+d;const r0=S.stat&&stCur();if(r0&&!r0.pts){if(r0._a0)r0._a0+=d;if(r0._m0)r0._m0+=d;for(const p in r0._tm)r0._tm[p]+=d}}/* 暫停的時間不算進階段、作答秒數、總時間 */
- if(X.phK!==S.phase){if(X.phK&&!['config','lobby'].includes(X.phK)&&S.stat)X.ph[X.phK]=st1((X.ph[X.phK]||0)+(now-X.phT)/1000);X.phK=S.phase;X.phT=now}
+ {const pk=stPK();if(X.phK!==pk){if(S.stat)stPh(X,X.pz||now);X.phK=pk;X.phT=X.pz||now;if(S.stat&&['stageEnd','final'].includes(pk))stSE()}}
  if(!['config','lobby'].includes(S.phase))try{X.ns=Math.max(X.ns|0,watchN()|0)}catch(e){}/* 大廳裡還沒入座的不算觀眾 */
  const T=S.stat;if(!T)return;const r=stCur();
  if(r&&S.phase==='answering'&&!r.pts){if(!r._a0)r._a0=now;if(!r._m0&&jReady())r._m0=now;[S.ansFrom,S.done2,S.written,S.pickLock].forEach(A=>(A||[]).forEach(p=>{if(p&&!r._tm[p])r._tm[p]=now}))}
@@ -2056,7 +2065,7 @@ function stUi(t){try{if(S&&S.stat&&SX&&ST_UI.includes(t))SX.ui[t]=(SX.ui[t]|0)+1
 function stDev(){const u=navigator.userAgent||'';const dev=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iOS':/Android/.test(u)?'Android':'PC';
  const br=/Line\/|FBAN|FBAV|Instagram|MicroMessenger/.test(u)?'inapp':/Edg\//.test(u)?'Edge':/Firefox\/|FxiOS/.test(u)?'Firefox':/Chrome\/|CriOS/.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'其他';return{dev,br}}
 /* 整理成要送的一筆（只有代碼和數字） */
-function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();if(X.phK&&!['config','lobby'].includes(X.phK))X.ph[X.phK]=st1((X.ph[X.phK]||0)+((X.pz||now)-X.phT)/1000),X.phT=X.pz||now;
+function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();stPh(X,X.pz||now);X.phT=X.pz||now;
  const qs=T.qs.map(r=>{const o={};for(const k in r)if(k[0]!=='_')o[k]=r[k];if(o.cards&&!o.cards.length)delete o.cards;if(o.jobs&&!o.jobs.length)delete o.jobs;return o});
  const done=qs.filter(r=>r.fate==='ok'&&r.pts),rk=S.teams.map((_,i)=>stRank(i)),c=S.cfg||{};
  const pl=S.teams.map((t,i)=>{const by={q:0,c:0,f:0,j:0};done.forEach(r=>{if(r.src)for(const k in r.src)by[k]+=r.src[k][i]|0});
@@ -2069,7 +2078,7 @@ function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();if(X.
  if(!S.solo)cfg.nt=N;(S.order||[]).forEach(s=>{const n=(c.st&&c.st[s]&&c.st[s].count)|0;cfg.nq[ST_DL[s]]+=n});
  if(S.cardsOn){cfg.deck={};for(const k in (S.deckDef||{}))if(S.deckDef[k])cfg.deck[k]=S.deckDef[k];cfg.hand=S.dealN|0}
  if(S.fieldsOn)cfg.fds=(S.fieldOf||[]).filter(Boolean);
- const pzT=(X.pzT|0)+(X.pz?now-X.pz:0);const o={v:ST_V,gid:S.gid,app:APP_VER,at:new Date(now).toISOString(),end,dur:st1((now-T.t0-pzT)/1000),lb:X.lb|0,dev:stDev(),cfg,ph:X.ph,qs,pl};
+ const pzT=(X.pzT|0)+(X.pz?now-X.pz:0);const o={v:ST_V,gid:S.gid,app:APP_VER,at:new Date(now).toISOString(),end,dur:st1((now-T.t0-pzT)/1000),lb:X.lb|0,dev:stDev(),cfg,ph:X.ph,qs,pl};if(Object.keys(X.pa||{}).length)o.pa={...X.pa};if(T.se&&T.se.length)o.se=T.se.map(x=>({d:x.d,s:x.s.slice()}));
  if(S.cardsOn){o.cd={};const left={};S.teams.forEach(t=>(t.hand||[]).forEach(k=>{left[k]=(left[k]|0)+1}));
   Object.keys(CARDS).forEach(k=>{const v=T.cd[k],n=(S.deckDef||{})[k]|0;if(!v&&!n)return;const x=v||{got:0,use:0,ud:[0,0,0,0],drop:0,eff:0};o.cd[k]={in:n,got:x.got,use:x.use,ud:x.ud,drop:x.drop,left:left[k]|0,...(x.nx?{nx:x.nx}:{}),...(['plus','steal','punish','bomb'].includes(k)?{eff:x.eff}:{})}})}
  if(S.fieldsOn){o.fd={};const ss=(S.fieldOf||[]).map((f,si)=>[f,si]).filter(x=>x[0]);
@@ -2146,8 +2155,8 @@ function blBack(it,why){const t=S.teams[it.t],p=t?t.hand.indexOf(it.c):-1;if(p>=
 const REV_REST=3500;
 function blOk(it){it.r='ok';S.rev.wl=REV_REST;S.rev.k++;
  /* 換人卡：先前已生效、現在變成主持人的雙倍／加分／懲罰／情報卡沒有作用（情報卡：主持人不能收到自己答案的提示） */
- if(S.solo&&it.c==='swapP')S.rev.list.forEach(x=>{if(x===it||x.r!=='ok')return;const T=S.teams[x.t];
-  if(x.t===S.judge&&['double','plus','punish','intel'].includes(x.c)){if(x.c==='double')T.double=false;if(x.c==='intel'){T.intelUsed=false;if(S.priv&&T.pa)S.priv[T.pa]=(S.priv[T.pa]||[]).filter(p=>p.k!=='intel')}if(x.c==='plus')T.plusOn=false;if(x.c==='punish')S.punish=(S.punish||[]).filter(p=>p.by!==x.t);blNo(x,L('nePromoted',{t:tn(x.t)}))}});
+ if(S.solo&&it.c==='swapP')stSPby=it.t,S.rev.list.forEach(x=>{if(x===it||x.r!=='ok')return;const T=S.teams[x.t];
+  if(x.t===S.judge&&['double','plus','punish','intel'].includes(x.c)){if(x.c==='double')T.double=false;if(x.c==='intel'){T.intelUsed=false;if(S.priv&&T.pa)S.priv[T.pa]=(S.priv[T.pa]||[]).filter(p=>p.k!=='intel')}if(x.c==='plus')T.plusOn=false;if(x.c==='punish')S.punish=(S.punish||[]).filter(p=>p.by!==x.t);blNo(x,L('nePromoted',{t:tn(x.t)}))}}),stSPby=-1;
  /* 組隊：同一隊這次翻牌被換了 2 次（換人卡、大風吹），換回原樣 */
  if(!S.solo&&it.c==='storm'){const R=S.rev;R.sw=R.sw||{};S.teams.forEach((_,j)=>{R.sw[j]=(R.sw[j]|0)+1;if(R.sw[j]%2===0)glog('swapTwice',{t:tn(j),n:R.sw[j]})})}}
 /* 沒有作用：已經發動（算用掉），被後面的卡改變 */
@@ -2885,7 +2894,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_56';let verBad=false;
+const APP_VER='0.1_57';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3257,7 +3266,7 @@ function playAnim(a){
   html=ov(dur,`<div class="fx-title">${L('an_storm')}</div><div class="stormbox"><div class="tornado">🌪️</div><div class="stormteams">${S.teams.map((t,i)=>`<div class="spill" style="--c:${TC[i]};animation-delay:${(1.2+i*.15).toFixed(2)}s"><b>${esc(tn(i))}</b> 🎯 ${L('guesser')} ${esc(t.a||'—')} ・ 💭 ${L('guessed')} ${esc(t.b||'—')}</div>`).join('')}</div></div><div class="fx-sub">${L('an_stormSub',{t:esc(tn(a.team))})}</div>`);
   if(role==='host'){for(let k=0;k<8;k++)setTimeout(()=>beep(300+(k%4)*80,.08),k*140);setTimeout(()=>beep(880,.3),1250)}
  }
- $('#fx').innerHTML=html;cjkWrap($('#fx'));if(role==='host')fxUntil=performance.now()+dur*1000;fxEnd=Date.now()+dur*1000;fxK=a.k;fxGateOn(a,dur);
+ $('#fx').innerHTML=html;cjkWrap($('#fx'));if(role==='host')fxUntil=performance.now()+dur*1000;fxEnd=Date.now()+dur*1000;fxK=a.k;fxGateOn(a,dur);stAnim(dur)/* 📊 動畫秒數 */;
  /* 加速：卡片動畫內部全部照比例變快（整體少 1 秒） */
  if(sp)try{const o=$('#fx .fx-ov');o.getAnimations({subtree:true}).forEach(x=>{if(x.effect&&x.effect.target!==o)x.playbackRate=sp})}catch(e){}
  clearTimeout(animT);animT=setTimeout(()=>$('#fx').innerHTML='',dur*1000);
@@ -3292,7 +3301,7 @@ function playRace(){
  const g=id=>document.getElementById(id),A=(el,o)=>{if(el)for(const k in o)el.setAttribute(k,o[k])};
  const BR=bands.map((_,j)=>g('rb'+j)),AX=g('rax'),RQ=g('rq'),PL=T.map((_,k)=>g('rl'+k)),AR=T.map((_,k)=>g('ra'+k)),LB=T.map((_,k)=>g('rt'+k));
  const EG=EV.map((_,j)=>['re','red','rer','ret'].map(p=>g(p+j))),OG=T.map((_,k)=>['ro','ror','rot'].map(p=>g(p+k)));
- const DUR=15000,RUN=12500,ZO=900,SHOW=500,FADE=700,OVS=900,MAXA=30*Math.PI/180;
+ stAnim(15);const DUR=15000,RUN=12500,ZO=900,SHOW=500,FADE=700,OVS=900,MAXA=30*Math.PI/180;
  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,lerp=(a,b,k)=>a+(b-a)*k;
  let st0=0,cam=null,leader=-1,fan=false;const ovT=T.map(()=>-1e9),ang=T.map(()=>0);
  const frame=now=>{

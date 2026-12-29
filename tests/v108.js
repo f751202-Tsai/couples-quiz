@@ -461,3 +461,19 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  toQ('solo',8,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};let H=hview();ok('8 人：得分頁不放玩家框',!H.includes('class="scores"'));
  toQ('solo',4,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};H=hview();ok('4 人：得分頁照舊有玩家框',H.includes('class="scores"'));
  delete globalThis.__STT;shareOn=keepShare}
+// 61 12-29：統計再多記（動畫秒數、選牌／翻牌、每張卡實際加扣分、醫生擋下幾分、換題換人打斷了什麼、每關結束分數）
+{const keepShare=shareOn,keepNow=Date.now;globalThis.__STT={on:true};shareOn=true;
+ toQ('solo',4,0,[]);let t=keepNow();Date.now=()=>t;S.phase='answering';stTick();stAnim(3);t+=5000;S.phase='reveal';stTick();
+ ok('階段時間另記播動畫的秒數',SX.ph.answering===5&&SX.pa.answering===3,[SX.ph.answering,SX.pa.answering]);
+ S.phase='pre';S.rev=null;const k1=stPK();S.rev={list:[],k:0};const k2=stPK();S.rev=null;ok('出卡前分成選牌和翻牌',k1==='pre'&&k2==='preF');
+ S.phase='stageEnd';stTick();ok('每關結束記分數',S.stat.se&&S.stat.se.length===1&&S.stat.se[0].d===ST_DL[S.stage]&&S.stat.se[0].s.length===4);
+ const o1=stBuild('quit');ok('送出的一筆有動畫秒數和每關分數',o1.pa&&o1.pa.answering===3&&o1.se&&o1.se.length===1);
+ Date.now=keepNow;
+ toQ('solo',4,0,[]);let r=stCur();const j=S.judge,a=(j+1)%4,b=(j+2)%4,c=(j+3)%4;S.punish=[{by:b}];S.teams.forEach(x=>{x.base=0;x.gained=0;x.pen=0});S.teams[c].pen=1;S.teams[j].pen=1;
+ S.settle={it:S.teams.map((_,i)=>i===a?[{c:'double',d:2}]:i===c?[{c:'punish',d:-1}]:[])};stScore([],[[j,'punish']]);
+ ok('每張卡實際加扣分：雙倍、懲罰照出牌的人',r.ce&&r.ce.some(x=>x[0]===a&&x[1]==='double'&&x[2]===a&&x[3]===2)&&r.ce.some(x=>x[0]===b&&x[1]==='punish'&&x[2]===c&&x[3]===-1),r.ce);
+ ok('醫生擋下幾分',r.db&&r.db.some(x=>x[0]===j&&x[1]==='punish'&&x[2]===1),r.db);
+ toQ('solo',4,0,[]);r=stCur();stLog('card',{t:tn(S.judge),c:'swapQ'});stLog('swap',{});ok('換題卡：記是主持人出的',r.fate==='sw'&&r.sb&&r.sb[0]===S.judge&&r.sb[1]===1,r.sb);
+ toQ('solo',4,0,[]);r=stCur();stSPby=a;stLog('cardNoEff',{t:tn(b),c:'double'});stSPby=-1;ok('換人卡害掉的卡：記誰的換人卡、害到誰的哪張',r.spk&&r.spk[0][0]===a&&r.spk[0][1]===b&&r.spk[0][2]==='double');
+ ok('翻到換人卡時才記',/stSPby=it\.t/.test(blOk.toString())&&/stSPby=-1/.test(blOk.toString()));
+ delete globalThis.__STT;shareOn=keepShare}
