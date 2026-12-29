@@ -477,3 +477,12 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  toQ('solo',4,0,[]);r=stCur();stSPby=a;stLog('cardNoEff',{t:tn(b),c:'double'});stSPby=-1;ok('換人卡害掉的卡：記誰的換人卡、害到誰的哪張',r.spk&&r.spk[0][0]===a&&r.spk[0][1]===b&&r.spk[0][2]==='double');
  ok('翻到換人卡時才記',/stSPby=it\.t/.test(blOk.toString())&&/stSPby=-1/.test(blOk.toString()));
  delete globalThis.__STT;shareOn=keepShare}
+// 62 12-29：各自為營房主畫面主持人判之前不亮「答錯」；統計記遊戲節奏（翻牌的移動、翻牌和停頓）
+{const keepShare=shareOn;globalThis.__STT={on:true};shareOn=true;
+ toQ('solo',4,1,[]);S.phase='reveal';S.jShown=true;S.judged={};S.teams.forEach(t=>{t.base=0});const g=(S.judge+1)%4;
+ let H=soloPanelHTML(true);ok('主持人還沒判：房主畫面不亮答錯',!/opt vn on/.test(H));
+ S.judged[g]=true;H=soloPanelHTML(true);ok('判了答錯：亮紅色',(H.match(/opt vn on/g)||[]).length===1);
+ S.rev={kind:'pre',list:[{t:0,c:'plus',r:null}],k:0,wl:800,ask:null};S.phase='pre';SX.pc={};revTick(500);ok('翻牌倒數算遊戲節奏',SX.pc.preF===500,SX.pc);
+ S.rev.ask={left:15000};revTick(500);ok('等人選目標不算遊戲節奏',SX.pc.preF===500);S.rev=null;
+ const o=stBuild('quit');ok('送出的一筆有遊戲節奏秒數',o.pc&&o.pc.preF===0.5,o.pc);
+ delete globalThis.__STT;shareOn=keepShare}
