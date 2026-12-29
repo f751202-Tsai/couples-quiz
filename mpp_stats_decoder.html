@@ -212,6 +212,9 @@ try{const o=JSON.parse(localStorage.getItem('mpp_decoder_questions')||'null');if
 /* 🧪 測試場：記在這台電腦，標了的場不算進統計（12-29：先標好 Claude 跑的 3 人、8 人兩場） */
 const TEST_KEY='mpp_decoder_test';let TESTG=new Set();
 function testSave(){try{localStorage.setItem(TEST_KEY,JSON.stringify([...TESTG]))}catch(e){}}
+/* 遊戲送來時就帶測試標記（s.tst，房主網址加 ?mpptest=1）的自動算測試場；手動取消的記在 UNT（12-29） */const UNT_KEY='mpp_decoder_untest';let UNT=new Set();try{UNT=new Set(JSON.parse(localStorage.getItem(UNT_KEY)||'[]'))}catch(e){}
+const isT=r=>!!r&&(TESTG.has(r.gid)||(!!(r.s&&r.s.tst)&&!UNT.has(r.gid)));
+function testToggle(g){const r=RECS.find(x=>x.gid===g);if(isT(r)){if(TESTG.has(g))TESTG.delete(g);if(r&&r.s&&r.s.tst)UNT.add(g)}else{if(UNT.has(g))UNT.delete(g);if(!(r&&r.s&&r.s.tst))TESTG.add(g)}testSave();try{localStorage.setItem(UNT_KEY,JSON.stringify([...UNT]))}catch(e){}}
 try{const t=localStorage.getItem(TEST_KEY);if(t==null){TESTG=new Set(['1798510053600-0.5590080417460378','1798512835545-0.7524236870524297']);testSave()}else TESTG=new Set(JSON.parse(t))}catch(e){}
 function qText(id){if(id==='custom')return'<span class="muted">（自己寫的題目）</span>';const q=QB[id];
  if(/^T/.test(id))return esc(id)+' <span class="tagx">暫時編號</span>';if(!q)return Object.keys(QB).length?'<span class="muted">雲端沒有這題</span>':'<span class="muted">（還沒讀題庫）</span>';return esc(q.t)}
@@ -222,7 +225,7 @@ function qTags(id){const q=QB[id];if(!q)return'';const o=[];const a=q.avail||{};
 // ── 篩選 ─────────────────────────────────────────────
 const F={from:'',to:'',vers:null,m:'all',npMin:'',npMax:'',pre:null,lvF:false,lvP:false,src:'human',done:true};
 function initFilters(){const vs=[...new Set(RECS.map(r=>r.app))].sort();if(!F.vers)F.vers=new Set(vs);else vs.forEach(v=>{if(!F._seen||!F._seen.has(v))F.vers.add(v)});F._seen=new Set(vs);if(!F.pre)F.pre=new Set(Object.keys(PRESETS))}
-function filtered(anyEnd,incTest){return RECS.filter(r=>{const s=r.s,c=obj(s.cfg),d=ymd(r.at);if(!incTest&&TESTG.has(r.gid))return false;
+function filtered(anyEnd,incTest){return RECS.filter(r=>{const s=r.s,c=obj(s.cfg),d=ymd(r.at);if(!incTest&&isT(r))return false;
  if(F.from&&d<F.from)return false;if(F.to&&d>F.to)return false;if(F.vers&&!F.vers.has(r.app))return false;
  if(F.m!=='all'&&c.m!==F.m)return false;if(F.npMin!==''&&num(c.np)<+F.npMin)return false;if(F.npMax!==''&&num(c.np)>+F.npMax)return false;
  if(F.pre&&c.pre&&PRESETS[c.pre]&&!F.pre.has(c.pre))return false;const lv=arr(c.lv).join('');if(F.lvF&&!lv.includes('F'))return false;if(F.lvP&&!lv.includes('P'))return false;
@@ -249,7 +252,7 @@ function table(id,cols,rows,def){const st=SORT[id]||def||{k:0,d:-1};const c=cols
  const rs=rows.slice().sort((a,b)=>{const x=c[1](a),y=c[1](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*st.d});
  return `<div class="tw"><table data-tid="${id}"><thead><tr>${cols.map((c,i)=>`<th class="${c[3]||''}" data-k="${i}">${c[0]}${st.k===i?(st.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr${c[4]?c[4](r):''}>${cols.map(c=>`<td class="${c[3]||''}">${c[2]?c[2](r):esc(c[1](r)??'—')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="muted">沒有資料</td></tr>`}</tbody></table></div>`}
 $('main').addEventListener('click',ev=>{const th=ev.target.closest('th[data-k]');if(th){const id=th.closest('table').dataset.tid,k=+th.dataset.k,o=SORT[id]||{k:-1,d:-1};SORT[id]={k,d:o.k===k?-o.d:-1};render();return}
- const tb=ev.target.closest('[data-tg]');if(tb){const g=tb.dataset.tg;TESTG.has(g)?TESTG.delete(g):TESTG.add(g);testSave();render();return}
+ const tb=ev.target.closest('[data-tg]');if(tb){testToggle(tb.dataset.tg);render();return}
  const li=ev.target.closest('[data-go]');if(li){PAGE=li.dataset.go;GAME=null;render();scrollTo(0,0);return}
  const g=ev.target.closest('[data-gid]');if(g){GAME=g.dataset.gid;PAGE='game';render();scrollTo(0,0)}});
 $('main').addEventListener('input',ev=>{if(ev.target.id==='qSearch'){QSEARCH=ev.target.value;const p=ev.target.selectionStart;render();const e=$('qSearch');if(e){e.focus();try{e.setSelectionRange(p,p)}catch(_){}}}});
@@ -371,7 +374,7 @@ function pageSet(R){const C=r=>obj(r.s.cfg),S=r=>obj(r.s.sys);const ui={};R.forE
  const on=k=>pct(R.filter(r=>num(obj(C(r).on)[k])).length,R.length);
  return `<h2>設定與按鈕</h2><div class="panel">
  <p>組隊方式：${distHTML(dist(R,r=>C(r).m),k=>nmTxt(MODES,k))}</p><p>人數：${distHTML(dist(R,r=>C(r).np),k=>esc(k)+' 人')}</p><p>總題數：${distHTML(dist(R,r=>totQ(r.s)),k=>esc(k)+' 題')}</p><p>遊戲模式：${distHTML(dist(R,r=>C(r).pre),k=>nmTxt(PRESETS,k))}</p>
- <p>有開：卡片 ${on('cd')}・場地 ${on('fd')}・職業 ${on('jb')}</p><p>題目尺度（每關）：${distHTML(dist(R,r=>arr(C(r).lv).map(x=>x===''?'－':String(x).split('').map(c=>TAGS[c]?TAGS[c][0]:c).join('')).join(' ')))} <span class="muted small">（普通／困難／專家／簡單；一＝一般、熟＝熟人、私＝私密、－＝不出）</span></p>
+ <p>有開：卡片 ${on('cd')}・場地 ${on('fd')}・職業 ${on('jb')}</p><p>題目尺度（每關）：<span class="muted small">每一格＝這關有勾這個標籤的場次占幾 %（有熟人、有私密可以同時算到）</span></p>${lvTable(R)}
  <p>「題目不夠」提醒：${R.some(r=>C(r).warn)?R.filter(r=>C(r).warn).length+' 場・房主選了：'+distHTML(dist(R.filter(r=>C(r).warn),r=>JSON.stringify(C(r).warn))):'<span class="muted">遊戲沒有記這項</span>'}</p>
  <p>我的玩法的牌堆平均：${cust.length?Object.entries(deck).map(([k,v])=>nm(CARDS,k)+' '+r1(v/cust.length)).join('・'):'<span class="muted">沒有資料</span>'}</p>
  <p>房主有加入遊戲：${pct(R.filter(r=>num(C(r).hp)).length,R.length)}・觀眾人數：${distHTML(dist(R,r=>C(r).ns),k=>esc(k)+' 人')}</p>
@@ -384,14 +387,18 @@ function pageSet(R){const C=r=>obj(r.s.cfg),S=r=>obj(r.s.sys);const ui={};R.forE
 function trend(s){const pl=arr(s.pl),N=pl.length;if(!N)return'';const qs=doneQs(s);const start=pl.map((p,i)=>num(p.s)-sum(qs.map(q=>num(arr(q.pts)[i]))));const pts=[start.slice()];qs.forEach(q=>{const l=pts[pts.length-1].map((v,i)=>v+num(arr(q.pts)[i]));pts.push(l)});
  const W=760,H=220,P=28,mx=Math.max(1,...pts.flat()),mn=Math.min(0,...pts.flat()),X=k=>P+k*(W-2*P)/Math.max(1,pts.length-1),Y=v=>H-P-(v-mn)*(H-2*P)/Math.max(1,mx-mn);const COL=['#7cc4ff','#ffc74d','#ff9f5a','#7dffb0','#ff6fa5','#c9a0ff','#5ad1c9','#e0e0e0'];
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;background:var(--pn2);border-radius:10px">${pl.map((_,i)=>`<polyline fill="none" stroke="${COL[i%8]}" stroke-width="2.5" points="${pts.map((l,k)=>X(k)+','+Y(l[i])).join(' ')}"/><text x="${W-P+4}" y="${Y(pts[pts.length-1][i])+4}" fill="${COL[i%8]}" font-size="12">${i+1}</text>`).join('')}<text x="${P}" y="14" fill="#b9a6cf" font-size="12">分數走勢（線旁數字＝${obj(s.cfg).m==='solo'?'玩家':'第幾隊'}）</text></svg>`}
+/* 題目尺度表（12-29 改成表格）：照遊戲順序 簡單→普通→困難→專家；C(r).lv[stage]＝這關勾的標籤代號（G 一般、F 熟人、P 私密），''＝這關不出 */
+function lvTable(R){const C=r=>obj(r.s.cfg),L=R.filter(r=>Array.isArray(C(r).lv)&&C(r).lv.length),n=L.length;if(!n)return '<p class="muted">沒有資料</p>';
+ const rows=[[3,'簡單'],[0,'普通'],[1,'困難'],[2,'專家']],cell=f=>pct(L.filter(f).length,n);
+ return `<div class="tw"><table><thead><tr><th>關卡</th><th class="n">只有一般</th><th class="n">有熟人</th><th class="n">有私密</th><th class="n">不出</th></tr></thead><tbody>${rows.map(([st,nm])=>{const v=r=>String(arr(C(r).lv)[st]==null?'':arr(C(r).lv)[st]);return `<tr><td>${nm}</td><td class="n">${cell(r=>v(r)==='G')}</td><td class="n">${cell(r=>v(r).includes('F'))}</td><td class="n">${cell(r=>v(r).includes('P'))}</td><td class="n">${cell(r=>v(r)==='')}</td></tr>`}).join('')}</tbody></table></div><p class="muted small">共 ${n} 場</p>`}
 function pageGame(R){if(GAME){const r=RECS.find(x=>x.gid===GAME);if(r){const s=r.s,c=obj(s.cfg),team=c.m!=='solo';
-  return `<p><a href="#" data-go="game">‹ 回場次列表</a></p><h2>${fmtTime(r.at)}・${nmTxt(MODES,c.m)}・${num(c.np)} 人・${esc(r.app)}${s.bot?' <span class="tagx">自動跑</span>':''}${TESTG.has(r.gid)?' <span class="tagx">測試場</span>':''}</h2>
-  <p><button data-tg="${esc(r.gid)}">${TESTG.has(r.gid)?'取消測試場':'🧪 標成測試場'}</button> <span class="muted small">標成測試場的不算進統計（記在這台電腦）</span></p>
+  return `<p><a href="#" data-go="game">‹ 回場次列表</a></p><h2>${fmtTime(r.at)}・${nmTxt(MODES,c.m)}・${num(c.np)} 人・${esc(r.app)}${s.bot?' <span class="tagx">自動跑</span>':''}${isT(r)?' <span class="tagx">測試場</span>':''}</h2>
+  <p><button data-tg="${esc(r.gid)}">${isT(r)?'取消測試場':'🧪 標成測試場'}</button> <span class="muted small">標成測試場的不算進統計（記在這台電腦）${s.tst?'；這場遊戲送來時就標了測試，自動算測試場':''}</span></p>
   <p class="muted">${s.end==='done'?'完整玩完':'中途結束'}・${r1(num(s.dur)/60)} 分鐘・${nmTxt(PRESETS,c.pre)}・最終分數：${arr(s.pl).map((p,i)=>`${team?'第 '+(i+1)+' 隊':'玩家 '+(i+1)}：${num(p.s)}（第 ${num(p.r)} 名）`).join('、')}</p>${trend(s)}
   ${table('gq',[['#',x=>x.k,null,'n'],['題目',x=>x.q.id,x=>`${esc(x.q.id)} ${qText(x.q.id)}${x.q.fate==='sw'?' <span class="tagx">被換掉</span>':x.q.fate==='np'?' <span class="tagx">命題中心沒選</span>':''}`],['難度',x=>DORD.indexOf(x.q.d),x=>esc(DIFF[x.q.d]||x.q.d)],['場地',x=>x.q.fd||'',x=>x.q.fd?nm(FIELDS,x.q.fd):'—'],['出的卡',x=>arr(x.q.cards).length,x=>arr(x.q.cards).map(([i,k,ok])=>`${i+1}:${nm(CARDS,k)}${ok===0?'（無效）':''}`).join('、')||'—'],['職業',x=>arr(x.q.jobs).length,x=>arr(x.q.jobs).map(([i,k,o])=>`${i+1}:${nm(JOBS,k)}${o?'✓':''}`).join('、')||'—'],...arr(s.pl).map((_,i)=>[`${team?'第 '+(i+1)+' 隊':'玩家 '+(i+1)}`,x=>Array.isArray(x.q.pts)?num(x.q.pts[i]):null,x=>{if(!Array.isArray(x.q.pts))return'<span class="muted">—</span>';const v=num(x.q.pts[i]);const tag=(!team&&x.q.j===i)?'👑':arr(x.q.ok).includes(i)?'✓':'';return `<span class="${v>0?'flag-g':v<0?'flag-r':'muted'}">${v>0?'+'+v:v}</span>${tag?' <span class="small">'+tag+'</span>':''}`},'n'])],arr(s.qs).map((q,k)=>({k:k+1,q})),{k:0,d:1})}<p class="muted small">每格是這題拿到的分數（含卡片、場地、職業）；👑＝這題的主持人，✓＝猜對。</p>`}}
  return pageGameList(R)}
 /* 單場列表：點一列看細節 */
-function pageGameList(R){R=filtered(false,true);return `<h2>單場明細</h2><div class="tw"><table data-tid="games"><thead><tr><th>時間</th><th>版本</th><th>模式</th><th class="n">人數</th><th class="n">題數</th><th class="n">總時間（分鐘）</th><th>結果</th></tr></thead><tbody>${R.slice().reverse().map(x=>{const c=obj(x.s.cfg);return `<tr class="game" data-gid="${esc(x.gid)}"><td>${fmtTime(x.at)}</td><td>${esc(x.app)}</td><td>${nmTxt(MODES,c.m)}${x.s.bot?' <span class="tagx">自動跑</span>':''}${TESTG.has(x.gid)?' <span class="tagx">測試場</span>':''}</td><td class="n">${num(c.np)}</td><td class="n">${totQ(x.s)}</td><td class="n">${r1(num(x.s.dur)/60)}</td><td>${x.s.end==='done'?'完成':'中途結束'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">沒有資料</td></tr>'}</tbody></table></div>`}
+function pageGameList(R){R=filtered(false,true);return `<h2>單場明細</h2><div class="tw"><table data-tid="games"><thead><tr><th>時間</th><th>版本</th><th>模式</th><th class="n">人數</th><th class="n">題數</th><th class="n">總時間（分鐘）</th><th>結果</th></tr></thead><tbody>${R.slice().reverse().map(x=>{const c=obj(x.s.cfg);return `<tr class="game" data-gid="${esc(x.gid)}"><td>${fmtTime(x.at)}</td><td>${esc(x.app)}</td><td>${nmTxt(MODES,c.m)}${x.s.bot?' <span class="tagx">自動跑</span>':''}${isT(x)?' <span class="tagx">測試場</span>':''}</td><td class="n">${num(c.np)}</td><td class="n">${totQ(x.s)}</td><td class="n">${r1(num(x.s.dur)/60)}</td><td>${x.s.end==='done'?'完成':'中途結束'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">沒有資料</td></tr>'}</tbody></table></div>`}
 
 // ── 結論 ─────────────────────────────────────────────
 function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t,p});
@@ -413,7 +420,7 @@ function pageConcl(R,Q,K,Fd,Jb,Fa){const it=[];const add=(lv,t,p)=>it.push({lv,t
 
 // ── 畫面 ─────────────────────────────────────────────
 function render(){const R=filtered();$('filtBtn').hidden=!RECS.length;if(RECS.length)$('filters').innerHTML=filtersHTML();else $('filters').hidden=true;
- const nT=RECS.filter(r=>TESTG.has(r.gid)).length;$('sum').innerHTML=RECS.length?`<b>目前分析 ${R.length} 場</b>${F.src!=='human'?' <span class="flag-y">含自動跑</span>':''}${nT?` <span class="muted small">（不含 ${nT} 場測試場）</span>`:''}`:'';stLine();[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
+ const nT=RECS.filter(r=>isT(r)).length;$('sum').innerHTML=RECS.length?`<b>目前分析 ${R.length} 場</b>${F.src!=='human'?' <span class="flag-y">含自動跑</span>':''}${nT?` <span class="muted small">（不含 ${nT} 場測試場）</span>`:''}`:'';stLine();[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
  let h='';try{const Q=calcQ(R),K=calcCards(R),Fd=calcFields(R),Jb=calcJobs(R),Fa=calcFair(R);
   h=PAGE==='concl'?pageConcl(R,Q,K,Fd,Jb,Fa):PAGE==='q'?pageQ(R,Q):PAGE==='card'?pageCard(R,K):PAGE==='field'?pageField(R,Fd):PAGE==='job'?pageJob(R,Jb):PAGE==='fair'?pageFair(R,Fa,K,Fd):PAGE==='time'?pageTime(R):PAGE==='set'?pageSet(R):(GAME?pageGame(R):pageGameList(R))}
  catch(e){h=`<div class="err">這頁算的時候出錯了：${esc(e&&e.message)}</div>`;console.error(e)}

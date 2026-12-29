@@ -497,3 +497,9 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  delete globalThis.__STT;shareOn=keepShare}
 // 64 12-29：選職業兩欄小卡（使用者選方案 A）
 {ok('選職業卡片用 jobgrid（兩欄小卡）',/deckgrid jobgrid/.test(jobPickHTML.toString())&&/\.deckgrid\.jobgrid \.pcard \.cc\{display:none\}/.test(SRC))}
+// 65 12-29：測試場標記（?mpptest=1 或 __MPPTEST）：統計多送 tst:1；平常不送；不送玩家名字
+{const keepShare=shareOn;globalThis.__STT={on:true};shareOn=true;
+ toQ('solo',4,0,[]);let o=stBuild('quit');ok('平常不帶測試標記',!o.tst,o.tst);
+ globalThis.__MPPTEST=true;toQ('solo',4,0,[]);o=stBuild('quit');ok('測試模式帶 tst:1',o.tst===1,o.tst);
+ const js=JSON.stringify(o),nm=S.teams.map(t=>pname(t.pa)).filter(x=>x&&x.length>1);ok('測試標記也不送玩家名字',!nm.some(n=>js.includes(n)),nm);
+ delete globalThis.__MPPTEST;delete globalThis.__STT;shareOn=keepShare}

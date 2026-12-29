@@ -1998,8 +1998,9 @@ function stPace(dt){try{if(role!=='host'||!S||!S.stat||!(dt>0)||(typeof fxEnd===
 /* 每關結束時的分數（看名次和差距） */
 function stSE(){const T=S.stat;if(!T)return;const d=ST_DL[S.stage]||'';T.se=(T.se||[]).filter(x=>x.d!==d);T.se.push({d,s:S.teams.map(t=>t.score|0)})}
 let stSPby=-1/* 換人卡正在讓新主持人的卡失效：出換人卡的座位 */;
+/* 🧪 測試場標記（12-29）：網址加 ?mpptest=1（或測試程式設 globalThis.__MPPTEST）開的房，統計多送 tst:1，解碼 App 自動標成測試場；不記玩家名字（匿名） */const stTstOn=()=>{try{return !!globalThis.__MPPTEST||new URLSearchParams(location.search).get('mpptest')==='1'}catch(e){return false}};
 function stInit(){try{if(!stAllowed()){S.stat=null;return}stSX();SX.lb=SX.lb0?st1((stNow()-SX.lb0)/1000):0;SX.ph={};SX.pa={};SX.pc={};SX.ai=[];SX.phK=null;SX.pz=0;SX.pzT=0;SX.ns=0;SX.ui={};SX.sys={pause:0,undo:0,dc:0,rc:0,reclaim:0,err:0};SX.dcSeat={};SX.gone={};
- S.stat={t0:stNow(),qs:[],cur:-1,lead:0,ldr:-1,rh:null,cd:{},jb:{},jh:{},tg:[],fx:{inv:0,sushi:[],jobc:[],topic:0},blk:{},bot:LR?1:0,done:0}}catch(e){S.stat=null}}
+ S.stat={t0:stNow(),qs:[],cur:-1,lead:0,ldr:-1,rh:null,cd:{},jb:{},jh:{},tg:[],fx:{inv:0,sushi:[],jobc:[],topic:0},blk:{},bot:LR?1:0,tst:stTstOn()?1:0,done:0}}catch(e){S.stat=null}}
 const stCd=c=>{const o=S.stat.cd[c]=S.stat.cd[c]||{got:0,use:0,ud:[0,0,0,0],drop:0,eff:0};return o};
 const stJb=j=>{const o=S.stat.jb[j]=S.stat.jb[j]||{pick:0,use:0,ok:0,pts:0,hurt:0};return o};
 const stCur=()=>S.stat&&S.stat.qs[S.stat.cur]||null;
@@ -2095,7 +2096,7 @@ function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();stPh(
   qs.forEach(r=>{delete r.elig;delete r.jq;delete r.zero;delete r.tblk})}
  if(S.jobsOn){o.jb={};for(const j in T.jb){const x=T.jb[j];o.jb[j]={pick:x.pick,use:x.use,ok:x.ok,pts:x.pts,hurt:x.hurt,rk:[]}}
   for(const i in T.jh)T.jh[i].forEach(j=>{if(o.jb[j])o.jb[j].rk.push(rk[i])});if(o.jb.doc&&Object.keys(T.blk).length)o.jb.doc.blk={...T.blk}}
- if(T.tg.length)o.tg=T.tg;o.lead=T.lead;if(Object.keys(X.ui).length)o.ui={...X.ui};o.sys={...X.sys};if(pzT)o.sys.pzs=st1(pzT/1000);if(X.conn!=null)o.sys.conn=X.conn;if(T.bot)o.bot=1;
+ if(T.tg.length)o.tg=T.tg;o.lead=T.lead;if(Object.keys(X.ui).length)o.ui={...X.ui};o.sys={...X.sys};if(pzT)o.sys.pzs=st1(pzT/1000);if(X.conn!=null)o.sys.conn=X.conn;if(T.bot)o.bot=1;if(T.tst)o.tst=1;
  let js=JSON.stringify(o);if(js.length>ST_MAX){delete o.tg;delete o.ui;js=JSON.stringify(o)}if(js.length>ST_MAX){o.qs=o.qs.map(r=>{const y={...r};delete y.aw;delete y.aw2;delete y.src;return y});js=JSON.stringify(o)}
  return js.length>ST_MAX?null:o}
 function stPost(o,keep){if(globalThis.__STT){(__STT.sent=__STT.sent||[]).push({o,keep:!!keep});return __STT.fail?Promise.reject(new Error('off')):Promise.resolve(true)}return fetch(ST_URL,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'application/json',apikey:ST_KEY,Authorization:'Bearer '+ST_KEY},body:JSON.stringify({p:o})}).then(r=>{if(!r.ok&&r.status>=500)throw new Error('http '+r.status);return r.ok})}
@@ -2898,7 +2899,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_66';let verBad=false;
+const APP_VER='0.1_67';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
