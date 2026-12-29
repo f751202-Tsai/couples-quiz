@@ -71,9 +71,9 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 // 7 政客：猜對後對方選一張給（沿用搶奪卡給牌視窗），15 秒沒選隨機；等要牌時不能下一題
 {toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const t=S.teams[0];t.job='pol';t.jobOn=true;t.jobT=1;t.base=4;S.teams[1].hand=['plus','bomb'];S.bombX=1;const n0=t.hand.length;applyScores();
  ok('等對方給牌',S.steal&&S.steal.job&&S.steal.to===1,S.steal);ok('還沒給不能下一題',D({type:'next'})===false||S.phase==='result');
- const P=pview(S.teams[1].pa);ok('對方手機跳出給牌視窗',P.includes('data-act="stealGive"'));
+ const P=pview(S.teams[1].pa);ok('對方手機跳出給牌視窗',P.includes('data-act="stealGive"'));ok('政客要牌：對方視窗寫政客、不寫搶奪卡（12-29）',P.includes('的政客猜對了')&&!P.includes('搶奪卡'));const P2=pview(S.teams[2].pa),H2=hview();ok('政客要牌：其他人、房主畫面寫政客發動中',P2.includes('政客發動中')&&!P2.includes('搶奪卡發動中')&&H2.includes('政客發動中')&&!H2.includes('搶奪卡發動中'));
  D({type:'stealGive',team:1,card:'bomb'});ok('給了炸彈：炸彈跟著走（叉數還在）',t.hand.includes('bomb')&&!S.teams[1].hand.includes('bomb')&&S.bombX===2&&t.hand.length===n0+1,[S.bombX,t.hand]);
- ok('播政客動畫、寫紀錄',S.log.some(e=>e.k==='jobPol')&&JSON.stringify(S.anim).includes('jobPol'));
+ ok('政客拿到炸彈：紀錄寫政客',logListHTML(S.log).includes('用政客拿到了炸彈')&&!logListHTML(S.log).includes('用搶奪卡拿到了炸彈'));ok('播政客動畫、寫紀錄',S.log.some(e=>e.k==='jobPol')&&JSON.stringify(S.anim).includes('jobPol'));
  toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});const r=S.teams[0];r.job='pol';r.jobOn=true;r.jobT=2;r.base=4;S.teams[2].hand=['plus'];applyScores();fxUntil=0;tick(16000);ok('15 秒沒選：隨機給',!S.steal&&r.hand.includes('plus'))}
 // 8 對象限制：不能自己；獵人不能選主持人（強盜、政客可以）；強盜不能選 0 分；政客不能選沒手牌；不能選的只變灰
 {toQ('solo',5,1,[]);const J=S.judge,me=(J+1)%5,t=S.teams[me];t.job='robber';S.teams.forEach(x=>x.score=3);S.teams[(J+2)%5].score=0;
