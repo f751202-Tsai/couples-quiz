@@ -349,13 +349,14 @@ function pageTime(R){const by={};const ph={};let wait=[];let quit=0,quitQ=[];con
  <h3>一場平均總時間（依題數）</h3>${table('tq',[['總題數',x=>x.k,null,'n'],['場數',x=>x.n,null,'n'],['平均（分鐘）',x=>x.a,x=>r1(x.a/60),'n']],Object.keys(by).map(k=>({k:+k,n:by[k].length,a:avg(by[k])})),{k:0,d:1})}
  <h3>各階段時間佔比</h3><p>${bar(phs.map(([k,v],i)=>[v,COL[i%COL.length]]),'100%')}</p><ul>${phs.map(([k,v],i)=>`<li><span style="color:${COL[i%COL.length]}">■</span> ${PHASES[k]?esc(PHASES[k]):esc(k)+newc}：${pct(v,pt)}（平均每場 ${r1(R.length?v/R.length:null)} 秒）</li>`).join('')}</ul><p class="muted small">0.1_56 以前的「出卡前（選牌）」也包含翻牌的時間。</p>
  ${timeAnim(R)}`}
-/* 等玩家／看動畫、選牌／翻牌（0.1_57 以後） */
-function timeAnim(R){const RN=R.filter(v57);if(!RN.length)return `<h3>等玩家／看動畫</h3><p>${NEW57}</p>`;const t={},a={};
- RN.forEach(r=>{for(const k in obj(r.s.ph)){t[k]=(t[k]||0)+num(r.s.ph[k]);a[k]=(a[k]||0)+num(obj(r.s.pa)[k])}});const n=RN.length,qN=sum(RN.map(r=>doneQs(r.s).length));
- const rows=Object.keys(t).map(k=>({k,t:t[k]/n,a:a[k]/n})),T=sum(rows.map(x=>x.t)),A=sum(rows.map(x=>x.a)),ph=k=>sum(RN.map(r=>num(obj(r.s.ph)[k])));
- return `<h3>等玩家／看動畫</h3><p class="muted small">只算 0.1_57 以後的 ${n} 場。看動畫＝房主畫面在播動畫（抽題、卡片、場地、職業、結算、分數走勢），其他時間是等玩家。</p>
- <div class="kv"><div>一場平均看動畫<b>${r1(A/60)} 分鐘</b><span class="muted small">佔 ${pct(A,T)}</span></div><div>出卡前平均每題<b>選牌 ${r1(qN?ph('pre')/qN:null)} 秒・翻牌 ${r1(qN?ph('preF')/qN:null)} 秒</b></div></div>
- ${table('pa',[['階段',x=>x.k,x=>PHASES[x.k]?esc(PHASES[x.k]):esc(x.k)+newc],['平均每場（秒）',x=>x.t,x=>r1(x.t),'n'],['等玩家',x=>x.t-x.a,x=>r1(x.t-x.a),'n'],['看動畫',x=>x.a,x=>r1(x.a),'n'],['<span style="color:#7cc4ff">■</span> 等玩家 <span style="color:#ff6fa5">■</span> 看動畫',x=>x.t?x.a/x.t:0,x=>bar([[x.t-x.a,'#7cc4ff'],[x.a,'#ff6fa5']],'140px')]],rows,{k:1,d:-1})}`}
+/* 等玩家／遊戲節奏／看動畫、選牌／翻牌（0.1_57 以後；遊戲節奏 0.1_58 以後） */
+function timeAnim(R){const RN=R.filter(v57);if(!RN.length)return `<h3>等玩家／遊戲節奏／看動畫</h3><p>${NEW57}</p>`;const t={},a={},c={};
+ RN.forEach(r=>{for(const k in obj(r.s.ph)){t[k]=(t[k]||0)+num(r.s.ph[k]);a[k]=(a[k]||0)+num(obj(r.s.pa)[k]);c[k]=(c[k]||0)+num(obj(r.s.pc)[k])}});const n=RN.length,qN=sum(RN.map(r=>doneQs(r.s).length)),nPc=RN.filter(r=>r.s.pc).length;
+ const rows=Object.keys(t).map(k=>{const x={k,t:t[k]/n,a:a[k]/n,c:Math.min(c[k]/n,Math.max(0,t[k]/n-a[k]/n))};x.w=Math.max(0,x.t-x.a-x.c);return x}),T=sum(rows.map(x=>x.t)),A=sum(rows.map(x=>x.a)),C=sum(rows.map(x=>x.c)),W=sum(rows.map(x=>x.w)),ph=k=>sum(RN.map(r=>num(obj(r.s.ph)[k])));
+ const CW='#7cc4ff',CC='#ffc74d',CA='#ff6fa5';
+ return `<h3>等玩家／遊戲節奏／看動畫</h3><p class="muted small">只算 0.1_57 以後的 ${n} 場。看動畫＝房主畫面在播動畫（抽題、卡片、場地、職業、結算、分數走勢）；遊戲節奏＝翻牌的移動、翻牌和停頓（遊戲自己在走，沒有人需要動作；0.1_58 以後才有，目前 ${nPc} 場）；其他時間是等玩家。</p>
+ <div class="kv"><div>一場平均等玩家<b>${r1(W/60)} 分鐘</b><span class="muted small">佔 ${pct(W,T)}</span></div><div>一場平均遊戲節奏<b>${r1(C/60)} 分鐘</b><span class="muted small">佔 ${pct(C,T)}</span></div><div>一場平均看動畫<b>${r1(A/60)} 分鐘</b><span class="muted small">佔 ${pct(A,T)}</span></div><div>出卡前平均每題<b>選牌 ${r1(qN?ph('pre')/qN:null)} 秒・翻牌 ${r1(qN?ph('preF')/qN:null)} 秒</b></div></div>
+ ${table('pa',[['階段',x=>x.k,x=>PHASES[x.k]?esc(PHASES[x.k]):esc(x.k)+newc],['平均每場（秒）',x=>x.t,x=>r1(x.t),'n'],['等玩家',x=>x.w,x=>r1(x.w),'n'],['遊戲節奏',x=>x.c,x=>r1(x.c),'n'],['看動畫',x=>x.a,x=>r1(x.a),'n'],[`<span style="color:${CW}">■</span> 等玩家 <span style="color:${CC}">■</span> 遊戲節奏 <span style="color:${CA}">■</span> 看動畫`,x=>x.t?x.w/x.t:0,x=>bar([[x.w,CW],[x.c,CC],[x.a,CA]],'140px')]],rows,{k:1,d:-1})}`}
 function dist(R,f){const o={};R.forEach(r=>{const k=f(r);if(k==null)return;o[k]=(o[k]||0)+1});return o}
 function distHTML(o,lab){const t=sum(Object.values(o));return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${lab?lab(k):esc(k)} ${pct(v,t)}`).join('・')||'<span class="muted">—</span>'}
 function pageSet(R){const C=r=>obj(r.s.cfg),S=r=>obj(r.s.sys);const ui={};R.forEach(r=>{for(const k in obj(r.s.ui))ui[k]=(ui[k]||0)+num(r.s.ui[k])});
