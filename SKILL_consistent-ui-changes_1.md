@@ -108,6 +108,14 @@ Goal: every new feature looks like it was designed together with the rest of the
 - Rows in the same list are the same height on PC and phone, whether a row holds plain text, a value with ›, a switch or a stepper. Measure the rows (heights must match), don't eyeball. Check every page that has a list, not only the one the user pointed at.
 - A protective rule must never swallow a real first press (e.g. an anti-double-click guard may only drop the second click of a double click). If a press sometimes needs two taps, look for: the screen re-rendering between press and release, and guards that ignore clicks.
 
+## 2l. A new layer must open on top, from every place that opens it
+Bug that slipped through (12-30): in a room that had not started, 「⋯ 更多」→「遊戲規則」 and 「📊 分享匿名遊玩數據 ⓘ」 did nothing until 更多 was closed, because two render paths (phone-size 各自為營 lobby, phone seat picker) returned early and only drew the 更多 page, not the windows opened from it.
+- Every window, full page, QR, sheet or overlay must be drawn in EVERY render path from which its opener can be pressed. Never list overlays by hand in an early `return`: use the shared group (`moreOv()` for 更多 and everything opened from it). When you add a new window, add it to that group, not to one path.
+- A new layer must be the topmost thing where the user looks: check with elementFromPoint, not by reading z-index values (z-index is only one cause; an overlay that is never rendered, or one inside another stacking context, fails the same way).
+- When you add or change anything that opens a new screen or window, run tests/opens.py (in tests: `HTML=../index_9.html python opens.py`). It opens home, 房間設置, lobbies (host and player, team and solo), in-game host and player, on PC (1280) and phone (390), clicks every visible on-top button and every button one layer deeper, and flags: (a) ui changed but the screen did not (not drawn), (b) a new layer that is not on top (covered). 0 problems is required. Add a scene to opens.py for every new screen that has openers.
+- Break it once on purpose (or run it on the previous version) to see it fail.
+- Openers inside openers count: test 2 levels deep (e.g. 更多 → 規則 → a card's ⓘ).
+
 ## 2i. Mode / preset contents
 - A preset contains exactly what the user said, nothing more (🎲 桌遊 = ordinary cards only; advanced cards (搶奪卡, 炸彈卡) only in 🎉 派對; card counts come from the fixed deck table in DESIGN_RULES.md, not from a formula). Write the exact mapping in DESIGN_RULES.md; if a card or option's place is not stated, ask instead of choosing.
 
@@ -243,5 +251,6 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - In the report, list every new class with its count in the old file (must be 0).
 - Also check this skill and DESIGN_RULES.md against each other and against the code before sending. If two rules conflict, ask the user which one to keep, then delete or rewrite the losing rule — never leave an outdated rule next to the new one.
 - New classes / colours / font sizes / strings added (expect 0 or very few), each with a reason.
+- tests/opens.py result (number of buttons clicked, problems; must be 0).
 - Before/after screenshots of each affected screen. Actually look at them and fix issues before sending.
 - Then the usual: tests, undo tests, Vercel re-upload + refresh reminder.

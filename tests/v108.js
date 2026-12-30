@@ -553,3 +553,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const m=mapHTML(null).replace(/<[^>]+>/g,' ');ok('挑戰清單沒有場地行',S.fieldsOn&&!m.includes('場地：'));ok('專家題前寫最低分再多抽',m.includes('每人抽 1 張，最低分再多抽 1 張')&&m.indexOf('最低分再多抽')<m.indexOf('專家題'));
  S.stage=1;S.teams.forEach(t=>{t.score=0;t.hand=[]});stageEndDraws();ok('8 人同分：每人 1 張＋最低分 1 張＝16 筆',S.draws.length===16,S.draws.length);
  ok('手機收到全部 16 筆',cleanState(JSON.parse(JSON.stringify(S))).draws.length===16)}
+// 71 12-30：首頁 logo 會動；更多打開的每一層在提早 return 的畫法也要畫出來
+{ok('首頁 logo 會動、其他不動',LOGO(100,1).includes('lgan-p')&&!LOGO(40).includes('lgan')&&LOGO(40).includes('<polyline'));
+ fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});ui.morePage=true;ui.rules=true;let h=moreOv();ok('更多＋規則一起畫',h.includes('data-act="rulesClose"')||h.includes('rulesClose'));ui.rules=false;ui.shareInfo=true;h=moreOv();ok('更多＋分享說明一起畫',h.includes('shareInfoClose'));ui.shareInfo=false;ui.morePage=false;
+ const src=renderStage.toString()+renderClient.toString();ok('提早 return 的畫法都用 moreOv',!/moreFullHTML\(\)\+profModal/.test(src)&&(src.match(/moreOv\(\)/g)||[]).length>=2)}

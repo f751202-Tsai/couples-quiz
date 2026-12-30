@@ -45,7 +45,11 @@ label{display:block;font-size:.9em;color:#e3cfee;margin-bottom:8px;text-align:le
 .digits input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;font-size:16px;color:transparent;background:transparent;caret-color:transparent}
 .lscan{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.85em;color:#c9b3d6}.lscan svg{width:18px;height:18px;stroke:#c9b3d6}
 .landing .lbtn{width:100%;box-sizing:border-box;min-height:58px;font-size:1.15em;padding:.6em 1em}.landing .joinrow.lbtn{min-height:0;margin:0}.joinrow input{flex:1;min-width:0}
-.lglogo{display:flex;justify-content:center}.logo{display:inline-block;vertical-align:middle;flex:none}
+.lglogo{display:flex;justify-content:center}
+.lgan-h{transform-box:fill-box;transform-origin:50% 60%;animation:lganB 5s ease-in-out infinite}.lgan-p{stroke-dasharray:28 200;animation:lganP 5s linear infinite}
+@keyframes lganP{0%{stroke-dashoffset:28}85%,100%{stroke-dashoffset:-100}}
+@keyframes lganB{0%,32%{transform:scale(1)}36%{transform:scale(1.09)}40%{transform:scale(.98)}44%{transform:scale(1.05)}50%,100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.lgan-h,.lgan-p{animation:none}.lgan-p{stroke-dasharray:none}}.logo{display:inline-block;vertical-align:middle;flex:none}
 .toplang{position:fixed;top:12px;right:12px}
 .joinrow{display:flex;gap:8px;margin-top:6px}.joinrow input{margin:0;font-size:1.3em;text-align:center;letter-spacing:.2em}
 
@@ -2905,7 +2909,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_73';let verBad=false;
+const APP_VER='0.1_74';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3615,7 +3619,8 @@ const fieldProblem=()=>{const c=S.cfg.fields;if(!c.on)return'';const pool=fieldS
 const fieldIssue=()=>!!fieldProblem();
 
 /* 圖示：愛心＋心電圖（心電感應） */
-const LOGO=(s=40)=>`<svg class="logo" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fa5"/><stop offset="1" stop-color="#8a5cff"/></linearGradient><filter id="lgG" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M50 86 C18 64 6 46 10 30 C14 14 34 10 50 28 C66 10 86 14 90 30 C94 46 82 64 50 86Z" fill="url(#lgH)" opacity=".92"/><path d="M50 86 C18 64 6 46 10 30 C14 14 34 10 50 28 C66 10 86 14 90 30 C94 46 82 64 50 86Z" fill="none" stroke="#ffd1e6" stroke-width="2.5" opacity=".7"/><polyline points="4,52 26,52 33,40 40,66 49,18 58,78 66,46 72,52 96,52" fill="none" stroke="#7df9ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" filter="url(#lgG)"/></svg>`;
+/* an：首頁那個會動（12-30）：藍線上一道亮光從左跑到右，跑到尖峰時愛心跳兩下，每 5 秒一輪；其他地方的 logo 不動 */
+const LOGO=(s=40,an)=>`<svg class="logo${an?' lgan':''}" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fa5"/><stop offset="1" stop-color="#8a5cff"/></linearGradient><filter id="lgG" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${an?'<g class="lgan-h">':''}<path d="M50 86 C18 64 6 46 10 30 C14 14 34 10 50 28 C66 10 86 14 90 30 C94 46 82 64 50 86Z" fill="url(#lgH)" opacity=".92"/><path d="M50 86 C18 64 6 46 10 30 C14 14 34 10 50 28 C66 10 86 14 90 30 C94 46 82 64 50 86Z" fill="none" stroke="#ffd1e6" stroke-width="2.5" opacity=".7"/>${an?'</g>':''}${an?'<polyline points="4,52 26,52 33,40 40,66 49,18 58,78 66,46 72,52 96,52" fill="none" stroke="#7df9ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/><polyline class="lgan-p" pathLength="100" points="4,52 26,52 33,40 40,66 49,18 58,78 66,46 72,52 96,52" fill="none" stroke="#c8fdff" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" filter="url(#lgG)"/>':'<polyline points=\"4,52 26,52 33,40 40,66 49,18 58,78 66,46 72,52 96,52\" fill=\"none\" stroke=\"#7df9ff\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" filter=\"url(#lgG)\"/>'}</svg>`;
 const LIC={book:'<svg viewBox="0 0 24 24"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M19 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',play:'<svg viewBox="0 0 24 24"><polygon points="7,5 19,12 7,19" fill="#fff"/></svg>',
  pad:'<svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.4 2.4 0 0 1-4.2 1L15 15H9l-2 2.4a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7z"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r=".6" fill="#fff"/><circle cx="18" cy="13" r=".6" fill="#fff"/></svg>',
  key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
@@ -3650,7 +3655,7 @@ function landingHTML(){
  /* 左上角：自己的頭像和名字（還沒輸入過名字不顯示），點了修改資料；高度跟右邊按鈕一樣 44px，名字太長用「…」 */
  const meBtn=myName?`<div class="toplang" style="left:12px;right:auto;max-width:calc(100vw - 250px)"><button class="ghost" data-act="editName" style="gap:8px;padding:0 14px 0 6px;max-width:100%;min-width:0">${avatarHTML(myAv,32)}<span style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;min-width:0">${esc(myName)}</span></button></div>`:'';
  return `${meBtn}<div class="toplang"><label class="langlab">${langSel()}</label><button class="ghost sm" data-act="homeMore">${L('tbMore')}</button></div><div class="landing">
-  <div class="lglogo">${LOGO(100)}</div><h1>${L('title')}</h1><p class="ltag">${L('lnTag')}</p>
+  <div class="lglogo">${LOGO(100,1)}</div><h1>${L('title')}</h1><p class="ltag">${L('lnTag')}</p>
   ${res?card('play','hostResume',L('lnResume'),L('room')+' '+esc(saved.code)+prog):''}
   <div class="hgrid">
   ${card('pad','hostNew',L('lnHost'),L('lnHostSub'))}
@@ -3993,6 +3998,10 @@ function viewBadge(){if(!S||['config','lobby'].includes(S.phase)/* 大廳不顯�
 function hostTools(){const game=!['config','lobby','final'].includes(S.phase);if(S.phase==='config')return''/* 建立房間時還沒有房間：右上角不放工具 */;
  return `<button class="ghost tslot" data-act="${S.paused?'resume':'pause'}" ${game?'':'disabled'}>${S.paused?L('tbResume'):L('tbPause')}</button><button class="ghost tslot" data-act="undo" ${undoStack.length&&game?'':'disabled'}>${L('tbUndo')}</button><button class="ghost tslot danger" data-act="goHome">${L('tbEnd')}</button><button class="ghost tslot" data-act="moreOpen">${L('tbMore')}</button>`}
 /* ⋯ 更多：整頁（不是從下面升起的半頁）；「✕ 關閉」在左上角（跟「‹ 返回」同一個位置） */
+/* 遊戲紀錄視窗 */
+const logModal=()=>ui.logOpen&&S&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:'';
+/* 「更多」整頁和從它打開的每一層（規則、分享說明、紀錄、QR、卡片／場地說明…）一起畫：提早 return 的畫法（手機版各自為營大廳、玩家選座位）也用這組，才不會按了被擋住或沒畫出來（12-30） */
+const moreOv=()=>moreFullHTML()+shareModal()+profModal()+fieldModal()+rulesModal()+imgModal()+askModal()+cinfoModal()+lrModal()+qrOverlay()+logModal()+verOverlay();
 function moreFullHTML(){if(!ui.morePage||!S)return'';const g=!['config','lobby'].includes(S.phase),hs=role==='host'&&!asPlayer,lobPh=S.phase==='lobby'&&(!hs||slNarrow())/* 手機版大廳：有「離開房間」 */,rc=hs?peerOk&&code:code;
  return `<div class="fullpage"><header class="bar"><button class="ghost tslot" data-act="moreClose">${L('close')}</button><div class="brand">${L('tbMore')}</div><div class="tools"></div></header><div class="morelist fp">
   <div class="mrow"><span>📶 ${L('mNet')}</span><span class="small">${netQuiet()?'🟢 '+L('mNetOk'):'🔴 '+esc(netMsg?L(netMsg.k,netMsg.p):L('notConn'))}${hs?'・'+L('nPhones',{n:conns.filter(c=>c.open).length}):''/* 玩家手機不顯示手機數量 */}</span></div>
@@ -4177,7 +4186,7 @@ function cardCfgHTML(){
 function noteFor(s,q){if(YNS(s))return L('noteEasy',{v:SP[s]});if(s===0)return L('noteEasy',{v:SP[s]});if(q.each)return q.unit>1?L('noteEachU',{u:q.unit,m:q.max}):L('noteEach',{m:q.max});if(q.multi)return L('noteMulti',{v:SP[s]});return L('noteRight',{v:SP[s]})}
 /* 房主畫面；ro=true 時是觀眾（同樣畫面、不能操作、看不到卡片） */
 function renderStage(ro){
- if(!ro&&S&&S.solo&&S.phase==='lobby'&&slNarrow()){app.innerHTML=(ui.nameEdit?pickerHTML():slPageHTML())+moreFullHTML()+profModal()+qrOverlay()+askModal()+verOverlay();return}/* 視窗小於 768px：用手機版房主大廳（12-27） */
+ if(!ro&&S&&S.solo&&S.phase==='lobby'&&slNarrow()){app.innerHTML=(ui.nameEdit?pickerHTML():slPageHTML())+moreOv();return}/* 視窗小於 768px：用手機版房主大廳（12-27） */
  const st=S.stage,q=curQ(),cnt=S.counts[st];
  const qh=q?qHTML(q,1):"";/* 題目裡已經有主持人名字（黃色）就不再另寫「👑 主持人：X」 */
  const qBlock=sm=>`${fBadge(`<div class="badge" style="background:${STAGE_COL[st][0]};color:#1a0f22">${L('qof',{n:S.qNum+1,m:cnt})} · ${sn(st)}</div>`)}<div class="qtext ${sm?'sm':''}">${qh}</div>${qImgHTML(q)}${S.solo&&S.teams[S.judge]&&!qh.includes('class="qj"')?`<div class="judge">${avatarHTML(pav(S.teams[S.judge].pa),40)} ${L('judgeIs',{n:esc(tn(S.judge))})}</div>`:''}${!PK(st)&&!sm&&!S.solo?`<div class="rolemini">${L('roleMiniG')}</div>`:''}`;
@@ -4227,7 +4236,7 @@ function renderStage(ro){
   <main class="stage-main">${main}</main>
   ${scores?`<div class="scores" style="${scHide()?'visibility:hidden;':''}--n:${NT()<=5?NT():Math.ceil(NT()/2)};--tl:${teamLines()}">${S.teams.map((_,i)=>teamCardHTML(i,ro)).join('')}</div>`:''}
   ${ro||!ctrl?'':`<footer class="ctrl">${ctrl}</footer>`}
- </div>${moreFullHTML()}${shareModal()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ro?reclaimModal():''}${ui.logOpen&&(S.log||[]).length?/* 觀眾也能看遊戲紀錄 */`<div class="modal" style="align-items:center;z-index:76"><div class="sheet" style="max-width:720px;width:96vw">${logHTML()}<button class="big full stickbtn" data-act="toggleLog">${L('close')}</button></div></div>`:''}`;
+ </div>${moreFullHTML()}${shareModal()}${profModal()}${fieldModal()}${rulesModal()}${imgModal()}${askModal()}${cinfoModal()}${lrModal()}${pauseOverlay()}${!ro?qrOverlay():''}${ro?reclaimModal():''}${logModal()}`;
 }
 /* 玩家目前能用哪些卡：出卡時間的彈窗，或作答中（情報卡、比手畫腳卡） */
 /* 迴轉壽司店選卡／關卡結束丟牌：沿用出卡視窗，只換標題和按鈕 */
@@ -4958,7 +4967,7 @@ function renderClient(){
  if(!S){app.innerHTML=`<div class="toplang">${langSel()}</div><div class="center">${LOGO(96)}<div><p id="net">${netBadge()}</p><button class="big ghost" data-act="goHome">${L('homeBtn')}</button></div></div>`;return}
  const openPh=['config','lobby'].includes(S.phase);
  if(me==='spec'&&!openPh){renderStage(true);return}
- if(!isPlayer()||openPh){app.innerHTML=pickerHTML()+moreFullHTML()+profModal()+qrOverlay()+askModal()+verOverlay();return}
+ if(!isPlayer()||openPh){app.innerHTML=pickerHTML()+moreOv();return}
  const t=S.teams[me],st=S.stage,q=curQ(),open=['config','lobby'].includes(S.phase),sl=mySlot();let mid='';
  const teamSetup=`<h3 style="margin:0">${L('setupTeam')}</h3><div style="width:100%">
   <label>${L('teamName')}<input data-tf="name" value="${esc(t.name)}" placeholder="${esc(L('team'+me))}" maxlength="12"></label>
