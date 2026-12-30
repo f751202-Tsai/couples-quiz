@@ -31,7 +31,7 @@ for(const mode of ['friend','solo']){newGame(mode,mode==='solo'?4:6,{only:['rev'
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');const bad=src.match(/data-(?:act|mode|team|v|pid|card)=\\?"\\?"/g);ok('沒有空的 data-* 按鈕參數',!bad,bad&&bad.join())}
 // 12. 轉場卡換進廟宇：這張轉場卡不算頭香，之後第一張才算
 {newGame('friend',6,{only:['rev','yue']});toFirstQ();S.fieldOf[S.si]='rev';S.fRev[S.si]=true;S.teams.forEach((t,i)=>{t.score=i*3;t.base=0});S.teams[0].base=2;S.teams[0].double=true;S.phase='post';applyScores();
- ok('逆轉之丘動畫先播',S.anim&&S.anim.k==='rev'&&S.anim.l.length>0,JSON.stringify(S.anim));ok('接著雙倍卡',S.anim.then&&S.anim.then.k==='x2');const c=client(S.teams[1].pa);ok('手機收得到接下來的動畫',c.anim.then&&c.anim.then.k==='x2')}
+ ok('逆轉山丘動畫先播',S.anim&&S.anim.k==='rev'&&S.anim.l.length>0,JSON.stringify(S.anim));ok('接著雙倍卡',S.anim.then&&S.anim.then.k==='x2');const c=client(S.teams[1].pa);ok('手機收得到接下來的動畫',c.anim.then&&c.anim.then.k==='x2')}
 // 15. 連線卡：可以寫好幾個答案的題目，主持人數幾個一樣，一個 +1，最多 +4
 // 16. 成對按鈕：扣分／答錯在左邊，加分／答對在右邊
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');const bad=[...src.matchAll(/data-act="(\w+)"[^>]{0,80}data-(?:v|mode)="(1|y)"[^<]{0,60}<\/button>\s*<button[^>]{0,60}data-act="\1"[^>]{0,60}data-(?:v|mode)="(0|n)"/g)].map(m=>m[1]);ok('成對的按鈕都是負的在左、正的在右',!bad.length,bad.join())}

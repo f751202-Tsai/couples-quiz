@@ -80,12 +80,12 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {fresh('friend');D({type:'cfgTeams',v:3});ok('組隊 3 隊每關 6 題',S.cfg.st[3].count===Math.min(6,cfgAvail(3)));D({type:'cfgPreset',mode:'basic'});const k=S.cfg.cards,T=DECKS.team.normal,bad=Object.keys(CARDS).filter(c=>(k.n[c]|0)!==((T[c]||[])[1]|0));ok('（12-16 起固定表）組隊基本設定的牌組＝桌遊表',!bad.length,bad.join())}
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有 bloodTop、.bl',!/bloodTop|\.bl\b/.test(src));S.solo=false;ok('組隊困難題寫時間',sr(1).includes('也是'))}
 // 13. 12-08p（恢復預設已改成三種預設，不會請人離開座位）
-{fresh('friend');ok('組隊逆轉之丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉之丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
- fresh('solo');ok('各自為營逆轉之丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
+{fresh('friend');ok('組隊逆轉山丘沒有主持人',!fds('rev').includes('主持人'));ok('組隊規則頁最低分那條沒有主持人',!L('rMore2').includes('主持人'));LANG='fr';ok('法文組隊逆轉山丘沒有 juge',!fds('rev').includes('juge'));LANG='zh';
+ fresh('solo');ok('各自為營逆轉山丘說明不寫主持人也算（使用者決定：只拿掉文字，計算照舊）',!fds('rev').includes('主持人也算'))}
 {fresh('friend');ok('組隊競標場寫隊伍',fds('bid')==='猜對的隊伍裡，送出最快的那隊 +1 分',fds('bid'));fresh('solo');ok('各自為營競標場寫人',fds('bid')==='猜對的人裡面，送出最快的那位 +1 分',fds('bid'));fresh('friend');ok('組隊壽司店寫每隊、沒有扭蛋',fds('sushi')==='這關開始前每隊抽 1 張，再選 1 張手牌傳給下一隊，抽到和傳出的卡都公開',fds('sushi'));fresh('solo');S.solo=true;
  ok('作答前出卡時間',L('cardTime').includes('作答前出卡時間'));}
 // 15. 12-08r
 {const a=cleanAct({type:'joinSlot',pid:'p'+'x12345678',g:'f'});ok('手機的個人資料（性別）不會被濾掉',a.g==='f',JSON.stringify(a))}/* 12-25 自我介紹拿掉 */
 {globalThis.__NOFIELDS=false;fresh('friend');D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];toFirstQ();S.fieldOf[S.si]='rev';S.fRev[S.si]=true;S.teams.forEach((t,i)=>t.score=i===0?1:5);S.win=null;
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=2;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post'){for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});if(S.phase==='post')D({type:'apply'})}
- const e=(S.log||[]).filter(x=>x.k==='rev');ok('逆轉之丘有自己的紀錄',e.length===1&&(e[0].d.l||[]).length===1,JSON.stringify(e)+curField());globalThis.__NOFIELDS=true}
+ const e=(S.log||[]).filter(x=>x.k==='rev');ok('逆轉山丘有自己的紀錄',e.length===1&&(e[0].d.l||[]).length===1,JSON.stringify(e)+curField());globalThis.__NOFIELDS=true}

@@ -16,14 +16,14 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
  ok('還沒按知道了不能往下',D({type:'fieldGo'})===false||S.phase==='field');S.ack=ackNeed().slice();D({type:'fieldGo'});ok('知道了之後才抽卡',S.phase==='deal');
  ok('挑戰清單不顯示場地（12-30）',!mapHTML(0).includes(fnm(f0))&&!mapHTML(0).includes('場地：'));
  }
-// 3. 結算順序：逆轉之丘（答對加分後還是最低才加）
+// 3. 結算順序：逆轉山丘（12-30 改：看這題開始時誰最低，猜對才加）
 {newGame('friend',6,{only:['rev','yue','bid']});S.fieldOf[0]='rev';toFirstQ();S.stage=2;
  S.teams[0].score=2;S.teams[1].score=6;S.teams[2].score=7;S.teams.forEach(t=>{t.base=0});S.teams[0].base=4;S.teams[1].base=4;applyScores();
- ok('逆轉之丘：唯一最低 +2（2+4=6 還是最低）',S.teams[0].score===8,S.teams.map(t=>t.score).join('/'));
+ ok('逆轉山丘：開始時唯一最低 +2',S.teams[0].score===8,S.teams.map(t=>t.score).join('/'));
  S.phase='pre';S.teams[0].score=6;S.teams[1].score=3;S.teams[2].score=9;S.teams.forEach(t=>{t.base=0;t.gained=null});S.teams[1].base=4;applyScores();
- ok('逆轉之丘：答對後超過別人就不加',S.teams[1].score===7,S.teams.map(t=>t.score).join('/'));
+ ok('逆轉山丘：答對後超過別人也照樣加（開始時最低）',S.teams[1].score===9,S.teams.map(t=>t.score).join('/'));
  S.phase='pre';S.teams.forEach(t=>{t.score=0;t.base=0});S.teams[0].base=4;S.teams[1].base=4;applyScores();
- ok('逆轉之丘：同分最低各 +1',S.teams[2].score===0&&S.teams[0].score===4,S.teams.map(t=>t.score).join('/'));
+ ok('逆轉山丘：同分最低各 +1（沒猜對的不加）',S.teams[2].score===0&&S.teams[0].score===5&&S.teams[1].score===5,S.teams.map(t=>t.score).join('/'));
  }
 // 6. （稅務中心已移除）
 // 7. 廟宇：每題第一個出卡的人搶到頭香
@@ -57,7 +57,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 // 14. 2026-12-06i：最後一關也能換勾選過、沒用過的場地；手機送來的動作要保留 mode / qi
 {const x=cleanAct({type:'schoolPick',mode:'abc123',pid:'p1'});ok('手機送來的學校選人保留 mode',x.mode==='abc123');ok('手機送來的題目排序保留 qi',cleanAct({type:'ordMove',qi:3,v:1}).qi===3);
  ok('學校、場地步驟只給本題主持人按',!CLIENT_ACTS.includes('schoolPick')&&!CLIENT_ACTS.includes('fsGo')&&SOLO_CTRL.includes('schoolPick'))}
-// 16. 逆轉之丘、競標場、廟宇、投票所、失業補助 × 4 關（各種關卡順序）每一關都分得到能用的場地
+// 16. 逆轉山丘、競標場、廟宇、投票所、失業補助 × 4 關（各種關卡順序）每一關都分得到能用的場地
 {let bad=0;const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));
  for(const ord of perms([3,0,1,2]))for(let r=0;r<4;r++){newGame('solo',4,{only:['yue','rev','bid','school']});S.order=ord;assignFields();for(let si=0;si<4;si++){const k=S.fieldOf[si];if(!k||!fieldOK(k,ord[si]))bad++}}
  ok('4 個場地、4 關，各種順序每一關都分得到場地',bad===0,'bad '+bad)}

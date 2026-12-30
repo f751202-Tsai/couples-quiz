@@ -14,7 +14,7 @@ function revCase(name,sc,right,exp){newGame('solo',4,{only:['rev','yue']});toFir
  const J=S.judge,o=S.teams.map((_,i)=>i).filter(i=>i!==J);S.teams.forEach((t,i)=>t.score=sc[i===J?0:o.indexOf(i)+1]);
  S.answers={};S.answers[S.teams[J].pa]='貓';o.forEach((i,k)=>S.answers[S.teams[i].pa]=right[k]?'貓':'狗'+k);S.jShown=true;S.phase='reveal';S.jready=true;S.judged={};o.forEach((i,k)=>{S.teams[i].base=right[k]?3:0;S.judged[i]=1});
  D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
- const got=[J,...o].map(revOf);ok('逆轉之丘：'+name,JSON.stringify(got)===JSON.stringify(exp),'主持人,玩家1,2,3 = '+JSON.stringify(got)+' 期望 '+JSON.stringify(exp))}
+ const got=[J,...o].map(revOf);ok('逆轉山丘：'+name,JSON.stringify(got)===JSON.stringify(exp),'主持人,玩家1,2,3 = '+JSON.stringify(got)+' 期望 '+JSON.stringify(exp))}
 // 分數順序：[主持人, 玩家1, 玩家2, 玩家3]；right：玩家1~3 有沒有猜對
 revCase('主持人跟玩家同分最低 → 玩家 +1（同分），主持人不加',[2,2,10,10],[1,1,1],[0,1,0,0]);
 revCase('主持人沒得分（沒人猜對）→ 主持人不加，玩家沒答對也不加',[0,5,5,5],[0,0,0],[0,0,0,0]);
@@ -26,7 +26,7 @@ revCase('主持人單獨最低 → 沒人加',[0,20,20,20],[1,0,0],[0,0,0,0]);
 function revTeam(name,sc,right,exp){newGame('friend',6,{only:['rev','yue']});toFirstQ();S.stage=3;S.order[S.si]=3;S.q=0;S.fieldOf[S.si]='rev';S.fRev[S.si]=true;
  S.teams.forEach((t,i)=>{t.score=sc[i]});S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=right[i]?1:0;S.judged[i]=1});
  D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
- const got=S.teams.map((_,i)=>revOf(i));ok('逆轉之丘（組隊）：'+name,JSON.stringify(got)===JSON.stringify(exp),JSON.stringify(got)+' 期望 '+JSON.stringify(exp))}
+ const got=S.teams.map((_,i)=>revOf(i));ok('逆轉山丘（組隊）：'+name,JSON.stringify(got)===JSON.stringify(exp),JSON.stringify(got)+' 期望 '+JSON.stringify(exp))}
 revTeam('兩隊同分最低都答對 → 各 +1',[0,0,5],[1,1,1],[1,1,0]);
 revTeam('一隊最低答對 → +2',[0,3,5],[1,1,1],[2,0,0]);
 revTeam('最低沒答對 → 0',[0,3,5],[0,1,1],[0,0,0]);

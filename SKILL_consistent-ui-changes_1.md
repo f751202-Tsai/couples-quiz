@@ -28,7 +28,7 @@ Goal: every new feature looks like it was designed together with the rest of the
 - List the existing components in the file: button classes, chips/tags, panels/cards, modals, list rows, heading/body/small font sizes, colours already used on screen.
 - For each new UI piece, write down which existing component it will reuse.
 - A new CSS class / colour / font size is allowed only if no existing one fits. Ask the user before adding it, stating why.
-- Before adding a class name (or id, or CSS selector), search the file for it: reusing a name already taken changes the old screen too (the home page grid once took the lobby's class name and broke the lobby seats; on 12-17 the 逆轉之丘 result row took `revrow` from the card-flip row and made the flip cards different sizes, and seat ordering took `pick` from the field-pick buttons). Before delivering, compare every class added this round against the version before the change: each one must appear 0 times in the old file. After changing a screen, also screenshot the screens that share its class names, not only the screen you changed.
+- Before adding a class name (or id, or CSS selector), search the file for it: reusing a name already taken changes the old screen too (the home page grid once took the lobby's class name and broke the lobby seats; on 12-17 the 逆轉山丘 result row took `revrow` from the card-flip row and made the flip cards different sizes, and seat ordering took `pick` from the field-pick buttons). Before delivering, compare every class added this round against the version before the change: each one must appear 0 times in the old file. After changing a screen, also screenshot the screens that share its class names, not only the screen you changed.
 
 ## 2. Hard style rules
 - Buttons of the same kind in one panel (e.g. 答錯／答對) are the same size and font whether they can be pressed or not (an auto-judged row shows them as non-clickable spans — style those too). If any row has an extra note (e.g. （手機自動判分）), every row keeps an invisible slot of the same width so the buttons line up in columns. Check this on the desktop host screen with a measuring script (same label → same font-size and height), not just by eye.
@@ -138,7 +138,7 @@ Bug that came back (12-30): the pink 「下一步／送出」 buttons sometimes 
 - Not only text: every box, empty slot, placeholder, divider and button must be needed. Example: a 3-player game must not show 4 or 5 grid cells (empty columns, empty answer tiles beyond the set player count). Exception decided by the user on 12-27: the 各自為營 lobby always shows 8 round seats, and the seats beyond the set player count are shown locked (🔒) on purpose. When one screen has this problem, check every grid in the app (lobby seats, answer tiles, player/team cards, result lists) the same way.
 - For each piece of text, especially on buttons, ask: what is this word for, and does the user need it right now? If not, remove it. If yes, say it plainly (e.g. no bare “（1）” on a vote button — hidden vote counts until everyone has voted, then a clear result line).
 - Never show internal / grouping names to players (e.g. “已公開的卡片 −1”). Name the actual thing: “🪢 懲罰卡 −1”.
-- Score breakdowns: total is the most prominent; below it, one small line per source in settlement order (答案得分 +3, ⛰️ 逆轉之丘 +1, 🪢 懲罰卡 −1 …). Never merge two sources into one number. Voided items are still listed and marked （無效）, then the line that voided them, then what still counts after it. Host and phone use the same wording and style.
+- Score breakdowns: total is the most prominent; below it, one small line per source in settlement order (答案得分 +3, ⛰️ 逆轉山丘 +1, 🪢 懲罰卡 −1 …). Never merge two sources into one number. Voided items are still listed and marked （無效）, then the line that voided them, then what still counts after it. Host and phone use the same wording and style.
 
 ## 3a2. Same words for the same thing, host and phone
 - The phone's 「目前在等 房主：…」 must quote the exact label of the host's button for that step.
@@ -174,7 +174,7 @@ Bug that came back (12-30): the pink 「下一步／送出」 buttons sometimes 
 - Don't repeat on the next page what the previous page already showed (e.g. 本題得分 must not show the answers again). Exception: the host's judging pages show answers on both steps because everyone watches the judging.
 
 ## 3b4. Game log = full story, in processing order
-- Each question's log follows the game flow: question → cards before answering → judge reveals own answer → everyone's answers → field result (學校、脫口秀、逆轉之丘、競標場…) → this question's score. Entries written earlier during the reveal are re-sorted into this order when the question is scored; a test checks the order.
+- Each question's log follows the game flow: question → cards before answering → judge reveals own answer → everyone's answers → field result (學校、脫口秀、逆轉山丘、競標場…) → this question's score. Entries written earlier during the reveal are re-sorted into this order when the question is scored; a test checks the order.
 - Every field and card effect is written to the game log, with who did what and the result (脫口秀: who got +1, or 這題不加分; 命題中心: who picked the question; 學校 who; 迴轉壽司店 who passed what to whom).
 - A side effect of an action goes in brackets on the same line, not as a separate line: 💣 B 猜對，把炸彈（❌❌）傳給 D（時間到，隨機）. A turned-over card that did not work gets its own short line under the card that caused it (✖ …（…）無效：…), written once.
 - Score explanations list items in the order they are processed: answer → field → cards (雙倍、加分、懲罰). Points that a field or card gives during the question are counted in that question's 本題得分 and its log line.
@@ -185,7 +185,7 @@ Bug that came back (12-30): the pink 「下一步／送出」 buttons sometimes 
 
 ## 3b6. Effect timing and complete explanations
 - An effect starts only AFTER the thing that triggered it. Example: with blind card play, each card is affected only by cards turned over before it, never by later ones. For every field/card, check what was active at the moment of the action.
-- A score explanation must add up to the number shown. Include everything that changed the score during that question, e.g. 答案得分 +3、⛰️ 逆轉之丘 +1、🪢 懲罰卡 −1 → total +3.
+- A score explanation must add up to the number shown. Include everything that changed the score during that question, e.g. 答案得分 +3、⛰️ 逆轉山丘 +1、🪢 懲罰卡 −1 → total +3.
 - The game log shows each event once, at the moment it happened, in time order. Don't repeat it inside another line (e.g. 💣 炸彈爆炸 gets its own line after the score line, not merged into it).
 
 ## 3b7. Buttons people choose from

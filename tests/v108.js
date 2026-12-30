@@ -581,3 +581,9 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  toPick('solo',4);let h=pview(S.teams[0].pa);ok('選職業寫共 n 次',h.includes('共 ')&&!h.includes('剩 '));
  ok('用卡的地方寫剩 n 次',cardFace('job',0).includes('剩 ')||!JOBS[S.teams[0].job]);S.teams[0].job='gam';S.teams[0].jobN=2;ok('手牌職業卡：剩 2 次',cardFace('job',0).includes('剩 2 次'));
  ok('共 n 次中法都有',I18N.zh.jobTot&&I18N.fr.jobTot&&I18N.zh.jobOthers&&I18N.fr.jobOthers&&I18N.zh.jobOthersT&&I18N.fr.jobOthersT)}
+// §75 逆轉山丘（12-30 雲端藍字）：改名、看這題開始時的最低分、說明照模式；占卜師說明；職業介紹卡片一樣高
+{fresh('friend');ok('逆轉山丘改名',fnm('rev')==='逆轉山丘'&&!SRC.includes("'逆轉之丘'"));ok('組隊說明寫你們、這題開始時',fds('rev').includes('這題開始時最低分')&&fds('rev').includes('只有你們最低'));
+ fresh('solo');ok('各自為營說明寫你',fds('rev').includes('只有你最低')&&!fds('rev').includes('你們'));LANG='fr';ok('法文說明改成開始時',fds('rev').includes('au début de la question'));LANG='zh';
+ ok('計分用這題開始時的分數',SRC.includes('Math.min(...s0)'));ok('規則頁結算順序改寫',zh.rOrd2d.includes('這題開始時')&&fr.rOrd2d.includes('début de la question'));
+ ok('占卜師說明可以和其他卡片一起用（中法）',zh.jobd_seer.includes('可以和其他卡片一起用')&&fr.jobd_seer.includes('autres cartes')&&zh.rJobHow.includes('可以和其他卡片一起用')&&zh.rJobHow_S.includes('可以和其他卡片一起用'));
+ toQ('solo',6,0,[]);S.phase='jobIntro';const h=pview(S.teams[0].pa),hh=hview();ok('職業介紹卡片一樣高（手機、房主）',h.includes('grid-auto-rows:1fr')&&hh.includes('grid-auto-rows:1fr'))}

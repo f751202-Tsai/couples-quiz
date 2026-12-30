@@ -26,7 +26,7 @@ ok('脫口秀只在困難、專家',FIELDS.talk&&FIELDS.talk.stages.join()==='1,
  let H=hview();ok('房主畫面有 2 張答案卡＋都不加分',(H.match(/data-act="talkSel"/g)||[]).length===3&&H.includes('都不加分')&&H.includes('被猜者：'));
  const P=pview(S.teams[1].pa);ok('手機看得到答案卡、不能點、寫等房主選',!P.includes('data-act="talkSel"')&&P.includes('等房主選…')&&P.includes('答案2'));
  D({type:'talkSel',mode:'2'});ok('選了第二隊：按鈕寫確認',fsLabT()==='確認：'+tn(2)+' +1 ✓'&&!fsWait());H=hview();ok('選中的卡寫 +1 分',H.includes('😂 +1 分'));
- finish();ok('第二隊 +1',fg().join()==='0,0,1',fg());ok('有逆轉之丘那種動畫',JSON.stringify(S.anim||{}).includes('"f":"talk"'),S.anim&&S.anim.k);
+ finish();ok('第二隊 +1',fg().join()==='0,0,1',fg());ok('有逆轉山丘那種動畫',JSON.stringify(S.anim||{}).includes('"f":"talk"'),S.anim&&S.anim.k);
  ok('紀錄寫誰 +1',S.log.some(e=>e.k==='talk'&&e.d.n===tn(2)))}
 // 3 都不加分
 {toReveal('friend',3,[]);D({type:'confirmScore'});D({type:'talkSel',mode:'none'});ok('都不加分：按鈕寫確認不加分',fsLabT()==='確認：不加分 ✓'&&hview().includes('✓ 這題不加分'));
