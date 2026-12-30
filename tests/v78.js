@@ -14,7 +14,7 @@ function toFirstQ(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({ty
 {newGame('friend',6,{only:['rev','yue','bid','school']});D({type:'oath'});D({type:'deal'});D({type:'mapNext'});S.ack=ackNeed().slice();const sc=S.teams.map(t=>t.score);D({type:'deal'});
  ok('按開始抽卡先到場地揭曉',S.phase==='field'&&S.fShow===0);const f0=S.fieldOf[0];
  ok('還沒按知道了不能往下',D({type:'fieldGo'})===false||S.phase==='field');S.ack=ackNeed().slice();D({type:'fieldGo'});ok('知道了之後才抽卡',S.phase==='deal');
- ok('揭曉後挑戰清單會顯示場地',mapHTML(0).includes(fnm(f0)));
+ ok('挑戰清單不顯示場地（12-30）',!mapHTML(0).includes(fnm(f0))&&!mapHTML(0).includes('場地：'));
  }
 // 3. 結算順序：逆轉之丘（答對加分後還是最低才加）
 {newGame('friend',6,{only:['rev','yue','bid']});S.fieldOf[0]='rev';toFirstQ();S.stage=2;

@@ -548,3 +548,8 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  t+=5000;stLog('q',{});ok('下一題抽出：前一題時間扣掉暫停',n.qt===35&&r.qt==null,[n.qt,r.qt]);const m=stCur();t+=7000;stSE();ok('這關結束：最後一題算到這裡',m.qt===7,[m.qt]);t+=9000;
  const o=stBuild('quit');ok('送出的資料有 qt 和 cfg.est、沒有暫存欄位',o.qs.some(q=>q.qt===35)&&o.qs.every(q=>q.fate==='ok'||q.qt==null)&&o.cfg.est===S.stat.est&&!JSON.stringify(o).includes('_q0'));
  Date.now=keepNow;delete globalThis.__STT;shareOn=keepShare}
+// 70 12-30：挑戰清單不列場地；桌遊、派對進專家題前最低分再多抽 1 張；手機收得到超過 12 筆抽牌紀錄
+{fresh('solo');D({type:'cfgSoloN',v:8});D({type:'modeUse',mode:'adv'});S.cfg.fields.on=true;D({type:'cfgDone'});for(let i=0;i<8;i++)addBot();D({type:'start'});bots=[];
+ const m=mapHTML(null).replace(/<[^>]+>/g,' ');ok('挑戰清單沒有場地行',S.fieldsOn&&!m.includes('場地：'));ok('專家題前寫最低分再多抽',m.includes('每人抽 1 張，最低分再多抽 1 張')&&m.indexOf('最低分再多抽')<m.indexOf('專家題'));
+ S.stage=1;S.teams.forEach(t=>{t.score=0;t.hand=[]});stageEndDraws();ok('8 人同分：每人 1 張＋最低分 1 張＝16 筆',S.draws.length===16,S.draws.length);
+ ok('手機收到全部 16 筆',cleanState(JSON.parse(JSON.stringify(S))).draws.length===16)}

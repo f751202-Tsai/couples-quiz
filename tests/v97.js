@@ -22,7 +22,7 @@ const td=(a,f)=>{const r=D(a,f);if(S.phase==='post'&&S.win)applyScores();return 
 // 10 關卡結束丟牌不能丟炸彈
 {setup();const [a]=others();S.teams[a].hand=['bomb','plus','plus','double','swapQ','swapP','plus'];ok('丟牌選項沒有炸彈',!usable(a,'trim').includes('bomb'));
  S.trimSel={};S.win={kind:'trim',done:S.teams.map((_,i)=>i!==a),used:S.teams.map(()=>false)};const r=D({type:'trimPick',team:a,mode:'0,1'});ok('選炸彈被拒',r===false||!S.win||S.win.done[a]===false);
- S.trimSel[a]=[0,1];const d0=(S.discard||[]).length;trimEnd();ok('丟牌後炸彈還在',S.teams[a].hand.includes('bomb')&&(S.discard||[]).length===d0+2&&!S.discard.includes('bomb'));}
+ S.trimSel[a]=[0,1];S.refill=S.refill.map(()=>({all:0,low:0}))/* 只看丟牌：關掉關卡結束抽牌，免得牌堆抽完洗回棄牌 */;const d0=(S.discard||[]).length;trimEnd();ok('丟牌後炸彈還在',S.teams[a].hand.includes('bomb')&&(S.discard||[]).length===d0+2&&!S.discard.includes('bomb'));}
 // 11 炸彈不能出、說明
 {setup();const [a]=others();S.teams[a].hand=['bomb'];S.bombX=1;ok('不能出',!usable(a,'pre').includes('bomb'));const g=guardWhy(a,'bomb');ok('炸彈卡底下寫答對要轉移',g&&g[0]==='gwBomb'&&L(g[0],g[1]).includes('轉移'));ok('叉用紅色 emoji',bombXs(2)==='❌❌');}
 // 12 搶奪卡可以給炸彈

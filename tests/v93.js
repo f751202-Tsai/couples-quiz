@@ -55,10 +55,11 @@ function toIntro(){D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({typ
  D({type:'useCard',team:0,card:'punish'});ok('記下出懲罰卡的人',S.punish[0].by===0);
  S.phase='reveal';S.picksShown=true;S.judged={};S.teams.forEach((t,i)=>{t.base=0;S.judged[i]=1});D({type:'confirmScore'});if(S.phase==='fstep')D({type:'fsGo'});if(S.phase==='post')D({type:'apply'});
  ok('0 分扣不到也不會 +1',S.teams.every(t=>t.score===0),JSON.stringify(S.teams.map(t=>t.score)))}
-// 8. 開局發牌最多 5 張；最低分加抽預設 0
+// 8. 開局發牌最多 5 張；最低分加抽預設：派對困難題結束 1 張，其他 0（12-30）
 {for(const k in store)delete store[k];bots=[];role='host';startHost(false);D({type:'cfgMode',mode:'friend'});S.cfg.cards.on=true;
  for(let k=0;k<8;k++)D({type:'cfgDeal',v:1});ok('開局發牌最多 5',S.cfg.cards.deal<=5,S.cfg.cards.deal);D({type:'cfgDealSet',v:9});ok('直接設 9 也會變 5',S.cfg.cards.deal===5);
- ok('最低分加抽預設 0',S.cfg.cards.refill.every(r=>r.low===0),JSON.stringify(S.cfg.cards.refill))}
+ ok('最低分加抽預設：困難題結束（進專家題前）1 張，其他 0',S.cfg.cards.refill.map(r=>r.low).join()==='0,1,0,0',JSON.stringify(S.cfg.cards.refill));
+ D({type:'modeUse',mode:'normal'});ok('桌遊也是困難題結束最低分加抽 1',S.cfg.cards.refill[1].low===1);D({type:'modeUse',mode:'basic'});ok('基本：最低分不加抽',S.cfg.cards.refill.every(r=>r.low===0))}
 // 9. 整場跑完：壽司店、廟宇、手牌上限都不會卡住（組隊、各自為營）
 for(const mode of ['friend','solo']){newGame(mode,mode==='solo'?5:6,{only:['sushi','rev','yue','bid']});let g=0,stuck='';toIntro();
  while(S.phase!=='final'&&g++<600){const ph=S.phase;S.ack=ackNeed().slice();
