@@ -601,3 +601,5 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('刪玩法不刪音樂（程式不再呼叫 musDel）',!/case'custDel':if\(a\.__ok\)\{\{const sl/.test(SRC));
  ok('錄音最多 10 秒、離開頁面不存',REC_MS===10000&&SRC.includes("recMR&&!document.querySelector('[data-act=\"musRecStop\"]'))recStop(true)"));
  ok('錄音和音樂庫字串中法都有',['musPickNew','musRec','musRecing','musRecStop','musRecNm','musLib','musUse','musLibNone','musLibMng','musDelBtn','musInUse','musDelQ','musDelUsed','musMicNo','musRecNo'].every(k=>zh[k]&&fr[k]));ui.wzSub=null}
+// §77 試聽播完按鈕變回「▶ 試聽」：播放器只在 musNewEl 建，建的時候就掛 ended（12-30：第一次點畫面解鎖時建的沒掛）
+{ok('播放器只有一個地方建、都掛播完',(SRC.match(/new Audio\(\)/g)||[]).length===1&&SRC.includes("function musNewEl(){const el=new Audio();el.addEventListener('ended'")&&SRC.includes('musEl=musNewEl();musEl.src=')&&SRC.includes('if(!musEl)musEl=musNewEl();'))}

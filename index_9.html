@@ -2909,7 +2909,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_80';let verBad=false;
+const APP_VER='0.1_81';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3051,11 +3051,13 @@ function musOpen(){return musDbP||(musDbP=new Promise((res,rej)=>{try{const r=in
 const musTx=(md,f)=>musOpen().then(db=>new Promise((res,rej)=>{const t=db.transaction('m',md),r=f(t.objectStore('m'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
 const musPut=(id,b)=>musTx('readwrite',st=>st.put(b,id)),musGet=id=>musTx('readonly',st=>st.get(id)),musDel=id=>{if(id)musTx('readwrite',st=>st.delete(id)).catch(()=>{})};
 /* 同一個 audio 元件一直重複用：第一次點畫面時先用無聲檔解鎖（Safari、手機瀏覽器要在點擊當下 play 過才能之後自己播）；檔案先讀進記憶體，點試聽時可以馬上播 */
-function musUnlock(){if(musEl)return;try{musEl=new Audio();musEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const p=musEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+/* 播放器只建一個，建的時候就掛「播完」：試聽按鈕變回「▶ 試聽」（12-30 修：原本第一次點畫面解鎖時建的沒掛，播完一直寫停止） */
+function musNewEl(){const el=new Audio();el.addEventListener('ended',()=>{if(musTryK!=null){musTryK=null;render()}});return el}
+function musUnlock(){if(musEl)return;try{musEl=musNewEl();musEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const p=musEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function musWarm(id){if(!id)return Promise.resolve(null);if(musCache.has(id))return Promise.resolve(musCache.get(id));return musGet(id).then(b=>{if(!b)return null;const u=URL.createObjectURL(b);musCache.set(id,u);return u}).catch(()=>null)}
 const musForget=id=>{const u=musCache.get(id);if(u){try{URL.revokeObjectURL(u)}catch(e){}musCache.delete(id)}};
 function musStop(){try{if(musEl&&!musEl.paused)musEl.pause()}catch(e){}}
-function musPlayUrl(u,warn){if(!u)return;if(!musEl){musEl=new Audio();musEl.addEventListener('ended',()=>{if(musTryK!=null){musTryK=null;render()}})}try{musEl.pause();musEl.src=u;musEl.currentTime=0;const p=musEl.play();if(p&&p.catch)p.catch(()=>{if(warn)toast(L('musPlayFail'))})}catch(e){if(warn)toast(L('musPlayFail'))}}
+function musPlayUrl(u,warn){if(!u)return;if(!musEl)musEl=musNewEl();try{musEl.pause();musEl.src=u;musEl.currentTime=0;const p=musEl.play();if(p&&p.catch)p.catch(()=>{if(warn)toast(L('musPlayFail'))})}catch(e){if(warn)toast(L('musPlayFail'))}}
 function musPlayId(id,force){if(!id||(!soundOn&&!force))return;musStop();const u=musCache.get(id);if(u){musPlayUrl(u,force);return}musWarm(id).then(u=>{if(!u){if(force)toast(L('musPlayFail'));return}if(soundOn||force)musPlayUrl(u,force)})}
 /* 房主這場用到的音樂先讀好 */
 function musWarmSlot(sl){MUS_K.forEach(k=>{const x=musOf(sl,k);if(x)musWarm(x.id)})}
