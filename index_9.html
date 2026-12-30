@@ -2909,7 +2909,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_81';let verBad=false;
+const APP_VER='0.1_82';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4929,7 +4929,8 @@ function slQR(){if(role!=='host'||peerOk)return `<button class="qr slqr" data-ac
  if(netFailed())return `<div class="slwait"><div class="warn">⚠️ ${L('netFailT')}</div><button class="sm" data-act="netRetry">🔄 ${L('netRetry')}</button><div class="muted small">${L('netFailH')}</div></div>`;
  return `<div class="slwait"><span id="roomstat">${roomStat()}</span></div>`}
 const slCount=one=>`<div class="slcnt">${L('joinedT')} <span class="slbig"><em>${NT()}</em>/${soloCap()}</span>${one?'　':'</div><div class="slcnt">'}${L('watchN',{n:watchN()})}</div>`;
-function slInfo(){const s=lobbySum();if(!s)return'';const st=STAGES.filter(k=>(s.st[k]|0)>0).map(k=>`<div class="slst" style="--k:${STAGE_COL[k][0]}"><b>${sn(k)}</b><span>×${s.st[k]}</span></div>`).join('');
+/* lobbySum().st 照 STAGES 順序存（簡單、普通、困難、專家），k 是關卡編號，要換成第幾個（12-30 修：原本用 k 直接讀，每關顯示成前一關的題數，基本模式變成普通／困難／專家） */
+function slInfo(){const s=lobbySum();if(!s)return'';const n=k=>s.st[STAGES.indexOf(k)]|0;const st=STAGES.filter(k=>n(k)>0).map(k=>`<div class="slst" style="--k:${STAGE_COL[k][0]}"><b>${sn(k)}</b><span>×${n(k)}</span></div>`).join('');
  const f=(on,lab)=>`<span class="tag${on?'':' off'}">${lab} ${L(on?'soundOn':'soundOff')}</span>`;
  return `<div class="slchips">${st}</div><div class="slfeat">${[[s.c,'rCards'],[s.f,'rFields'],[s.j,'jobsT']].map(([o,k])=>{const t=L(k);return f(o,t.charAt(0).toUpperCase()+t.slice(1))/* 法文開頭大寫，三個一致 */}).join('')}</div>`}
 /* 開始鈕：照現有開始條件；人不夠時變灰並寫原因（還差 n 人才能開始） */

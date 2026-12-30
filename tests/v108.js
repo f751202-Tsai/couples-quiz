@@ -603,3 +603,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('錄音和音樂庫字串中法都有',['musPickNew','musRec','musRecing','musRecStop','musRecNm','musLib','musUse','musLibNone','musLibMng','musDelBtn','musInUse','musDelQ','musDelUsed','musMicNo','musRecNo'].every(k=>zh[k]&&fr[k]));ui.wzSub=null}
 // §77 試聽播完按鈕變回「▶ 試聽」：播放器只在 musNewEl 建，建的時候就掛 ended（12-30：第一次點畫面解鎖時建的沒掛）
 {ok('播放器只有一個地方建、都掛播完',(SRC.match(/new Audio\(\)/g)||[]).length===1&&SRC.includes("function musNewEl(){const el=new Audio();el.addEventListener('ended'")&&SRC.includes('musEl=musNewEl();musEl.src=')&&SRC.includes('if(!musEl)musEl=musNewEl();'))}
+// §78 等候室難度格子：lobbySum().st 照 STAGES 順序，slInfo 要換成第幾個讀（12-30：基本模式原本顯示普通／困難／專家）
+{for(const [p,ex] of [['basic',[3,0,1]],['normal',[3,0,1,2]],['adv',[3,0,1,2]]]){fresh('friend');D({type:'cfgPreset',mode:p});const ls=lobbySum(),h=slInfo(),shown=STAGES.filter(k=>h.includes('<b>'+sn(k)+'</b>'));
+ ok(p+' 等候室顯示的難度跟實際出的一樣',JSON.stringify(shown)===JSON.stringify(STAGES.filter(k=>S.cfg.st[k].on&&ls.st[STAGES.indexOf(k)]>0))&&ex.every(k=>shown.includes(k))&&(p!=='basic'||!shown.includes(2)),shown.map(sn));
+ ok(p+' 每關題數對得上',STAGES.every(k=>!S.cfg.st[k].on||h.includes('<b>'+sn(k)+'</b><span>×'+Math.min(S.cfg.st[k].count,cfgAvail(k))+'</span>')))}}
