@@ -107,7 +107,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 {toPick('friend',3);['gam','hunter','doc'].forEach((j,i)=>D({type:'jobPick',team:i,mode:j}));D({type:'jobGo'});S.teams[0].jobN=1;S.teams[1].jobN=2;
  S.fieldsOn=true;S.fieldOf=[null,'jobc',null,null];S.fRev=[true,false,false,false];enterField(1,'end');ok('職訓局按鈕寫重選職業',fGoLab()==='🎭 重選職業 ▶');S.ack=ackNeed().slice();D({type:'fieldGo'});ok('翻開職訓局：大家重選',S.phase==='jobPick'&&S.jpick.re);
  const P=pview(S.teams[0].pa);ok('手機：多一個「不換」，現在的職業變灰',P.includes('data-mode="keep"')&&P.includes('現在的職業'));
- ok('不能選同一個',D({type:'jobPick',team:0,mode:'gam'})===false||S.jpick.sel[0]==null);D({type:'jobPick',team:0,mode:'keep'});D({type:'jobPick',team:1,mode:'robber'});tick(31000);
+ ok('不能選同一個',D({type:'jobPick',team:0,mode:'gam'})===false||S.jpick.sel[0]==null);D({type:'jobPick',team:0,mode:'keep'});D({type:'jobPick',team:1,mode:'robber'});tick(31000);ok('職訓局 30 秒還沒到（12-30 改 60 秒）',S.phase==='jobPick');tick(30000);
  ok('不換：次數 +1（12-25）',S.teams[0].job==='gam'&&S.teams[0].jobN===2);ok('換新的：次數重算',S.teams[1].job==='robber'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
  ok('紀錄寫重選',S.log.some(e=>e.k==='jobs'&&e.d.re));D({type:'jobGo'});ok('下一步回到場地之後的流程',S.phase==='stageEnd'||S.phase==='stageIntro',S.phase)}
 // 14 手機排名：職業欄只放圖示＋ⓘ 說明；房主玩家框不顯示職業

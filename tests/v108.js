@@ -566,9 +566,18 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
   const ph=S.phase;global.innerWidth=390;let h=hview();ok(m+' 房主手機宣誓：上面一條＋大字框',ph==='oath'&&h.includes('sstrip')&&h.includes('oath phone')&&!h.includes('<h1 class="title">'),ph);
   global.innerWidth=1280;h=hview();ok(m+' 房主電腦宣誓照舊',h.includes('<h1 class="title">')&&!h.includes('oath phone'));delete global.innerWidth}}
 // 73 12-30：出卡 20 秒、開局選職業 60 秒、職訓局重選照舊 30 秒；解碼 App 有自己的版本號
-{ok('出卡時間 20 秒',CARD_MS===20000);ok('選職業 60 秒、職訓局 30 秒',JOB_MS===60000&&JOB_RE_MS===30000);
- S.teams=S.teams||[];jobPickStart(false,'map');ok('開局選職業倒數 60 秒',S.wleft===60000);jobPickStart(true,'field');ok('職訓局重選倒數 30 秒',S.wleft===30000);
+{ok('出卡時間 20 秒',CARD_MS===20000);ok('選職業 60 秒、職訓局 60 秒（分開設）',JOB_MS===60000&&JOB_RE_MS===60000&&SRC.includes('JOB_MS=60000,JOB_RE_MS=60000'));
+ S.teams=S.teams||[];jobPickStart(false,'map');ok('開局選職業倒數 60 秒',S.wleft===60000);jobPickStart(true,'field');ok('職訓局重選倒數 60 秒',S.wleft===60000);
  ok('規則頁寫 20 秒（中法）',I18N.zh.rF2d.startsWith('20 秒')&&I18N.zh.rF2d_S.startsWith('20 秒')&&I18N.fr.rF2d.startsWith('En 20 s')&&I18N.fr.rF2d_S.startsWith('En 20 s'));
  const DEC=(()=>{const P=require('path'),F=require('fs');for(const d of [P.join(__dirname,'..','..'),P.join(__dirname,'..'),process.cwd(),P.join(process.cwd(),'..')]){const f=P.join(d,'mpp_stats_decoder.html');if(F.existsSync(f))return F.readFileSync(f,'utf8')}return ''})();
  const dv=(DEC.match(/const DEC_VER='(d_\d+)'/)||[])[1];ok('解碼 App 有版本號、清單最後一筆就是它',!!dv&&DEC.includes(`["${dv}","`)&&DEC.lastIndexOf(`["${dv}","`)>DEC.lastIndexOf('["d_1","'),dv);
  ok('解碼 App 版本清單有遊戲目前版本',DEC.includes(`["${APP_VER}",`))}
+// 74 12-30：手機職業介紹顯示其他人的職業小卡；選職業、職業介紹寫「共 n 次」，用卡的地方寫「剩 n 次」
+{for(const [m,n] of [['solo',8],['friend',4]]){toPick(m,n);S.jpick.sel=S.jpick.sel.map((v,i)=>JOB_KEYS[i%7]);D({type:'jobEnd'});
+  ok(m+' 到職業介紹',S.phase==='jobIntro',S.phase);const pid=S.teams[0].pa,h=pview(pid),cards=(h.match(/class="pcard"/g)||[]).length;
+  ok(m+' 手機：自己＋其他人全部小卡',cards===S.teams.length&&h.includes(L(S.solo?'jobOthers':'jobOthersT'))&&h.includes('deckgrid jobgrid'),cards);
+  ok(m+' 手機：其他人的名字都有',S.teams.every((t,i)=>i===0||h.includes(esc(tn(i)))));
+  ok(m+' 手機、房主寫共 n 次不寫剩',h.includes('共 ')&&!h.includes('剩 ')&&hview().includes('共 ')&&!hview().includes('剩 '))}
+ toPick('solo',4);let h=pview(S.teams[0].pa);ok('選職業寫共 n 次',h.includes('共 ')&&!h.includes('剩 '));
+ ok('用卡的地方寫剩 n 次',cardFace('job',0).includes('剩 ')||!JOBS[S.teams[0].job]);S.teams[0].job='gam';S.teams[0].jobN=2;ok('手牌職業卡：剩 2 次',cardFace('job',0).includes('剩 2 次'));
+ ok('共 n 次中法都有',I18N.zh.jobTot&&I18N.fr.jobTot&&I18N.zh.jobOthers&&I18N.fr.jobOthers&&I18N.zh.jobOthersT&&I18N.fr.jobOthersT)}
