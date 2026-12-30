@@ -587,3 +587,17 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('計分用這題開始時的分數',SRC.includes('Math.min(...s0)'));ok('規則頁結算順序改寫',zh.rOrd2d.includes('這題開始時')&&fr.rOrd2d.includes('début de la question'));
  ok('占卜師說明可以和其他卡片一起用（中法）',zh.jobd_seer.includes('可以和其他卡片一起用')&&fr.jobd_seer.includes('autres cartes')&&zh.rJobHow.includes('可以和其他卡片一起用')&&zh.rJobHow_S.includes('可以和其他卡片一起用'));
  toQ('solo',6,0,[]);S.phase='jobIntro';const h=pview(S.teams[0].pa),hh=hview();ok('職業介紹卡片一樣高（手機、房主）',h.includes('grid-auto-rows:1fr')&&hh.includes('grid-auto-rows:1fr'))}
+// §76 我的玩法音樂：🎤 錄音、📚 我存過的音樂（同一首只存一份）、新玩法帶入最近修改的玩法的音樂（12-30）
+{fresh('friend');D({type:'custNew',mode:'normal',v:'friend'});const ci=S.cfg.cust;mlibSave({v:1,a:[{id:'mA',nm:'生日快樂.mp3',sz:100,t:1},{id:'mB',nm:'拍手.m4a',sz:200,t:2}]});
+ musSetSlot(ci,'ok','mA','生日快樂.mp3');ui.wzSub='mus_ok';let h=hview();ok('音樂頁有錄音、選新的一首、我存過的音樂、整理',has(h,'data-act="musRec"')&&has(h,zh.musPickNew)&&has(h,zh.musLib)&&has(h,'data-mode="muslib"'));
+ ok('目前那首寫 ✓ 目前，別首可以用這首',has(h,'✓ '+zh.musCur)&&has(h,'data-act="musUse" data-mode="ok" data-pid="mB"'));
+ handleLocal({type:'musUse',mode:'ok',pid:'mB'});ok('點用這首就換',musOf(modeStore().c[ci],'ok').id==='mB');
+ handleLocal({type:'musOff',mode:'ok'});ok('不放音樂：檔案還在清單',!musOf(modeStore().c[ci],'ok')&&mlib().a.length===2);
+ musSetSlot(ci,'no','mB','拍手.m4a');D({type:'custNew',mode:'normal',v:'friend'});const c2=S.cfg.cust;ok('新玩法帶入最近修改的玩法的音樂',c2!==ci&&musOf(modeStore().c[c2],'no')&&musOf(modeStore().c[c2],'no').id==='mB');
+ ok('同一首兩個玩法用，只存一份',mlib().a.filter(e=>e.id==='mB').length===1&&mlibUsed('mB')===2);
+ ui.wzSub='muslib';h=hview();ok('整理頁寫幾個玩法在用',has(h,zh.musInUse.replace('{n}','2')));
+ handleLocal({type:'musLibDelAsk',pid:'mB'});ok('刪除先跳確認框、寫有幾個玩法在用',ui.ask&&ui.ask.msg.includes(zh.musDelUsed.replace('{n}','2')));ui.ask=null;
+ handleLocal({type:'musLibDel',pid:'mB',__ok:true});ok('刪掉後清單和玩法都沒有這首',!mlib().a.some(e=>e.id==='mB')&&!musOf(modeStore().c[c2],'no')&&!musOf(modeStore().c[ci],'no'));
+ ok('刪玩法不刪音樂（程式不再呼叫 musDel）',!/case'custDel':if\(a\.__ok\)\{\{const sl/.test(SRC));
+ ok('錄音最多 10 秒、離開頁面不存',REC_MS===10000&&SRC.includes("recMR&&!document.querySelector('[data-act=\"musRecStop\"]'))recStop(true)"));
+ ok('錄音和音樂庫字串中法都有',['musPickNew','musRec','musRecing','musRecStop','musRecNm','musLib','musUse','musLibNone','musLibMng','musDelBtn','musInUse','musDelQ','musDelUsed','musMicNo','musRecNo'].every(k=>zh[k]&&fr[k]));ui.wzSub=null}
