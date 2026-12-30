@@ -607,3 +607,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 {for(const [p,ex] of [['basic',[3,0,1]],['normal',[3,0,1,2]],['adv',[3,0,1,2]]]){fresh('friend');D({type:'cfgPreset',mode:p});const ls=lobbySum(),h=slInfo(),shown=STAGES.filter(k=>h.includes('<b>'+sn(k)+'</b>'));
  ok(p+' 等候室顯示的難度跟實際出的一樣',JSON.stringify(shown)===JSON.stringify(STAGES.filter(k=>S.cfg.st[k].on&&ls.st[STAGES.indexOf(k)]>0))&&ex.every(k=>shown.includes(k))&&(p!=='basic'||!shown.includes(2)),shown.map(sn));
  ok(p+' 每關題數對得上',STAGES.every(k=>!S.cfg.st[k].on||h.includes('<b>'+sn(k)+'</b><span>×'+Math.min(S.cfg.st[k].count,cfgAvail(k))+'</span>')))}}
+// §79 翻牌只轉一次：等待中用正的延遲（原本寫成 --500ms 被忽略，先翻一次、重畫又翻一次）；電腦上手牌滾輪、拖曳；重畫保留手牌位置（12-30）
+{for(const k in flipT)delete flipT[k];const h1=flipFace('kk','plus',null,0);ok('還沒輪到的牌：延遲是正的、不會寫成 --',/animation-delay:(4\d\d|500)ms/.test(h1)&&!h1.includes('animation-delay:--'),h1.match(/animation-delay:[^;"]*/)[0]);
+ flipT.kk=Date.now()-300;ok('翻到一半重畫：延遲是負的（接著播）',/animation-delay:-3\d\dms/.test(flipFace('kk','plus',null,0)));
+ ok('手牌滾輪、拖曳、拖過不算點、重畫保留位置',SRC.includes("document.addEventListener('wheel',e=>{const h=e.target&&e.target.closest&&e.target.closest('.hand')")&&SRC.includes('hDragged&&Date.now()-hDragged<400')&&SRC.includes('hSL=hOld.map(h=>h.scrollLeft)')&&SRC.includes('if(hSL[i])h.scrollLeft=hSL[i]'))}

@@ -2909,7 +2909,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_82';let verBad=false;
+const APP_VER='0.1_83';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3406,10 +3406,18 @@ function restoreInputs(K){try{for(const x of K){const el=app.querySelector(x.q);
 let ptrDown=0,renderLater=false;
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-act],button,select,input,textarea,label')&&!e.target.closest('.jord'))ptrDown=Date.now()},true);
 const ptrUp=()=>{if(!ptrDown)return;ptrDown=0;if(renderLater){renderLater=false;setTimeout(render,0)}};
+/* 🃏 電腦上左右看手牌（12-30）：手牌捲軸藏起來了，沒有觸控時滑鼠滾輪改成左右捲，也可以按住拖曳；拖過就不算點牌 */
+let hDrag=null,hDragged=0;
+document.addEventListener('wheel',e=>{const h=e.target&&e.target.closest&&e.target.closest('.hand');if(!h||h.scrollWidth<=h.clientWidth+2||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const L0=h.scrollLeft;h.scrollLeft+=e.deltaY;if(h.scrollLeft!==L0)e.preventDefault()},{passive:false});
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const h=e.target&&e.target.closest&&e.target.closest('.hand');if(!h||h.scrollWidth<=h.clientWidth+2)return;hDrag={h,x:e.clientX,l:h.scrollLeft,on:false};hDragged=0},true);
+document.addEventListener('pointermove',e=>{if(!hDrag)return;const dx=e.clientX-hDrag.x;if(!hDrag.on&&Math.abs(dx)>6){hDrag.on=true;hDrag.h.style.scrollSnapType='none'}if(hDrag.on)hDrag.h.scrollLeft=hDrag.l-dx},true);
+document.addEventListener('pointerup',()=>{if(!hDrag)return;if(hDrag.on){hDragged=Date.now();hDrag.h.style.scrollSnapType=''}hDrag=null},true);
+document.addEventListener('click',e=>{if(hDragged&&Date.now()-hDragged<400){hDragged=0;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('pointerup',()=>{const d=ptrDown;setTimeout(()=>{if(ptrDown===d)ptrUp()},250)},true);document.addEventListener('pointercancel',ptrUp,true);
 function render(){if(ptrDown&&Date.now()-ptrDown<600&&!LR){renderLater=true;clearTimeout(render._t);render._t=setTimeout(()=>{if(renderLater){ptrDown=0;renderLater=false;render()}},620);return}const K=LR?[]:snapInputs();pzFlush();pzView(render0);try{fxGateDom()}catch(e){}if(!LR){restoreInputs(K);try{musCheck()}catch(e){}try{ordFlipRun()}catch(e){}}}
 function render0(){
  if(LR)return;
+ const hOld=[...document.querySelectorAll('.hand')],hSL=hOld.map(h=>h.scrollLeft),hDi=hDrag?hOld.indexOf(hDrag.h):-1;/* 手牌捲到哪裡：重畫後還原，不跳回第一張（12-30） */
  if(S&&S.phase!==lastPhase&&ui.sheet!=='more')ui.sheet=null;
  if(role==='host'&&asPlayer&&S&&(S.phase==='config'||(specMode&&S.phase==='lobby'))){asPlayer=false;botView=null;myPid=hostPid();specMode=false}
  if(S&&S.phase!==lastPhase){lastPhase=S.phase;lastPhaseAt=Date.now()}
@@ -3421,6 +3429,7 @@ function render0(){
  else role==='host'?renderStage(false):renderClient();
  try{awayBarDom()}catch(e){}
  updateTimer();renderTestBar();stillSheets(app);cjkWrap(app);toPrivScroll();
+ {const hn=[...document.querySelectorAll('.hand')];hn.forEach((h,i)=>{if(hSL[i])h.scrollLeft=hSL[i]});if(hDrag&&hDi>=0&&hn[hDi]){hDrag.h=hn[hDi];if(hDrag.on)hn[hDi].style.scrollSnapType='none'}}
  try{const mp=myPid,k=S?[S.phase,S.stage,S.qNum,S.jready?1:0,(S.done2||[]).includes(mp)?1:0,(S.written||[]).includes(mp)?1:0,S.jShown?1:0,S.solo?S.judge:0,asPlayer?mp:''].join('|'):'';
   if(k!==lastScreenKey){const first=lastScreenKey==null;lastScreenKey=k;if(!first&&(role==='client'||asPlayer)&&typeof window.scrollTo==='function')window.scrollTo(0,0)}}catch(e){}
  /* 要玩家按的選項不能藏在畫面外：正在判的那一列跑到畫面外就自動捲過去 */
@@ -4472,8 +4481,8 @@ const fFace=(c,j,ti)=>c==='job'?jobFace(j,ti):cardFace(c);
 /* 翻牌動畫：每張牌翻開時統一 1 秒（房主、手機都一樣）；重畫畫面時接著播，不從頭來 */
 const flipT={};
 function flipFace(k,c,j,ti){const now=Date.now();if(!flipT[k])flipT[k]=now+500/* 先等下一張移到中間 */;const el=now-flipT[k];if(el>=1000)return `<div class="pcard">${fFace(c,j,ti)}</div>`;if(!flipT['r'+k]){flipT['r'+k]=1;setTimeout(render,flipT[k]+1020-now)}
- /* 跟抽題目一樣的翻法：卡背和正面背對背，整張轉 180 度 */
- return `<div class="cflipbox"><div class="cflip-in" style="animation-delay:-${el}ms"><div class="cbk"><div class="pcard cback">${LOGO(72)}</div></div><div class="cfr"><div class="pcard">${fFace(c,j,ti)}</div></div></div></div>`}
+ /* 跟抽題目一樣的翻法：卡背和正面背對背，整張轉 180 度。animation-delay 用 -el：還沒輪到時是正的（先等），翻到一半重畫是負的（接著播）；12-30 修：原本寫「-${el}」，等待中變成「--500ms」被瀏覽器忽略，牌先翻一次、0.5 秒後重畫又翻一次 */
+ return `<div class="cflipbox"><div class="cflip-in" style="animation-delay:${-el}ms"><div class="cbk"><div class="pcard cback">${LOGO(72)}</div></div><div class="cfr"><div class="pcard">${fFace(c,j,ti)}</div></div></div></div>`}
 const revKey=(x,i)=>[S.gid,S.qSeq,S.rev.kind,i].join('|');
 /* 手機（和手機大小的房主畫面）：一次只看一張，正在翻的放大在中間，左右是前一張、下一張（小卡只寫圖示和名稱） */
 let carK=null,carAt=0;

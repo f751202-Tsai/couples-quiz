@@ -26,7 +26,7 @@ def run(b,mode):
         cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});pg.wait_for_timeout(hold)
         cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     taps=0;lost=[];dbl=[];dblN=0;prev=None;seenAt=0;t=0
-    while t<240000:
+    while t<480000:  # 模擬 480 秒（12-30 加了職業、場地後一場變長，240 秒跑不完）
         if pg.evaluate("()=>!S||S.phase==='final'"):break  # 到結算就停（結算頁的按鈕會離開遊戲）
         bt=pg.evaluate(BTN)
         if not bt or bt['dis'] or not bt['top'] or bt['act'] in ('goHome','reset','leaveRoom','again','newGame'):pg.wait_for_timeout(60);t+=60;prev=None;continue
