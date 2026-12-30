@@ -116,6 +116,14 @@ Bug that slipped through (12-30): in a room that had not started, 「⋯ 更多�
 - Break it once on purpose (or run it on the previous version) to see it fail.
 - Openers inside openers count: test 2 levels deep (e.g. 更多 → 規則 → a card's ⓘ).
 
+## 2m. The first tap must always work
+Bug that came back (12-30): the pink 「下一步／送出」 buttons sometimes needed two taps. Cause: the anti-double-click guard dropped any `.ctrl` click within 0.7 s of the previous one when the screen had changed. When the next screen appears at once, a player who knows the game taps 「下一步」 about 0.5 s later, and that real tap was swallowed.
+- An anti-double-click guard may only drop a tap that lands on a NEW screen less than 0.4 s after that screen appeared (no human reads and taps that fast). Never measure the time from the previous tap.
+- Never re-render between finger down and the click being handled: renders wait until the click handler runs (or 0.25 s after release with no click, 0.6 s at most). Do not move that release back to `setTimeout(…,0)` after pointerup.
+- A button disabled during an animation must look disabled (grey, 「動畫播放中…」). Never ignore a click on a button that looks normal.
+- When you change buttons, rendering, the guard, the animation gate, or add a step that follows another quickly, run tests/taps.py (in tests: `HTML=../index_9.html python taps.py`). On a phone with touch it plays one 各自為營 and one 組隊 game as the host, taps each pink button 0.42–0.8 s after it appears, and does a real double tap every 4th tap. Every tap must do something (game moves on, confirm box, toast), and a double tap must move only one step. 0 problems is required.
+- Run it on the previous version as well, to see it catch the bug.
+
 ## 2i. Mode / preset contents
 - A preset contains exactly what the user said, nothing more (🎲 桌遊 = ordinary cards only; advanced cards (搶奪卡, 炸彈卡) only in 🎉 派對; card counts come from the fixed deck table in DESIGN_RULES.md, not from a formula). Write the exact mapping in DESIGN_RULES.md; if a card or option's place is not stated, ask instead of choosing.
 
@@ -252,5 +260,6 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - Also check this skill and DESIGN_RULES.md against each other and against the code before sending. If two rules conflict, ask the user which one to keep, then delete or rewrite the losing rule — never leave an outdated rule next to the new one.
 - New classes / colours / font sizes / strings added (expect 0 or very few), each with a reason.
 - tests/opens.py result (number of buttons clicked, problems; must be 0).
+- tests/taps.py result when buttons, rendering, the anti-double-click guard or the animation gate changed (taps, double taps, problems; must be 0).
 - Before/after screenshots of each affected screen. Actually look at them and fix issues before sending.
 - Then the usual: tests, undo tests, Vercel re-upload + refresh reminder.

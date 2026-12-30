@@ -557,3 +557,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 {ok('首頁 logo 會動、其他不動',LOGO(100,1).includes('lgan-p')&&!LOGO(40).includes('lgan')&&LOGO(40).includes('<polyline'));
  fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});ui.morePage=true;ui.rules=true;let h=moreOv();ok('更多＋規則一起畫',h.includes('data-act="rulesClose"')||h.includes('rulesClose'));ui.rules=false;ui.shareInfo=true;h=moreOv();ok('更多＋分享說明一起畫',h.includes('shareInfoClose'));ui.shareInfo=false;ui.morePage=false;
  const src=renderStage.toString()+renderClient.toString();ok('提早 return 的畫法都用 moreOv',!/moreFullHTML\(\)\+profModal/.test(src)&&(src.match(/moreOv\(\)/g)||[]).length>=2)}
+// 72 12-30：醫生動畫痊癒提早到 1.6 秒（多停 0.5 秒）；防連點只擋新畫面出現 0.4 秒內；房主手機宣誓跟玩家手機一樣
+{ok('醫生：痊癒 1.6 秒出現、−1 碎掉 1.45 秒',SRC.includes('.dcok{color:#3ddc84;font-size:clamp(22px,3.8vw,34px);font-weight:900;opacity:0;animation:pop2 .4s 1.6s both}')&&SRC.includes('(1.45+k*.02)')&&SRC.includes('animation:dcL .7s'));
+ ok('醫生：前段沒有超過 1.6 秒的舊時間',!/dcsy\{[^}]*1\.95s/.test(SRC)&&!/dcshot\{[^}]*2\.05s/.test(SRC)&&!SRC.includes('setTimeout(()=>beep(300,.08),T(1950))'));
+ ok('防連點只擋新畫面出現 0.4 秒內',SRC.includes('now-lastCtrlAt<700&&lastPhaseAt>=lastCtrlAt&&now-lastPhaseAt<400'));
+ ok('放開後不是馬上重畫（等點擊）',!SRC.includes("addEventListener('pointerup',()=>setTimeout(ptrUp,0)")&&SRC.includes('ptrUp();/* 點擊已經收到'));
+ for(const m of ['solo','friend']){fresh(m);if(m==='solo')D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<(m==='solo'?4:4);i++)addBot();D({type:'start'});bots=[];if(S.phase==='intro')D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({type:'oath'});
+  const ph=S.phase;global.innerWidth=390;let h=hview();ok(m+' 房主手機宣誓：上面一條＋大字框',ph==='oath'&&h.includes('sstrip')&&h.includes('oath phone')&&!h.includes('<h1 class="title">'),ph);
+  global.innerWidth=1280;h=hview();ok(m+' 房主電腦宣誓照舊',h.includes('<h1 class="title">')&&!h.includes('oath phone'));delete global.innerWidth}}
