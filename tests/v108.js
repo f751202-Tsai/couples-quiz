@@ -565,3 +565,10 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  for(const m of ['solo','friend']){fresh(m);if(m==='solo')D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<(m==='solo'?4:4);i++)addBot();D({type:'start'});bots=[];if(S.phase==='intro')D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({type:'oath'});
   const ph=S.phase;global.innerWidth=390;let h=hview();ok(m+' 房主手機宣誓：上面一條＋大字框',ph==='oath'&&h.includes('sstrip')&&h.includes('oath phone')&&!h.includes('<h1 class="title">'),ph);
   global.innerWidth=1280;h=hview();ok(m+' 房主電腦宣誓照舊',h.includes('<h1 class="title">')&&!h.includes('oath phone'));delete global.innerWidth}}
+// 73 12-30：出卡 20 秒、開局選職業 60 秒、職訓局重選照舊 30 秒；解碼 App 有自己的版本號
+{ok('出卡時間 20 秒',CARD_MS===20000);ok('選職業 60 秒、職訓局 30 秒',JOB_MS===60000&&JOB_RE_MS===30000);
+ S.teams=S.teams||[];jobPickStart(false,'map');ok('開局選職業倒數 60 秒',S.wleft===60000);jobPickStart(true,'field');ok('職訓局重選倒數 30 秒',S.wleft===30000);
+ ok('規則頁寫 20 秒（中法）',I18N.zh.rF2d.startsWith('20 秒')&&I18N.zh.rF2d_S.startsWith('20 秒')&&I18N.fr.rF2d.startsWith('En 20 s')&&I18N.fr.rF2d_S.startsWith('En 20 s'));
+ const DEC=(()=>{const P=require('path'),F=require('fs');for(const d of [P.join(__dirname,'..','..'),P.join(__dirname,'..'),process.cwd(),P.join(process.cwd(),'..')]){const f=P.join(d,'mpp_stats_decoder.html');if(F.existsSync(f))return F.readFileSync(f,'utf8')}return ''})();
+ const dv=(DEC.match(/const DEC_VER='(d_\d+)'/)||[])[1];ok('解碼 App 有版本號、清單最後一筆就是它',!!dv&&DEC.includes(`["${dv}","`)&&DEC.lastIndexOf(`["${dv}","`)>DEC.lastIndexOf('["d_1","'),dv);
+ ok('解碼 App 版本清單有遊戲目前版本',DEC.includes(`["${APP_VER}",`))}

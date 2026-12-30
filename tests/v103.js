@@ -31,7 +31,7 @@ const zh=I18N.zh,fr=I18N.fr;
  ok('隊友手機看得到選了賭徒',pview(S.teams[0].pb).includes('已選：🎲 賭徒'));
  ok('別隊看不到選了什麼',stateFor(S.teams[1].pa).jpick.sel[0]==='x'&&stateFor(S.teams[0].pb).jpick.sel[0]==='gam');
  D({type:'jobPick',team:1,mode:'doc'});ok('還沒全選：不公布',S.phase==='jobPick');
- tick(31000);ok('30 秒到：一起公布，沒選的隨機',S.phase==='jobIntro'&&S.teams.every(t=>JOBS[t.job])&&S.teams[0].job==='gam'&&S.teams[1].job==='doc',S.teams.map(t=>t.job));
+ tick(31000);ok('開局 30 秒還沒到（12-30 改 60 秒）',S.phase==='jobPick');tick(30000);ok('60 秒到：一起公布，沒選的隨機',S.phase==='jobIntro'&&S.teams.every(t=>JOBS[t.job])&&S.teams[0].job==='gam'&&S.teams[1].job==='doc',S.teams.map(t=>t.job));
  ok('次數照職業',S.teams.every(t=>t.jobN===JOBS[t.job].n));ok('紀錄寫職業（隨機的有標）',S.log.some(e=>e.k==='jobs'&&e.d.l[2][2]===1));
  const I=hview();ok('職業介紹：標題＋每隊名稱＋職業小卡（固定 126px 的 deckgrid）',I.includes('🎭 職業介紹')&&(I.match(/jobpin/g)||[]).length===3&&I.includes('class="deckgrid"'));
  ok('手機：你們的職業',pview(S.teams[0].pa).includes('你們的職業'));
@@ -148,7 +148,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const U=(lab,act)=>{const a=snap();act();const b=snap();D({type:'undo'});const c=snap();ok('上一步：'+lab,b!==a&&c===a,b===a?'按了沒變化':c===a?'':{before:a,after:c})};
  toPick('friend',3);D({type:'jobPick',team:0,mode:'robber'});D({type:'undo'});ok('選職業畫面按上一步：回到上一個畫面（抽牌），選的清掉（選職業本來就能改，不記上一步）',S.phase==='map'&&!S.jpick,S.phase);
  toPick('friend',3);D({type:'jobPick',team:0,mode:'robber'});D({type:'jobPick',team:1,mode:'hunter'});
- U('時間到公布（沒選的隨機）',()=>{tick(31000)});
+ U('時間到公布（沒選的隨機）',()=>{tick(61000)});
  D({type:'jobPick',team:2,mode:'pol'});if(S.phase==='jobPick')D({type:'jobEnd'});
  U('職業介紹按下一步',()=>D({type:'jobGo'}));
  D({type:'jobGo'});S.order[0]=1;S.stage=1;if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true});
