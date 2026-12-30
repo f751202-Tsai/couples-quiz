@@ -75,7 +75,7 @@ if __name__=='__main__':
     sel=sys.argv[1:] and [combos[int(x)] for x in sys.argv[1].split(',')] or combos
     bad=0
     with sync_playwright() as p:
-        b=p.chromium.launch(args=['--no-sandbox'])
+        b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for k,(m,pr,n) in enumerate(sel):
             for seed in [1,2]:
                 ph,q,st,er,sec,jn=run(b,m,pr,n,seed)

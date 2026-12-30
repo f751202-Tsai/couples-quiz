@@ -20,7 +20,7 @@ def chk(pg,name):
     d=pg.evaluate(JS);print(name,'OK' if not d else d)
     if not pg.evaluate("()=>!!window.__mk"):print('   ⚠️ 檢查途中頁面重新載入了：',name)
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for f in ['school','yue','qc']:
       for mode in ['solo','friend']:
         pg=new(b);pg.evaluate(SET,{'mode':mode,'nb':4,'f':f});toQ(pg);pg.wait_for_timeout(4200);pg.evaluate("()=>{S.anim=null;render()}")

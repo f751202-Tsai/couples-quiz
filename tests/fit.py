@@ -10,7 +10,7 @@ res=[]
 MEAS="""()=>{const f=document.querySelector('.foot');const ft=f?f.getBoundingClientRect().top:innerHeight;const over=document.scrollingElement.scrollHeight-innerHeight;
  const hid=[...document.querySelectorAll('.waitbox,.abar button,.anspanel,.wchips')].filter(e=>!e.closest('.foot')&&e.getBoundingClientRect().bottom>ft+2).map(e=>e.className.split(' ')[0]);return [over,[...new Set(hid)]]}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for n in [4,8]:
         for st,stn in [(3,'簡單'),(0,'普通'),(1,'困難')]:
             for ph,shown in [('pre',0),('answering',0),('reveal',0),('reveal',1),('post',1)]:

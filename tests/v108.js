@@ -611,3 +611,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 {for(const k in flipT)delete flipT[k];const h1=flipFace('kk','plus',null,0);ok('還沒輪到的牌：延遲是正的、不會寫成 --',/animation-delay:(4\d\d|500)ms/.test(h1)&&!h1.includes('animation-delay:--'),h1.match(/animation-delay:[^;"]*/)[0]);
  flipT.kk=Date.now()-300;ok('翻到一半重畫：延遲是負的（接著播）',/animation-delay:-3\d\dms/.test(flipFace('kk','plus',null,0)));
  ok('手牌滾輪、拖曳、拖過不算點、重畫保留位置',SRC.includes("document.addEventListener('wheel',e=>{const h=e.target&&e.target.closest&&e.target.closest('.hand')")&&SRC.includes('hDragged&&Date.now()-hDragged<400')&&SRC.includes('hSL=hOld.map(h=>h.scrollLeft)')&&SRC.includes('if(hSL[i])h.scrollLeft=hSL[i]'))}
+// §80 立體 emoji（12-31）：畫面寫好後換成 emo/ 的圖；說好用字的不換；圖片載不到換回字；更多頁有授權說明
+{const L=EMO_LIST.split(' ');ok('emoji 清單沒有說好用字的符號',!['☑','✖','↩','↔','♂','♀'].some(c=>L.includes(c)));
+ ok('有跑步女生這種組合字（要整個換）',L.includes('🏃\u200D♀'));
+ ok('cjkWrap 第一步換圖、比賽動畫和測試列也換',SRC.includes('function cjkWrap(root){emoImg(root);')&&SRC.includes("</svg></div>`;emoImg($('#fx'));")&&SRC.includes('el.innerHTML=tb;el._h=tb;emoImg(el)}'));
+ ok('下拉選單、輸入框、svg 不換',SRC.includes("/^(TEXTAREA|INPUT|SCRIPT|STYLE|OPTION|SELECT|TITLE)$/.test(p.tagName)||p.closest('svg,[contenteditable]'))return NodeFilter.FILTER_REJECT;emoRe.lastIndex=0"));
+ ok('圖片載不到換回原本的字',SRC.includes("t.classList.contains('emo'))try{t.replaceWith(document.createTextNode(t.alt))"));
+ ok('沒有真的網頁時不會出錯',(()=>{try{emoImg({});return true}catch(e){return false}})());
+ ok('更多頁有授權說明',verHTML().includes(L('emoCredit')))}

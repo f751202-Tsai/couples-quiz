@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 probs=[]
 M="""()=>[...document.querySelectorAll('.morelist')].map(l=>[...l.querySelectorAll(':scope>.mrow')].map(r=>Math.round(r.getBoundingClientRect().height))).filter(a=>a.length>1&&Math.max(...a)-Math.min(...a)>2)"""
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for w,h in [(1280,800),(390,760)]:
         pg=b.new_page(viewport={'width':w,'height':h})
         pg.route("**/*",lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())

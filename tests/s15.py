@@ -9,7 +9,7 @@ O=str(OUT)+'/';import os;os.makedirs(O,exist_ok=True);errs=[]
 BASE="""(o)=>{myName='我';role='host';S=newState();S.phase='config';dispatch({type:'cfgMode',mode:o.mode||'solo'});dispatch({type:'modeUse',mode:'adv'});if(o.mode&&o.mode!=='solo')dispatch({type:'cfgTeams',v:o.n||3});else dispatch({type:'cfgSoloN',v:o.n||4});dispatch({type:'cfgDone'});handleLocal({type:'playMe'});if((o.mode||'solo')==='solo')handleLocal({type:'joinSoloBtn'});else dispatch({type:'joinSlot',team:0,slot:'a',name:'我'});for(let i=0;i<(o.bots||((o.n||4)-1));i++)addBot();bots=[];dispatch({type:'start'});
  S.anim=null;S.stage=o.st||0;S.q=0;S.qNum=1;S.si=0;S.order=[S.stage,1,2,3];S.teams.forEach(t=>{t.hand=[];t.score=3});if(S.solo){S.jorder=S.teams.map((_,i)=>i);S.jpos=0;S.judge=o.j==null?1:o.j}S.win=null;S.rev=null;S.fieldsOn=true;S.fieldOf=[o.f||null,null,null,null];S.fRev=[true,true,true,true];S.phase='pre';asPlayer=!!o.ap;myPid=hostPid();render()}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     def pg_(w,h):
         pg=b.new_page(viewport={'width':w,'height':h});pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.route("**/*",lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())

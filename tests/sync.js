@@ -55,5 +55,13 @@ cmpTable('職業',decGet('JOBS'),JOBS,k=>I18N.zh['job_'+k]);
 {const bad=Object.keys(CARDS).filter(k=>!CARDS[k].fr||!CARDS[k].fr.n||!CARDS[k].fr.d);ok('每張卡片都有法文',!bad.length,bad)}
 {const bad=Object.keys(FIELDS).filter(k=>!FIELDS[k].fr||!FIELDS[k].fr.n||!FIELDS[k].fr.d);ok('每個場地都有法文',!bad.length,bad)}
 
+/* 六、立體 emoji 圖：清單裡每個都有圖檔、遊戲裡用到的 emoji 都在清單（說好用字的除外） */
+{const dir=find('emo');const L=EMO_LIST.split(' ');const fn=k=>[...k].map(c=>c.codePointAt(0).toString(16)).join('-')+'.webp';
+ ok('emo 資料夾在',!!dir);const miss=dir?L.filter(k=>!F.existsSync(P.join(dir,fn(k)))):L;ok('每個 emoji 都有圖檔',!miss.length,miss);
+ ok('emo 資料夾有授權檔 LICENSE',!!dir&&F.existsSync(P.join(dir,'LICENSE')));
+ const TXT=new Set(['☑','✖','↩','↔','♂','♀','✓','✕','☐','⇄','→','←','↑','↓','▶','◀','©','®','™','‼','⁉','ℹ','↕','↗','↘','↙','↖','↪','⤴','⤵','▪','▫','◻','◼','◽','◾','♠','♣','♥','♦','〰','〽','㊗','㊙','*','#']);
+ const js=(SRC.match(/<script>([\s\S]*)<\/script>/)||[,''])[1].replace(/const EMO_LIST='[^']*'/,'');const re=/\p{Extended_Pictographic}(\uFE0F?\u200D\p{Extended_Pictographic})*/gu;
+ const used=new Set();for(const m of js.matchAll(re)){const k=m[0].replace(/\uFE0F/g,'');if(!TXT.has(k))used.add(k)}
+ const notIn=[...used].filter(k=>!L.includes(k));if(notIn.length)note('遊戲程式裡有、但沒換成圖的 emoji（新加的要放圖、加進 EMO_LIST；只在分享文字等地方用的可以不管）',notIn.join(' '))}
 /* 五、上架用的 index.html（只提醒：push 前才複製） */
 {const a=rd('index.html'),b=rd('index_9.html');if(a!==b)note('index.html 跟 index_9.html 不一樣：push 前要先複製')}

@@ -50,7 +50,7 @@ def run(b,mode):
     end=pg.evaluate("()=>S?S.phase:'(沒有遊戲)'");c.close()
     return taps,lost,dbl,dblN,end
 with sync_playwright() as p:
-    b=p.chromium.launch();bad=0
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']);bad=0
     for mode in (sys.argv[1:] or ['solo','friend']):
         taps,lost,dbl,dblN,end=run(b,mode)
         print(f"{mode}：點了 {taps} 下（其中連按兩下 {dblN} 次），最後停在 {end}；沒反應 {len(lost)}，連按走兩步 {len(dbl)}")

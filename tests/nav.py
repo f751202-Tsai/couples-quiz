@@ -29,7 +29,7 @@ def expect(pg,label,want):
     t=pg.evaluate(T)
     if want not in t:probs.append(f'{label}：現在是 {t}，應該是 {want}')
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for w,h in [(390,760),(1280,800)]:
         pg=b.new_page(viewport={'width':w,'height':h})
         pg.route("**/*",lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())

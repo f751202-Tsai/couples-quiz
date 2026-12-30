@@ -16,7 +16,7 @@ STATE="""(o)=>{S.win=null;S.anim=null;S.stage=o.st;S.order[S.si]=o.st;S.q=0;S.qN
 TXT="""()=>{const m=document.querySelector('main')||document.body;return m.innerText.split('\\n').map(x=>x.trim()).filter(Boolean)}"""
 out=[];issues=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for n in [4,8]:
         for st,stn in [(3,'簡單'),(0,'普通'),(1,'困難'),(2,'專家')]:
             for ph,shown in [('pre',0),('answering',0),('reveal',0),('reveal',1),('post',1)]:

@@ -19,7 +19,7 @@ def new(b,w=390,h=844):
     F=HTMLF;pg.goto(_pl.Path(F).resolve().as_uri());pg.evaluate("()=>localStorage.clear()");pg.goto(_pl.Path(F).resolve().as_uri());pg.wait_for_timeout(300);pg.click('text=建立遊戲');pg.wait_for_timeout(200)
     return pg
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for n in NS:
         pg=new(b,W,800 if W<2000 else 1300);pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.evaluate(LOB,{'n':n,'k':n});sh(pg,f'lobby{n}')

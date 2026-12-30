@@ -29,7 +29,7 @@ def test(pg,label,path):
         c=closeTop(pg);pg.wait_for_timeout(150);now=pg.evaluate(SIG);want=sigs[-2-k]
         if now!=want:probs.append(f'{label}: 關閉 {path[-1-k]}（按 {c}）後 {now}，應該回到 {want}')
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for w,h,asp in [(1920,1000,False),(430,900,True)]:
         pg=b.new_page(viewport={'width':w,'height':h})
         pg.route("**/*",lambda r: r.abort() if not r.request.url.startswith('file:') else r.continue_())

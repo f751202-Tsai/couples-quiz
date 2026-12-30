@@ -19,6 +19,8 @@
    python -m playwright install chromium
    ```
 
+> 瀏覽器測試工具都用 `--use-angle=swiftshader` 啟動：預設的無頭 Chrome 在 emoji 圖片多的畫面會當掉（12-31 查過，真的 Chrome、Edge 不會）。新寫的工具也要加。
+
 ## 每次改完要跑
 
 在 VS Code 終端機先進到 tests 資料夾：`cd tests`

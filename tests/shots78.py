@@ -16,7 +16,7 @@ def toQ(pg):pg.evaluate("()=>{S.ack=ackNeed();dispatch({type:'fieldGo'});S.ack=a
 def asP(pg,js="S.teams.find((t,i)=>i!==S.judge).pa"):pg.evaluate("()=>{asPlayer=true;myPid="+js+";ui.sheet=null;ui.autoSheet=false;render();ui.sheet=null;render()}")
 def sh(pg,n,w=700):pg.wait_for_timeout(w);pg.screenshot(path=f'ui60/s78_{n}.png')
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=new(b);pg.on('pageerror',lambda e:errs.append(str(e)));pg.evaluate(SET,{'mode':'friend','nb':6,'f':'bet'})
     asP(pg,"S.teams[0].pa");sh(pg,'1field',1200)
     pg.evaluate("()=>{asPlayer=false;S.phase='map';render()}");pg.evaluate("()=>{asPlayer=true;myPid=S.teams[0].pa;render()}");sh(pg,'2map',1200)

@@ -81,7 +81,7 @@ def mk(name,js):
         else:pg.evaluate(js)
     return f
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--no-sandbox'])
+    b=p.chromium.launch(args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for w,h,dev in [(1280,800,'電腦'),(390,844,'手機')]:
         for name,js in SC.items():
             if len(sys.argv)>1 and sys.argv[1] not in name:continue
