@@ -268,7 +268,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - Run the full suite (`python run_all.py ../index_9.html` in tests). It includes `sync.js`, which compares the three files automatically:
   - versions: APP_VER = last 0.1_n in the DESIGN_RULES「版本號」line = last entry of the stats app VERS (no gaps); DEC_VER = last DVERS entry;
   - every card / field / job code, Chinese name and icon is the same in the game and in the stats app tables (CARDS, FIELDS, JOBS); every phase the game uses has a name in the stats app PHASES;
-  - every card / field / job name appears in DESIGN_RULES; old names (e.g. 逆轉之丘) are gone from the game, the stats app and this skill (history lines like「原逆轉之丘」are fine);
+  - every card / field / job name appears in DESIGN_RULES; old names (the list is in sync.js) are gone from the game, the stats app and this skill (history lines such as「原○○」in the version log are fine);
   - every zh string has fr and the other way round; every card and field has fr name + text.
 - Any ✗ must be fixed before pushing. Decide which side is wrong by the rule priority (user decision > DESIGN_RULES > this skill > code). If it is not obvious, or the code works differently from the rule, ask the user first; do not silently change the rule to match the code.
 - Also read, by eye, the DESIGN_RULES lines for what this push changed, and the stats app parts that read the same data (new fields in the stats record, renamed things, new phases or buttons). Report what you compared and what did not match.
