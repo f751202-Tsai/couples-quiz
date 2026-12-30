@@ -263,3 +263,14 @@ These mistakes kept slipping through, so this check is mandatory before every de
 - tests/taps.py result when buttons, rendering, the anti-double-click guard or the animation gate changed (taps, double taps, problems; must be 0).
 - Before/after screenshots of each affected screen. Actually look at them and fix issues before sending.
 - Then the usual: tests, undo tests, Vercel re-upload + refresh reminder.
+
+## 5a. Before every push: game, DESIGN_RULES and stats app must agree (do this yourself, every time)
+- Run the full suite (`python run_all.py ../index_9.html` in tests). It includes `sync.js`, which compares the three files automatically:
+  - versions: APP_VER = last 0.1_n in the DESIGN_RULES「版本號」line = last entry of the stats app VERS (no gaps); DEC_VER = last DVERS entry;
+  - every card / field / job code, Chinese name and icon is the same in the game and in the stats app tables (CARDS, FIELDS, JOBS); every phase the game uses has a name in the stats app PHASES;
+  - every card / field / job name appears in DESIGN_RULES; old names (e.g. 逆轉之丘) are gone from the game, the stats app and this skill (history lines like「原逆轉之丘」are fine);
+  - every zh string has fr and the other way round; every card and field has fr name + text.
+- Any ✗ must be fixed before pushing. Decide which side is wrong by the rule priority (user decision > DESIGN_RULES > this skill > code). If it is not obvious, or the code works differently from the rule, ask the user first; do not silently change the rule to match the code.
+- Also read, by eye, the DESIGN_RULES lines for what this push changed, and the stats app parts that read the same data (new fields in the stats record, renamed things, new phases or buttons). Report what you compared and what did not match.
+- When something new is added to the game that the stats app should know (card, field, job, phase, button, setting), add it to the stats app table in the same push, and add a check to sync.js if it can be checked automatically.
+- Then copy index_9.html to index.html (sync.js reminds you when they differ) and commit both.
