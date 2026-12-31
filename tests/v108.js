@@ -634,3 +634,17 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('題目不再寫 ±',!all.some(q=>/±/.test(q.zh+(q.me||'')+(q.fr||'')+(q.mefr||''))),all.filter(q=>/±/.test(q.zh+(q.me||''))).map(q=>q.zh));
  ok('「我」版本不寫「你」借錢',!all.some(q=>/跟你借/.test(q.me||'')));
  ok('幽默題寫覺得自己',all.some(q=>q.zh==='被猜者覺得自己幽默嗎？')&&all.some(q=>q.me==='我覺得自己幽默嗎？')&&!all.some(q=>q.me==='我幽默嗎？'))}
+// §82 12-31：困難、專家題猜題者送出後可以修改答案；學校、脫口秀改成視窗
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,1,[]);play([]);if(S.phase!=='answering')D({type:'startAnswer'});
+ const jp=S.teams[S.judge].pa,gs=answerers();PD(jp,{type:'judgeDone',text:'貓'});
+ PD(gs[0],{type:'ansDone',text:'狗'});ok('送出後在已送出名單',S.done2.includes(gs[0])&&S.phase==='answering');
+ PD(gs[0],{type:'ansEdit'});ok('按修改：可以重寫，原本的答案還在',!S.done2.includes(gs[0])&&S.answers[gs[0]]==='狗');
+ PD(gs[0],{type:'ansDone',text:'兔子'});ok('改完再送出：答案換成新的',S.done2.includes(gs[0])&&S.answers[gs[0]]==='兔子');
+ ok('主持人不能改',PD(jp,{type:'ansEdit'})===false||!S.done2.includes(jp));
+ asPlayer=true;myPid=gs[0];me=slotOf(gs[0]).team;render();const h=appEl.innerHTML;ok('手機：答案框可以點、寫「點答案可以修改」',h.includes('data-act="ansEdit"')&&h.includes(L('ansLockedEdit'))&&h.includes(L('ansEditBtn')));
+ S.timeUp=true;render();ok('倒數結束：不能改、照舊寫已送出',!appEl.innerHTML.includes('data-act="ansEdit"')&&appEl.innerHTML.includes(L('ansLocked')));PD(gs[0],{type:'ansEdit'});ok('倒數結束送修改：不理',S.done2.includes(gs[0]));
+ asPlayer=false;myPid=hostPid();ok('法文有修改文字',!!fr.ansLockedEdit&&!!fr.ansEditBtn&&!!fr.fSchoolHow&&!!fr.fSchoolHowT)}
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('friend',3,1,[]);play([]);if(S.phase!=='answering')D({type:'startAnswer'});
+ S.teams.forEach(t=>PD(t.pb,{type:'written',text:'貓'}));if(!jReady())S.teams.forEach(t=>{if(t.pb){S.answers[t.pb]='貓';S.written=(S.written||[]).concat(t.pb)}});
+ const t0=S.teams[0];PD(t0.pa,{type:'ansDone',text:'狗'});S.bidT={[t0.pa]:500};PD(t0.pa,{type:'ansEdit'});ok('組隊猜題者可以改；競標場送出時間重算',!S.done2.includes(t0.pa)&&S.bidT[t0.pa]==null);
+ const d0=JSON.stringify(S.done2||[]);PD(t0.pb,{type:'ansEdit'});ok('被猜者不能用修改',JSON.stringify(S.done2||[])===d0&&!answerers().includes(t0.pb))}

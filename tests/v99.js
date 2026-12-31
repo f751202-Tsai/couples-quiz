@@ -36,7 +36,7 @@ const T15=CARD_MS;
 // 8 學校：公布答案前做（各自為營：主持人公布前；組隊：猜題者答案翻完、被猜者答案翻開前）
 const fieldSet=f=>{S.fieldsOn=true;S.fieldOf=[null,null,null,null];S.fRev=[true,true,true,true];S.fieldOf[S.si]=f};
 {setup();fieldSet('school');S.stage=2;S.q=0;S.win=null;const J=S.judge;S.answers={};S.ansFrom=[];S.teams.forEach(t=>{S.answers[t.pa]='貓';S.ansFrom.push(t.pa)});S.jready=true;S.phase='reveal';S.jShown=false;
- ok('各自為營學校：公布答案前先做',fsNow()&&hostHas(L('fSchoolPick')));D({type:'jShow'});ok('學校還沒送出：主持人不能公布答案',!S.jShown);
+ ok('各自為營學校：公布答案前先做（12-31 改成視窗，說明＋送出在視窗裡）',fsNow()&&hostHas(L('fSchoolHow'))&&hostHas('fspop')&&hostHas('data-act="fsGo"'));D({type:'jShow'});ok('學校還沒送出：主持人不能公布答案',!S.jShown);
  const p=intgCands()[0];D({type:'schoolPick',mode:p});D({type:'fsGo'});ok('送出後才能公布',S.fsDone&&(D({type:'jShow'}),S.jShown));ok('學校紀錄寫在公布答案前',(()=>{const k=S.log.map(e=>e.k);return k.lastIndexOf('school')<k.lastIndexOf('jshow')})())}
 {setup('friend',6);fieldSet('school');S.stage=2;S.q=0;S.win=null;S.answers={};S.ansFrom=[];S.revealed=[];S.teams.forEach(t=>{[t.pa,t.pb].forEach(id=>{S.answers[id]='狗';S.ansFrom.push(id)})});S.jready=true;S.phase='reveal';
  const pb=S.teams[0].pb,pa=S.teams[0].pa;D({type:'revealAns',pid:pb});ok('組隊學校：猜題者還沒翻完，被猜者不能翻',!S.revealed.includes(pb));
