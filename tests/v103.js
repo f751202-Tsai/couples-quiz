@@ -111,7 +111,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  ok('不換：次數 +1（12-25）',S.teams[0].job==='gam'&&S.teams[0].jobN===2);ok('換新的：次數重算',S.teams[1].job==='robber'&&S.teams[1].jobN===3);ok('時間到沒選＝不換',S.teams[2].job==='doc');
  ok('紀錄寫重選',S.log.some(e=>e.k==='jobs'&&e.d.re));D({type:'jobGo'});ok('下一步回到場地之後的流程',S.phase==='stageEnd'||S.phase==='stageIntro',S.phase)}
 // 14 手機排名：職業欄只放圖示＋ⓘ 說明；房主玩家框不顯示職業
-{toQ('friend',3,1,['gam','hunter','doc']);ui.sheet='score';const P=pview(S.teams[0].pa);ui.sheet=null;ok('排名有職業欄（圖示）',P.includes('<small>職業</small>')&&P.includes('🎲')&&P.includes('ⓘ 職業圖示代表什麼'));
+{toQ('friend',3,1,['gam','hunter','doc']);pview(S.teams[0].pa);/* 選卡視窗先自動打開，再點分數 */ui.sheet='score';const P=pview(S.teams[0].pa);ui.sheet=null;ok('排名有職業欄（圖示）',P.includes('<small>職業</small>')&&P.includes('🎲')&&P.includes('ⓘ 職業圖示代表什麼'));
  ui.jobInfo=true;const I=pview(S.teams[0].pa);ui.jobInfo=false;ok('ⓘ：列出七個職業＋關閉',JOB_KEYS.every(j=>I.includes(jn(j)))&&I.includes('data-act="jobInfoClose"'));
  play([],0);const H=hview();ok('房主玩家框不顯示職業',!H.includes('賭徒')&&!H.includes('獵人'))}
 // 15 上一步：還原次數
