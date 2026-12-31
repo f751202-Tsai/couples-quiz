@@ -66,10 +66,10 @@ const vis=(s,t)=>BANKS[S.cfg.mode][s].filter((q,i)=>S.cfg.st[s].sel[i]&&!q.gone&
  ok('總共選了幾題、必出題幾題',/總共選了 \d+ 題，必出題 \d+ 題/.test(H));
  [0,2,3].forEach(x=>S.cfg.st[x].on=false);H=page(1);D({type:'cfgTag',stage:1,mode:'熟人'});H=page(1);ok('只剩這關：最後一個標籤不能按、開關不能按、寫「至少要出一關」',H.includes('至少要出一關')&&/data-act="cfgTag" data-stage="1" data-mode="一般" aria-pressed="true" disabled/.test(H)&&/data-act="cfgStage" data-stage="1"[^>]*disabled/.test(H))}
 // 7 我的題目：只列自己寫的題目
-{fresh('friend');D({type:'cfgAdd',stage:3,text:'我自己寫的題目'});ui.qopen={0:true,1:true,2:true,3:true};ui.wzSub='bank';role='bank';render();role='host';const H=appEl.innerHTML;
+{fresh('friend');D({type:'cfgAdd',stage:3,text:'我自己寫的題目'});ui.wzSub='bank';ui.mqs=3;role='bank';render();role='host';const H=appEl.innerHTML;
  ok('我的題目不列內建題',!H.includes('data-act="cfgSel"')&&!H.includes(esc(qt(BANKS.friend[3][0])))&&H.includes('我自己寫的題目'));
  ok('我的題目沒有個人／朋友／情侶分頁',!H.includes('data-act="bankMode"'));ok('副標題改成「自己寫題目」',I18N.zh.mineQSub==='自己寫題目')}
 // 8 房間設置存檔也用 ID
 {fresh('friend');D({type:'custNew',mode:'normal',v:'friend'});role='host';commit();const c=JSON.parse(store[CFG_KEY]);ok('房間設置存檔用 ID',Array.isArray(c.st[3].off)&&!('sel' in c.st[3]))}
 // 9 法文
-{const f=I18N.fr;ok('新文字都有法文',['tagG','tagF','tagP','tagHid1','tagHid2','tagHidN','tagSep','qShowMine','stSum','starHead','stLastOne'].every(k=>f[k]&&I18N.zh[k]))}
+{const f=I18N.fr;ok('新文字都有法文',['tagG','tagF','tagP','tagHid1','tagHid2','tagHidN','tagSep','stSum','starHead','stLastOne'].every(k=>f[k]&&I18N.zh[k]))}

@@ -41,7 +41,7 @@ ok('規則頁有離開畫面警報',(()=>{ui.rules=true;return rulesHTML?rulesHT
 {const so=S.solo;S.solo=false;const a=cdl('steal');S.solo=true;const b=cdl('steal');S.solo=so;ok('搶奪卡大卡不寫秒數（倒數照做，12-24 使用者決定）',!a.includes('秒')&&!b.includes('秒'))}
 {const m=S.cfg.mode;S.cfg.mode='friend';const t=otherPlay('swapP');S.cfg.mode='solo';const so=otherPlay('storm')&&otherPlay('mime')&&!otherPlay('swapP');S.cfg.mode=m;ok('這個模式沒有的卡不列出（組隊換人卡；各自為營大風吹、比手畫腳）',t&&so)}
 // 9. 困難、專家題：兩邊各用設定的時間
-{fresh('friend');const v=configHTML();ok('組隊設定寫「被猜者、猜題者各」',v.includes('被猜者、猜題者各'));fresh('solo');ok('各自為營寫「主持人、其他人各」',configHTML().includes('主持人、其他人各'));ok('沒有 gtime',!('gtime' in S.cfg))}
+{fresh('friend');ok('沒有 gtime',!('gtime' in S.cfg))}
 // 10. 12-08m
 {LANG='fr';S.solo=true;ok('法文各自為營學校是 juge',L('fSchoolWait').includes('juge'));S.solo=false;ok('法文組隊學校是 animateur',L('fSchoolWait').includes('animateur'));LANG='zh'}
 {const src=require('fs').readFileSync(process.env.HTML,'utf8');ok('沒有 blood 內部名稱',!/\bblood\b/.test(src));ok('沒有「卡片時間」',!src.includes('卡片時間'));ok('沒有「抽到卡」',!/抽到的卡片|抽到卡'/.test(src))}

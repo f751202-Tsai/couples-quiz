@@ -44,7 +44,7 @@ ok('比手畫腳只有一種寫法',!require('fs').readFileSync(process.env.HTML
 ok('沒有獨家卡',!('excl' in CARDS)&&!Object.values(CTXT).some(x=>/獨家/.test(x.d+x.dS)));
 {fresh('solo');D({type:'cfgAdd',stage:2,text:'測試專家',ctype:'each'});const q=S.cfg.st[2].custom.slice(-1)[0];ok('自訂專家題 1 個 2 分、最多 6 分',q.each&&q.unit===2&&q.max===6,JSON.stringify(q));
  D({type:'cfgAdd',stage:1,text:'測試困難',ctype:'each'});const q2=S.cfg.st[1].custom.slice(-1)[0];ok('自訂困難題 1 個 1 分、最多 3 分',q2.max===3&&(q2.unit|0)<=1);
- ui.qopen={2:true};ui.wzSub='bank';render();ok('專家題選項寫 1 個 2 分',appEl.innerHTML.includes('答對 1 個 2 分（最多 6 分）'))}
+ ui.mqs=2;ui.wzSub='bank';role='bank';render();role='host';ok('專家題選項寫 1 個 2 分',appEl.innerHTML.includes('答對 1 個 2 分（最多 6 分）'))}
 // 12-09e（12-16 改）：⭐ 只在我的玩法設；最多＝勾的題數；房間題數不能比 ⭐ 少；☆ 在勾選右邊；自己寫的題目用 id 記 ⭐
 {fresh('solo');D({type:'custNew',mode:'normal',v:'solo'});S.cfg.st[3].count=3;D({type:'cfgStar',stage:3,qi:0});D({type:'cfgStar',stage:3,qi:2});D({type:'cfgSel',stage:3,qi:5});D({type:'cfgStar',stage:3,qi:5});
  ok('星星可以打，自動勾選',S.cfg.st[3].star.join()==='0,2,5'&&S.cfg.st[3].sel[5]===true,JSON.stringify(S.cfg.st[3].star));

@@ -1,6 +1,6 @@
 for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
 LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);D({type:'cfgMode',mode:'friend'});
-handleLocal({type:'cfgFold',stage:2});render();let H=appEl.innerHTML;console.log('add-image button shown:',H.includes('data-act="upQImg" data-stage="2"'),'| old single image row gone:',!H.includes('data-act="delQImg"'));
+ui.wzSub='bank';ui.mqs=2;role='bank';render();role='host';let H=appEl.innerHTML;console.log('add-image button shown:',H.includes('data-act="upQImg" data-stage="2"'),'| old single image row gone:',!H.includes('data-act="delQImg"'));
 D({type:'cfgDone'});console.log('built-in image q retired:',!S.pool[2].some(q=>q.img));
 for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'friend'});
 const IMG='data:image/jpeg;base64,'+'A'.repeat(400);ui.pendImg={2:IMG};appEl.innerHTML='';render();const inp=document.getElementById('cust-2');if(inp)inp.value='被猜者覺得這張圖是什麼？';

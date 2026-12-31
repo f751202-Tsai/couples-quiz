@@ -28,7 +28,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 4 紀錄：職業一人一行
 {toQ('solo',4,1,['gam','doc','robber','exp']);const H=logHTML(true);const m=H.match(/🎭 職業<ul>([\s\S]*?)<\/ul>/);ok('紀錄：職業標題下一人一行',!!m&&(m[1].match(/<li>/g)||[]).length===4,m&&m[0].slice(0,200))}
 // 5 我的題目：玩法把簡單、普通關掉，我的題目照樣能新增這兩關的題目
-{fresh('solo');S.cfg.st[3].on=false;S.cfg.st[0].on=false;role='bank';ui.wzSub='bank';ui.qopen={0:true,1:true,2:true,3:true};render();const H=appEl.innerHTML;role='host';ui.wzSub=null;
+{fresh('solo');S.cfg.st[3].on=false;S.cfg.st[0].on=false;role='bank';ui.wzSub='bank';let H='';for(const x of [3,0]){ui.mqs=x;render();H+=appEl.innerHTML}role='host';ui.wzSub=null;
  ok('我的題目：關掉的關卡沒有變灰',!/cfgstage off/.test(H));ok('簡單、普通都有新增題目的框',has(H,'id="cust-3"')&&has(H,'id="cust-0"'))}
 // 6 選職業：選了是綠框
 {toPick('solo',4);D({type:'jobPick',team:0,mode:'gam'});const P=pview(S.teams[0].pa);ok('選了的職業是綠框、卡片不能再按',/style="outline:4px solid #7dffb0;outline-offset:3px">/.test(P)&&!P.includes('data-act="jobPick"'))}
@@ -125,8 +125,17 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('名稱照舊',sl.name===L('custDefName',{n:1}));
  ok('確認框的法文',!!fr.wmTypeChgOk)}
 // 28 我的題目：每關新增題目輸入框有範例字
-{for(const k in store)delete store[k];openMine();handleLocal({type:'bankGo'});const H=hview?(render(),appEl.innerHTML):'';
+{for(const k in store)delete store[k];openMine();handleLocal({type:'bankGo'});let H='';for(const x of STAGES){handleLocal({type:'mineTab',stage:x});H+=appEl.innerHTML}
  ok('四關的範例字',[['3','例：喜歡吃辣嗎？'],['0','例：誰最會唱歌？'],['1','例：最喜歡的食物是什麼？'],['2','例：最想去的 3 個國家']].every(([s,t])=>new RegExp('id="cust-'+s+'"[^>]*placeholder="'+t).test(H)));
+ // 0.1_99 A 版：分頁、共用輸入框、兩顆按鈕同一格
+ handleLocal({type:'mineTab',stage:0});let P=appEl.innerHTML;
+ ok('我的題目：四顆難度按鈕、只選一顆',(P.match(/data-act="mineTab"/g)||[]).length===4&&(P.match(/data-act="mineTab"[^>]*aria-pressed="true"/g)||[]).length===1);
+ ok('我的題目：一次只有一個輸入框，放在玩家名稱那套 namebox 裡',(P.match(/id="cust-/g)||[]).length===1&&/class="namebox"><input id="cust-0"/.test(P));
+ ok('我的題目：加圖片和新增放同一格',/class="mqbtns"><button[^>]*data-act="upQImg"[^>]*>[^<]*<\/button><button data-act="cfgAdd"/.test(P));
+ ok('我的題目：沒有題目寫「尚未新增題目」',P.includes('尚未新增題目')&&!P.includes('收起題目'));
+ D({type:'cfgAdd',stage:1,text:'測試困難題',ctype:'pts'});ok('新增困難題不會跑到普通題',!appEl.innerHTML.includes('測試困難題'));
+ handleLocal({type:'mineTab',stage:1});render();P=appEl.innerHTML;ok('困難題：清單、計分選單、刪除',P.includes('已新增的題目')&&P.includes('測試困難題')&&P.includes('id="ctype-1"')&&P.includes('data-act="cfgDel" data-stage="1" data-qi="0"')&&/困難題<small>1 題/.test(P));
+ ok('我的題目新文字都有法文',['mineAdd','mineList','mineNone','mineN'].every(k=>fr[k]));
  ok('範例字的法文',[0,1,2,3].every(s=>fr['cfgCustomPh'+s]&&fr['cfgCustomPh'+s].startsWith('Ex.')))}
 // 29 職業改名（12-25）：拿牌的叫政客 🎩、拿分的叫強盜 🗡️、酸民改成獵人 🪤；新動畫；押人提示；遊戲紀錄返回在左上
 {ok('政客＝要牌、強盜＝拿分、獵人',zh.job_pol==='政客'&&zh.job_robber==='強盜'&&zh.job_hunter==='獵人'&&JOBS.pol.icon==='🎩'&&JOBS.robber.icon==='🗡️'&&JOBS.hunter.icon===''&&jl('hunter').includes('trapsvg'));

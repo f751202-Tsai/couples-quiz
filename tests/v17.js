@@ -1,8 +1,7 @@
 for(const k in store)delete store[k];global.Peer=class{constructor(){this.h={}}on(e,f){this.h[e]=f}destroy(){}};
 LANG='zh';role='host';ui={pick:null,proxy:null,confirm:null};startHost(false);
 D({type:'cfgMode',mode:'solo'});render();let H=appEl.innerHTML;
-console.log('questions folded:',!H.includes('data-act="cfgSel"'),'| fold btn',(H.match(/data-act="cfgFold"/g)||[]).length,'| player count segs',(H.match(/data-act="cfgSoloN"/g)||[]).length);
-handleLocal({type:'cfgFold',stage:1});render();H=appEl.innerHTML;console.log('stage1 opened:',H.includes('data-stage="1" data-qi="0"'),'stage0 still closed:',!H.includes('data-stage="0" data-qi="0"'));
+console.log('no question list on settings page:',!H.includes('data-act="cfgSel"'));
 D({type:'cfgSoloN',v:6});console.log('soloN',S.cfg.soloN,dealPlan().N);
 D({type:'cfgDone'});D({type:'joinSolo',pid:'solo1aaa',name:'炸雞',av:'a2'},true);render();H=appEl.innerHTML;
 console.log('lobby 1 player → button:',H.includes('data-act="playMe"'),'| hint',H.includes('我也要玩」一起玩'));
