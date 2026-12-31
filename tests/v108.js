@@ -669,3 +669,9 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('被獵人、強盜扣的：算被別人的職業扣',jh[0]===-1&&jh[1]===-1&&!j[0]&&!j[1],r.src);
  ok('結算時被獵人、強盜扣分會記是誰出的',(String(scorePass).match(/\{j,by:i\}/g)||[]).length===2);
  ok('每人總分來源有 jh',String(stBuild).includes('by={q:0,c:0,f:0,j:0,jh:0}'))}
+// §85 12-31：手機作答倒數只寫一行「⏳ 20」，不寫「倒數結束前，在手機選出答案！」；房主畫面照舊
+{toQ('solo',4,0,[]);play([]);if(S.phase!=='answering')D({type:'startAnswer'});const g=answerers()[0];
+ asPlayer=true;myPid=g;me=slotOf(g).team;render();let h=appEl.innerHTML;const vis=h.replace(/<div class="phase" hidden[^]*?<\/div>/g,'');
+ ok('手機：倒數在一行裡',/<div class="phase">[^<]*(<img[^>]*>)?[^<]*<b class="timer">/.test(h),h.slice(h.indexOf('class="phase"')-20,h.indexOf('class="phase"')+200));
+ ok('手機：不寫倒數結束前在手機選出答案',!vis.includes(L('phaseAnsEasy')));
+ asPlayer=false;myPid=hostPid();render();ok('房主畫面：照舊寫這句和大倒數',appEl.innerHTML.includes(L('phaseAnsEasy'))&&appEl.innerHTML.includes('<div class="timer"></div>'))}
