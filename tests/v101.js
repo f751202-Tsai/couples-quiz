@@ -29,7 +29,7 @@ const others=()=>S.teams.map((_,i)=>i).filter(i=>!(S.solo&&i===S.judge));
 {const X={teams:[{hand:['yesno','plus','drawC']}],deck:['trap','swapQ'],discard:[],cfg:{cards:{n:{yesno:2,plus:1}}}};cleanCards(X);
  ok('舊存檔的對答卡、禮物卡、陷阱卡被清掉',X.teams[0].hand.join()==='plus'&&X.deck.join()==='swapQ',X)}
 // 6 版本號
-ok('版本號 0.1_n',/^0\.1_\d+$/.test(APP_VER));
+ok('版本號 0.1_n、0.2_00 起兩位數',/^0\.(1_[1-9]\d?|([2-9]|[1-9]\d+)_\d\d)$/.test(APP_VER));
 // 國稅局（12-25）：這題開始時最高分的（同分都算）猜錯 −1；主持人不算；醫生擋下；0 分扣不到
 {const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=5;S.teams[2].score=3});ok('國稅局組隊（12-27）：第一名領先 3 分、猜錯 → −1，其他隊不扣',g[0]===-1&&g[1]===0&&g[2]===0,g)}
 {const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=7;S.teams[2].score=3});ok('國稅局：第一名只領先 1 分 → 沒人被查',g.every(x=>x===0),g)}

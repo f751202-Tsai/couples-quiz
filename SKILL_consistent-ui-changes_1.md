@@ -266,7 +266,7 @@ These mistakes kept slipping through, so this check is mandatory before every de
 
 ## 5a. Before every push: game, DESIGN_RULES and stats app must agree (do this yourself, every time)
 - Run the full suite (`python run_all.py ../index_9.html` in tests). It includes `sync.js`, which compares the three files automatically:
-  - versions: APP_VER = last 0.1_n in the DESIGN_RULES「版本號」line = last entry of the stats app VERS (no gaps); DEC_VER = last DVERS entry;
+  - versions: APP_VER (0.1_n; after 0.1_99 comes 0.2_00, always two digits) = last version in the DESIGN_RULES「版本號」line = last entry of the stats app VERS (no gaps); DEC_VER = last DVERS entry;
   - every card / field / job code, Chinese name and icon is the same in the game and in the stats app tables (CARDS, FIELDS, JOBS); every phase the game uses has a name in the stats app PHASES;
   - every card / field / job name appears in DESIGN_RULES; old names (the list is in sync.js) are gone from the game, the stats app and this skill (history lines such as「原○○」in the version log are fine);
   - every zh string has fr and the other way round; every card and field has fr name + text.

@@ -13,13 +13,13 @@ const decGet=nm=>{const m=DEC.match(new RegExp('const '+nm+'=([\\[{].*?[\\]}]);'
 
 /* 一、版本號 */
 const vline=(DOC.split(/\r?\n/).find(l=>l.startsWith('- 版本號：'))||'');
-const docVers=vline.match(/0\.1_\d+/g)||[];
+const docVers=vline.match(/0\.\d+_\d+/g)||[];
 ok('DESIGN_RULES 版本紀錄最後一筆＝遊戲 APP_VER',docVers[docVers.length-1]===APP_VER,[docVers[docVers.length-1],APP_VER]);
 const VERS=decGet('VERS')||[],DVERS=decGet('DVERS')||[];
 ok('統計 App 遊戲版本清單最後一筆＝APP_VER',(VERS[VERS.length-1]||[])[0]===APP_VER,[(VERS[VERS.length-1]||[])[0],APP_VER]);
 const decVer=(DEC.match(/const DEC_VER='(d_\d+)'/)||[])[1];
 ok('統計 App DEC_VER＝自己版本清單最後一筆',(DVERS[DVERS.length-1]||[])[0]===decVer,[(DVERS[DVERS.length-1]||[])[0],decVer]);
-{const miss=[];for(let i=1;i<=+APP_VER.split('_')[1];i++)if(!VERS.some(v=>v[0]==='0.1_'+i))miss.push('0.1_'+i);ok('統計 App 遊戲版本清單沒有跳號',!miss.length,miss)}
+{/* 0.1_99 的下一版是 0.2_00，之後底線後面固定兩位數 */const miss=[],m=/^0\.(\d+)_(\d+)$/.exec(APP_VER),end=(+m[1]-1)*100+ +m[2],nm=i=>i<100?'0.1_'+i:'0.'+(Math.floor(i/100)+1)+'_'+String(i%100).padStart(2,'0');if(nm(end)!==APP_VER)miss.push('格式不對 '+APP_VER);for(let i=1;i<=end;i++)if(!VERS.some(v=>v[0]===nm(i)))miss.push(nm(i));ok('統計 App 遊戲版本清單沒有跳號',!miss.length,miss)}
 
 /* 二、統計 App 對照表 vs 遊戲 */
 const plain=s=>String(s||'').replace(/\uFE0F/g,'');
