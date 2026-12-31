@@ -93,12 +93,12 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  ui.cview='job';ok('點占卜師卡：有「使用這張」',pview(OP).includes('data-act="seerUse"'));ui.cview=null;ui.sheet=null;
  {const co=S.cardsOn,hd=S.teams[o].hand.slice();S.cardsOn=false;S.teams[o].hand=[];ui.sheet='cards';const h=pview(OP);ok('占卜師能用：卡片欄有一個紅色 !',h.split('class="tabbang"').length===2);ok('沒開卡片只開職業：也有卡片欄，裡面只有占卜師卡',h.includes(L('tabCardsHot'))&&h.includes('data-card="job"'));ui.sheet=null;S.cardsOn=co;S.teams[o].hand=hd;}
  D({type:'seerUse',team:o,pid:OP});const pr=(S.priv[OP]||[]).find(x=>x.k==='seer');ok('看到最後一個字（標點不算）',pr&&pr.ch==='茶',pr);ok('次數 −1、這題不能再用',S.teams[o].jobN===1&&!seerCan(o));
- ok('只有自己看得到',!(stateFor(S.teams[(J+2)%4].pa).priv[OP]));ok('手機題目下面顯示',pview(OP).includes('答案的最後一個字'));
- S.priv[OP].push({k:'intel',ch:'珍'});const P=pview(OP);ok('跟情報卡同時有：合併成一行',P.includes('第一個字是 珍，最後一個字是 茶')&&!P.includes('答案的第一個字'));
+ ok('只有自己看得到',!(stateFor(S.teams[(J+2)%4].pa).priv[OP]));ok('手機題目下面顯示',pview(OP).includes('答案有 4 個字，最後一個字是')&&pview(OP).includes('○○○茶！'));/* 大家同分＝最低分（0.1_96） */
+ S.priv[OP].push({k:'intel',ch:'珍'});const P=pview(OP);ok('跟情報卡同時有：合併成一格',P.includes('珍○○茶')&&P.includes('答案有 4 個字')&&!P.includes('答案的第一個字'));
  ok('用掉後紅色 ! 消失',!pview(OP).includes('tabbang'));ok('紀錄寫占卜師',S.log.some(e=>e.k==='jobSeer'));
  toQ('solo',4,0,['seer','seer','seer','seer']);ok('普通題不能用',!seerCan((S.judge+1)%4))}
 // 11 🧭 探險家：翻到就抽 1 張；牌堆和棄牌都空沒效果但算次數
-{toQ('friend',3,1,['exp','gam','gam']);const t=S.teams[0],n0=t.hand.length;play(['job'],0);ok('探險家：抽 1 張',t.hand.length===n0+1&&t.jobN===2,[n0,t.hand.length]);ok('寫紀錄',S.log.some(e=>e.k==='jobExp'));
+{toQ('friend',3,1,['exp','gam','gam']);const t=S.teams[0],n0=t.hand.length;t.score=9;/* 不是最低分 */play(['job'],0);ok('探險家：抽 1 張',t.hand.length===n0+1&&t.jobN===2,[n0,t.hand.length]);ok('寫紀錄',S.log.some(e=>e.k==='jobExp'));
  toQ('friend',3,1,['exp','gam','gam']);S.deck=[];S.discard=[];S.deckN=0;const t2=S.teams[0],m0=t2.hand.length;play(['job'],0);ok('牌堆空：沒效果、次數照扣、寫原因',t2.hand.length===m0&&t2.jobN===2&&S.log.some(e=>e.k==='jobNoEff'&&e.d.why==='牌堆和棄牌都空了'))}
 // 12 沒開卡片、有開職業：出卡時間只為職業開；沒人能用就跳過
 {toQ('friend',3,1,['gam','gam','gam'],{noCards:true});ok('沒開卡片：有職業還是開出卡時間',S.phase==='pre'&&S.win&&S.win.can.every(Boolean),S.phase);
@@ -119,7 +119,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  ok('用掉 1 次',S.teams[0].jobN===2);D({type:'undo'});let g2=0;while(S.teams[0].jobN!==3&&g2++<5&&undoStack.length)D({type:'undo'});ok('上一步：次數還原',S.teams[0].jobN===3,S.teams[0].jobN)}
 // 16 手機收得到職業資料；文字有中文和法文
 {toQ('friend',3,1,['gam','hunter','doc']);const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));ok('手機狀態有職業和次數',c&&c.jobsOn&&c.teams[1].job==='hunter'&&c.teams[1].jobN===4);
- const ks=Object.keys(zh).filter(k=>/^(job|jne|lgJob|an_job|privSeer|privBoth|rkJob|rSecJob|rJobHow|rOrd3j|fNeedJobs)/.test(k));ok('職業文字都有法文',ks.length>40&&ks.every(k=>fr[k]),ks.filter(k=>!fr[k]));
+ const ks=Object.keys(zh).filter(k=>/^(job|jne|lgJob|an_job|privSeer|privFirst|privLast|rkJob|rSecJob|rJobHow|rOrd3j|fNeedJobs)/.test(k));ok('職業文字都有法文',ks.length>40&&ks.every(k=>fr[k]),ks.filter(k=>!fr[k]));
  S.solo=true;ok('各自為營：一隊換成一位玩家',jsTxt('pol')==='猜對的話，一位玩家要給你 1 張牌'&&jsTxt('hunter')==='選一位玩家，他猜錯就 −1');S.solo=false;ok('組隊：一隊',jsTxt('robber')==='猜對的話，搶一隊 1 分')}
 // 17 規則頁有職業段；結算 ③ 寫到職業
 {toQ('friend',3,1,['gam','hunter','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('醫生的 +1 在這題最後'))}
@@ -202,7 +202,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='pol';t.jobOn=true;t.jobT=J;t.base=4});ok('政客：對象變成主持人沒效果（12-29）',r.polT.length===0&&r.jlog.some(x=>x[1].why==='變成主持人了'),[r.polT,r.jlog]);
  [r,J,o]=ssc((J,o)=>{const t=S.teams[o];t.job='hunter';t.jobOn=true;t.jobT=J});ok('獵人：對象變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
  [r,J,o]=ssc((J,o)=>{const t=S.teams[J];t.job='gam';t.jobOn=true});ok('賭徒：變成主持人沒效果',r.s[J]===5&&r.jlog.some(x=>x[1].why==='變成主持人了'),r.jlog);
- toQ('solo',4,1,['exp','exp','exp','exp']);J=S.judge;const h0=S.teams[J].hand.length,n0=S.teams[J].jobN;play(S.teams.map((_,i)=>i===J?'job':null),0);
+ toQ('solo',4,1,['exp','exp','exp','exp']);J=S.judge;S.teams[J].score=9;/* 不是最低分 */const h0=S.teams[J].hand.length,n0=S.teams[J].jobN;play(S.teams.map((_,i)=>i===J?'job':null),0);
  ok('探險家當主持人：翻開就抽 1 張、扣 1 次',S.teams[J].hand.length===h0+1&&S.teams[J].jobN===n0-1&&!S.log.some(e=>e.k==='jobNoEff'),[h0,S.teams[J].hand.length,n0,S.teams[J].jobN]);
  toQ('solo',4,1,['doc','doc','doc','doc']);J=S.judge;ui.sheet='cards';const P=pview(S.teams[J].pa);ui.sheet=null;ok('醫生當主持人：手機卡片頁職業卡能按',/class="pcard live"[^>]*data-card="job"/.test(P))}
 // 24 職業翻開：畫面正上面跳提示（跟卡片一樣），要選對象的寫出指定了誰
@@ -212,3 +212,44 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const t=evText(S.event);ok('強盜選好對象：提示寫誰用了強盜、指定了誰',S.event&&S.event.k==='job'&&t.includes(tn(me))&&t.includes('強盜')&&t.includes(tn(o)),t);
  toQ('friend',3,1,['gam','doc','exp']);play(['job',null,null],0);const t2=evText(S.event);ok('賭徒（不用選對象）也有提示',t2.includes('賭徒')&&t2.includes('+2'),t2);
  LANG='fr';ok('法文提示',/utilise « .+ » : /.test(evText(S.event)),evText(S.event));LANG='zh'}
+// 19 最低分額外效果、拿到的牌給自己看（0.1_96）
+{const spin=n=>{for(let k=0;k<60&&(S.dig||S.loot)&&!(S.dig||S.loot).show;k++){fxUntil=0;tick(200)}for(let k=0;k<n;k++){fxUntil=0;tick(200)}};
+ let r=sc(()=>{const t=S.teams[0];t.job='gam';t.jobOn=t.jobLow=true});ok('最低分賭徒猜錯：不扣',r.s[0]===5,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4});ok('最低分強盜：自己 +2、對方 −1',r.s[0]===11&&r.s[1]===4&&r.jfx[0].n===2,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4;S.teams[1].job='doc';S.teams[1].jobOn=true});ok('最低分強盜被醫生擋：沒有額外 +1',r.s[0]===9&&r.dh[1]===1,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4;S.teams[1].score=0});ok('最低分強盜搶 0 分的：沒有額外 +1',r.s[0]===9,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=t.jobLow=true;t.jobT=1});ok('最低分獵人：對方 −2',r.s[1]===3&&r.jfx[0].n===2,r.s);
+ r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=t.jobLow=true;t.jobT=1;S.teams[1].score=1});ok('最低分獵人：對方只有 1 分就 −1',r.s[1]===0&&r.jfx[0].n===1,r.s);
+ toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=['plus']});{const d=S.teams[1],h=S.teams[0];d.job='doc';d.jobOn=d.jobLow=true;h.job='hunter';h.jobOn=h.jobLow=true;h.jobT=1;applyScores();ok('最低分醫生：擋下 2 分、+2',d.score===7&&S.settle.it[1].slice(-1)[0].d===2&&S.settle.it[1].slice(-1)[0].b===2,[d.score,S.settle.it[1]]);ok('紀錄寫 +2',logListHTML(S.log).includes('擋下 2 分，再 +2'))}
+ // 翻卡時記最低分：同分算
+ toQ('friend',3,1,['gam','gam','gam']);S.teams[0].score=3;S.teams[1].score=3;S.teams[2].score=4;play(['job','job','job'],0);ok('翻卡時記最低分（同分算）',S.teams[0].jobLow&&S.teams[1].jobLow&&!S.teams[2].jobLow);
+ // 探險家
+ const exp=(low,deck,disc)=>{toQ('friend',3,1,['exp','gam','gam']);S.teams.forEach((t,i)=>{t.score=i?3:low?1:9;t.hand=['plus']});S.deck=deck;S.discard=disc||[];D({type:'bPick',team:0,card:'job'});[1,2].forEach(i=>{if(S.win&&!S.rev&&S.win.can[i]&&S.win.sel[i]==null)D({type:'bPick',team:i,mode:'no'})});let g=0;while(S.rev&&!S.dig&&!S.loot&&g++<20)D({type:'rStep'})};
+ const allC=()=>S.deck.length+S.discard.length+S.teams.reduce((a,t)=>a+t.hand.length,0)+(S.dig?2:0);
+ exp(true,['swapQ','double','intel']);const n0=allC();ok('最低分探險家：抽 2 張等選',S.dig&&S.dig.cards.join()==='intel,double'&&S.deck.join()==='swapQ',S.dig);
+ ok('抽到的 2 張別隊看不到',stateFor(S.teams[1].pa).dig.cards.length===0&&stateFor(S.teams[0].pb).dig.cards.length===2);
+ spin(1);ok('動畫後打開選牌',S.dig.show&&S.wleft>13000,S.wleft);{const P=pview(S.teams[0].pa),Q=pview(S.teams[1].pa),H=hview();ok('自己：標題＋兩張',P.includes('從下面選一張加入手牌')&&(P.match(/data-act="digPick"/g)||[]).length===2&&!P.includes('倒數暫停'));ok('別人和房主：等誰選一張牌',Q.includes('選一張牌…')&&H.includes('選一張牌…')&&!Q.includes('digPick'))}
+ {asPlayer=true;myPid=S.teams[0].pa;botView=myPid;me=0;ok('點卡先看大卡、不直接送出',handleLocal({type:'digPick',team:0,card:'double'})===true&&S.dig&&ui.confirm.act==='digPick');asPlayer=false;botView=null;const P=pview(S.teams[0].pa);ok('大卡有「選這張」',P.includes('✅ 選這張')&&P.includes('data-act="confirmUse"'));ui.confirm=null}
+ ok('別隊不能選',(()=>{dispatch({type:'digPick',team:0,card:'intel',pid:S.teams[1].pa},true);return!!S.dig})());ok('不能選沒抽到的',D({type:'digPick',team:0,card:'storm'})===false||!!S.dig);
+ dispatch({type:'digPick',team:0,card:'double',pid:S.teams[0].pa},true);ok('選的進手牌，另一張放牌堆最下面',!S.dig&&S.teams[0].hand.includes('double')&&S.deck.join()==='intel,swapQ'&&allC()===n0,[S.teams[0].hand,S.deck]);ok('選完馬上翻下一張',!S.rev||S.rev.wl<=800);
+ exp(true,['swapQ'],['double','intel','plus']);ok('牌堆不到 2 張：棄牌洗到最下面，最上面那張不變',S.dig&&S.dig.cards[0]==='swapQ'&&S.dig.cards.length===2&&S.deck.length===2&&!S.discard.length,S.dig);spin(80);ok('15 秒沒選就隨機',!S.dig&&S.teams[0].hand.length===2,S.teams[0].hand);
+ exp(true,['swapQ'],[]);ok('只剩 1 張：直接拿、給自己看',!S.dig&&S.loot&&S.loot.c==='swapQ'&&S.teams[0].hand.includes('swapQ'));
+ exp(false,['swapQ','double']);ok('平常抽 1 張：給自己看',S.loot&&S.loot.c==='double'&&S.loot.k==='exp');ok('別人看不到抽到什麼',stateFor(S.teams[1].pa).loot.c==null);
+ spin(1);ok('出現「你們抽到了」＋確定',(()=>{const P=pview(S.teams[0].pa);return P.includes('你們抽到了')&&P.includes('data-act="lootOk"')})());ok('別人：抽牌中',pview(S.teams[1].pa).includes('抽牌中…'));spin(16);ok('3 秒沒按自動繼續',!S.loot);
+ // 搶奪卡：最低分自己挑
+ const steal=low=>{toQ('friend',3,1,[]);S.teams.forEach((t,i)=>{t.score=i?3:low?1:9;t.hand=i?['double','plus']:['steal']});openWindow('pre');[0,1,2].forEach(i=>{if(S.win&&!S.rev&&S.win.can[i])D(i?{type:'bPick',team:i,mode:'no'}:{type:'bPick',team:0,card:'steal'})});let g=0;while(S.rev&&!S.steal&&g++<20)D(S.rev.ask?{type:'rTarget',team:0,target:1}:{type:'rStep'})};
+ steal(true);ok('最低分：自己挑',S.steal&&S.steal.pick,S.steal);D({type:'stealTake',team:0,card:'double'});ok('搶到後等看牌，還沒翻下一張',S.loot&&S.loot.c==='double'&&S.loot.low&&!S.loot.show);spin(1);
+ {const P=pview(S.teams[0].pa),Q=pview(S.teams[1].pa),R=pview(S.teams[2].pa),H=hview();ok('搶的人：看到卡＋確定',P.includes('你們搶到')&&P.includes('data-act="lootOk"'));ok('其他人和房主：搶牌中，沒有「倒數暫停」',Q.includes('搶牌中…')&&R.includes('搶牌中…')&&H.includes('搶牌中…')&&!R.includes('倒數暫停'))}
+ ok('被搶的人知道是哪張、其他隊不知道',stateFor(S.teams[1].pa).loot.c==='double'&&stateFor(S.teams[2].pa).loot.c==null);
+ dispatch({type:'lootOk',team:1,pid:S.teams[1].pa},true);ok('別人不能代按確定',!!S.loot);dispatch({type:'lootOk',team:0,pid:S.teams[0].pa},true);ok('按確定就繼續',!S.loot);
+ steal(false);ok('不是最低分：對方選',S.steal&&!S.steal.pick);D({type:'stealGive',team:1,card:'plus'});ok('對方給的：搶的人也看得到，不跳「被搶走了」',S.loot&&S.loot.c==='plus'&&!S.loot.low);
+ // 政客最低分自己挑
+ toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=['plus','double']});{const t=S.teams[0];t.job='pol';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4;applyScores();ok('最低分政客：自己挑',S.steal&&S.steal.pick&&S.steal.job);const P=pview(S.teams[0].pa);ok('政客挑牌視窗',P.includes('挑')&&P.includes('data-act="stealTake"')&&P.includes('而且是最低分')&&!pview(S.teams[1].pa).includes('stealGive'));D({type:'stealTake',team:0,card:'double'});ok('拿到、等看牌，還不能下一題',t.hand.includes('double')&&S.loot&&S.loot.k==='pol'&&bwPend());D({type:'lootOk',team:0});ok('按確定後可以下一題',!bwPend())}
+ // 占卜師字串
+ const M=(a,m,n)=>{const x=ansMask(a);ok('占卜師 '+a,m===null?x===null:x&&x.m===m&&x.n===n,x)};M('長頸鹿','○○鹿',3);M('藍色,白色,紅色','○○,○○,○色',6);M('我愛 台北 101','○○\u3000○○\u3000○○1',7);M('珍珠奶茶！','○○○茶！',4);M('① 火鍋 ② 拉麵','○○\u3000○麵',4);M('貓🐱','貓',1);M('😀',null);M('New York','○○○\u3000○○○k',7);
+ toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);{const J=S.judge,o=(J+1)%4,OP=S.teams[o].pa;S.teams.forEach((t,i)=>t.score=i===o?5:3);D({type:'judgeDone',pid:S.teams[J].pa,text:'藍色,白色,紅色'});if(S.inv)D({type:'invDone'});D({type:'seerUse',team:o,pid:OP});let P=pview(OP);ok('不是最低分：只有最後一個字',P.includes('>色</div>')&&!P.includes('○'));S.priv[OP].push({k:'intel',ch:'藍'});P=pview(OP);ok('不是最低分＋情報卡：第一個字、最後一個字分開寫，不透露字數',P.includes('第一個字是')&&P.includes('>藍</div>')&&P.includes('最後一個字是')&&P.includes('>色</div>')&&!P.includes('…色')&&!P.includes('答案有'));
+  const c=cleanState(JSON.parse(JSON.stringify(stateFor(OP))));ok('手機收得到職業的黃色提示',c.event&&c.event.k==='job'&&c.event.j==='seer');
+  const x=ansMask('藍色,白色,紅色');S.priv[OP]=[{k:'seer',ch:'色',...x}];P=pview(OP);ok('最低分：○○,○○,○色＋6 個字',P.includes('○○,○○,○色')&&P.includes('答案有 6 個字'));S.priv[OP].push({k:'intel',ch:'藍'});P=pview(OP);ok('最低分＋情報卡：藍○,○○,○色',P.includes('藍○,○○,○色')&&!P.includes('第一個字'))}
+ {const sv=[S.steal,S.event,me,myPid,asPlayer];asPlayer=true;const who=i=>{myPid=S.teams[i].pa;me=i;return pickNow()};S.event={id:'e',k:'card',c:'steal',team:0,target:1};S.steal={by:0,to:1,pick:true};ok('自己挑牌：挑的人不跳黃色提示，其他人照跳',who(0)&&!who(1)&&!who(2));S.steal.pick=false;ok('對方給牌：給的人不跳，其他人照跳',!who(0)&&who(1)&&!who(2));S.steal=null;ok('沒在選牌：照跳',!who(0)&&!who(1));[S.steal,S.event,me,myPid,asPlayer]=sv}
+ ['jobHunter','jobDoc'].forEach(k=>{S.anim={id:'z',k,team:0,target:1,n:2};const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));ok('手機收得到動畫 '+k,c.anim&&c.anim.k===k&&c.anim.n===2)});
+ const kk=Object.keys(zh).filter(k=>/^(ev_jobL_|loot|dig|pickThis|expBusy|polPicking|polTakeQ|privN|privSeerN|lgReshuf2|lgJobExp2|lgJobPolP|lgJobSeerN)/.test(k));ok('新文字都有法文',kk.length>=20&&kk.every(k=>fr[k]),kk.length)}
