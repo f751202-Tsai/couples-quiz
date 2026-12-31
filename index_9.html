@@ -2023,20 +2023,23 @@ function stLog(k,d){const T=S&&S.stat;if(!T)return;try{const r=stCur();
  switch(k){
   case'topic':{const P=S.topic;if(P){const o=P.a===S.q?P.b:P.a,oq=(S.pool[S.stage]||[])[o];T.pend={pick:stQid(oq),np:1};if(!d.t)T.fx.topic++}break}
   case'q':{const p=T.pend;T.pend=null;const nr=stNewQ(p?{pick:p.pick}:null);if(p&&p.np){const o={id:p.pick,d:nr.d,st:nr.st,fate:'np'};if(nr.fd)o.fd=nr.fd;T.qs.splice(T.cur,0,o);T.cur++}break}
-  case'swap':{if(r){r.fate='sw';if(T.sqBy){r.sb=T.sqBy;T.sqBy=null}const keep={cards:r.cards,jobs:r.jobs};r.cards=[];r.jobs=[];const nr=stNewQ();nr.cards=keep.cards;nr.jobs=keep.jobs}break}
+  case'swap':{if(r){r.fate='sw';if(T.sqBy){r.sb=T.sqBy;T.sqBy=null}const keep={cards:r.cards,jobs:r.jobs,gt:r.gt};r.cards=[];r.jobs=[];delete r.gt;const nr=stNewQ();nr.cards=keep.cards;nr.jobs=keep.jobs;if(keep.gt)nr.gt=keep.gt}break}
   case'card':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!CARDS[d.c])break;if(r)r.cards.push([i,d.c]);if(d.c==='swapQ')T.sqBy=S.solo?[i,i===S.judge?1:0]:[i]/* 換題卡：各自為營記是不是主持人出的 */;const c=stCd(d.c),u='ENHX'.indexOf(ST_DL[S.stage]);c.use++;if(u>=0)c.ud[u]++;/* ud 照 E,N,H,X */if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.c,stRank(i),stRank(o)]);break}
   case'cardNoEff':{const i=stSeat(d.t);if(i<0||!CARDS[d.c])break;if(stSPby>=0&&r)(r.spk=r.spk||[]).push([stSPby,i,d.c])/* 換人卡害掉的卡 */;const c=stCd(d.c);c.nx=(c.nx|0)+1;const x=r&&r.cards.find(y=>y[0]===i&&y[1]===d.c&&y[2]!==0);if(x){x[2]=0;break}/* 已經發動、後來被改變：出掉已算過 */if(r)r.cards.push([i,d.c,0]);c.use++;const u='ENHX'.indexOf(ST_DL[S.stage]);if(u>=0)c.ud[u]++;break}/* 翻開但做不到：一樣算出掉 */
-  case'job':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!d.j)break;if(r)r.jobs.push([i,d.j,0]);stJb(d.j).use++;if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.j,stRank(i),stRank(o)]);break}
-  case'jobSeer':{const i=stSeat(d.t);if(i<0||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]==='seer')){r.jobs.push([i,'seer',0]);stJb('seer').use++}break}
+  case'job':{const i=stSeat(d.t),o=stSeat(d.o);if(i<0||!d.j)break;if(r)r.jobs.push(S.teams[i].jobLow?[i,d.j,0,1]:[i,d.j,0])/* 第 4 格 1＝最低分時發動（0.1_97） */;stJb(d.j).use++;if(o>=0&&o!==i)T.tg.push([T.cur,i,o,d.j,stRank(i),stRank(o)]);break}
+  case'jobSeer':{const i=stSeat(d.t);if(i<0||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]==='seer')){r.jobs.push(d.low?[i,'seer',0,1]:[i,'seer',0]);stJb('seer').use++}break}
   case'jobNoEff':{const i=stSeat(d.t);if(i<0||!d.j||!r)break;if(!r.jobs.some(x=>x[0]===i&&x[1]===d.j)){r.jobs.push([i,d.j,0]);stJb(d.j).use++}break}
   case'jobs':{(d.l||[]).forEach(([n,j])=>{const i=stSeat(n);if(i<0||!j)return;const h=T.jh[i]=T.jh[i]||[];if(h[h.length-1]!==j){h.push(j);stJb(j).pick++;if(d.re&&!T.fx.jobc.includes(S.si))T.fx.jobc.push(S.si)}});break}
   case'sushiPass':if(!T.fx.sushi.includes(S.si))T.fx.sushi.push(S.si);break;
   case'inv':T.fx.inv++;break;
   case'bombBoom':{stCd('bomb').eff++;const i=stSeat(d.t);if(i>=0&&d.d){stAdj(i,'c',d.d|0);if(r)(r.ce=r.ce||[]).push([-1,'bomb',i,d.d|0])}else if(i>=0&&isDoc(i)){T.blk.bomb=(T.blk.bomb||0)+1;if(r)(r.db=r.db||[]).push([i,'bomb',2])}break}
-  case'jobDoc':{const i=stSeat(d.t);if(i>=0){const v=d.v||1;stAdj(i,'j',v);stJb('doc').pts+=v}break}
+  case'jobDoc':{const i=stSeat(d.t);if(i>=0){const v=d.v||1;stAdj(i,'j',v);stJb('doc').pts+=v;stJx(i,'doc',v,v-1,1)}break}
  }}catch(e){}}
 /* 結算後才加減的分（炸彈爆炸 −2、醫生擋下後 +1）：補到這題 */
 function stAdj(i,k,v){const r=stCur();if(!r)return;if(!r.pts){(r._adj=r._adj||[]).push([i,k,v]);return}r.pts[i]+=v;r.src=r.src||{};r.src[k]=r.src[k]||S.teams.map(()=>0);r.src[k][i]+=v}
+/* 職業實際效果（0.1_97）：jx＝[座位, 職業, 加扣幾分, 其中最低分多得到的]；拿到的牌 gt＝[拿的人, 從誰（-1 牌堆）, 卡, 怎麼拿, 最低分, 探險家沒選的那張] */
+function stJx(i,j,v,x,late){try{const r=S&&S.stat&&stCur();if(r&&(late||!r.pts))(r.jx=r.jx||[]).push([i,j,v,x|0])}catch(e){}}
+function stLoot(t,o,c,k,low,no){try{const r=S&&S.stat&&stCur();if(r&&CARDS[c]){const a=[t,o==null?-1:o,c,k,low?1:0];if(no)a.push(no);(r.gt=r.gt||[]).push(a)}}catch(e){}}
 function stGot(i,c){try{if(S&&S.stat&&CARDS[c])stCd(c).got++}catch(e){}}
 function stDrop(c){try{if(S&&S.stat&&CARDS[c])stCd(c).drop++}catch(e){}}
 function stEff(c){try{if(S&&S.stat&&CARDS[c])stCd(c).eff++}catch(e){}}
@@ -2293,10 +2296,10 @@ function resolveSteal(card){
 const LOOT_MS=3000,LOOT_W=400;/* 等動畫：至少等 w，而且這次的動畫（一串的最後一段）真的開始播了才算；動畫播放中 mainTick 不走，所以輪到這裡就是播完。6 秒還沒播（房主重新整理過）就不等 */
 let fxPlayed=null;
 const fxLeft=()=>{let a=S.anim;if(!a||LR)return false;while(a.then)a=a.then;return a.id!==fxPlayed};
-function lootSet(o){S.loot={id:newId(),o:null,low:false,show:false,w:LOOT_W,...o}}
+function lootSet(o){stLoot(o.t,o.o,o.c,o.k,o.k==='exp'?S.teams[o.t].jobLow:o.low)/* 📊 */;S.loot={id:newId(),o:null,low:false,show:false,w:LOOT_W,...o}}
 function pendGo(){if(S.rev)S.rev.wl=Math.min(S.rev.wl||0,800)/* 看完就翻下一張，不再多等 */}
 function lootEnd(){const g=S.loot;if(!g)return;S.loot=null;pendGo();if(g.k==='pol')polNext()}
-function digTake(card){const d=S.dig;if(!d)return;const c=d.cards.includes(card)?card:d.cards[Math.floor(Math.random()*d.cards.length)],o=d.cards.slice();o.splice(o.indexOf(c),1);S.dig=null;S.deck.unshift(...o);S.teams[d.t].hand.push(c);gotCard(d.t,c);pendGo()}
+function digTake(card){const d=S.dig;if(!d)return;const c=d.cards.includes(card)?card:d.cards[Math.floor(Math.random()*d.cards.length)],o=d.cards.slice();o.splice(o.indexOf(c),1);S.dig=null;S.deck.unshift(...o);S.teams[d.t].hand.push(c);gotCard(d.t,c);stLoot(d.t,null,c,'exp',1,o[0])/* 📊 */;pendGo()}
 /* 抽 2 張：牌堆不到 2 張，先把棄牌洗好放到牌堆最下面 */
 function drawTwo(){if(S.deck.length<2&&(S.discard||[]).length){const b=shuffle(S.discard.splice(0));S.deck=b.concat(S.deck);glog('reshuf',{n:b.length,b:1})}return[S.deck.pop(),S.deck.pop()].filter(Boolean)}
 /* 直接開始作答時：還沒選的隨機、看牌的關掉 */
@@ -2474,9 +2477,9 @@ function scorePass(){
  /* 🎭 職業（照座位）：「猜對」＝自己的答案至少拿到 1 分 */
  S.teams.forEach((t,i)=>{if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
   if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(JOB_NOJ.includes(j)&&o===S.judge))){no('jneJudge');return}
-  if(j==='gam'){const d=add(i,ok?2:t.jobLow?0:-1/* 最低分猜錯不扣 */,'card',{j});if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
-  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}const g=t.jobLow?2:1/* 最低分：真的搶到再 +1 */;add(o,-1,'card',{j,by:i});add(i,g,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o,n:g});return}
-  if(j==='hunter'&&T&&wrongQ(o)){const h=t.jobLow?2:1/* 最低分：再 −1 */;if(isDoc(o)){dh[o]+=h;dsrc.push([o,'hunter',h]);return}const d=add(o,-h,'card',{j,by:i});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o,n:-d});return}
+  if(j==='gam'){const sv=!ok&&t.jobLow&&s[i]>0?1:0/* 本來會扣到的 */,d=add(i,ok?2:t.jobLow?0:-1/* 最低分猜錯不扣 */,'card',{j});stJx(i,j,d,sv);if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
+  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}const g=t.jobLow?2:1/* 最低分：真的搶到再 +1 */;add(o,-1,'card',{j,by:i});add(i,g,'card',{j});stJx(i,j,g,g-1);jfx.push({id:newId(),k:'jobRob',team:i,target:o,n:g});return}
+  if(j==='hunter'&&T&&wrongQ(o)){const h=t.jobLow?2:1/* 最低分：再 −1 */;if(isDoc(o)){dh[o]+=h;dsrc.push([o,'hunter',h]);return}const d=add(o,-h,'card',{j,by:i});if(d<0)stJx(i,j,d,-d-1);if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o,n:-d});return}
   if(j==='pol'&&ok&&T)polT.push([i,o])});
  return{s,st,it,dh,jlog,polT,jfx,dsrc}}
 function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrIssue('重複結算',S.qNum+'');return}const dbl=[],f=curField();
@@ -2574,7 +2577,7 @@ function cardEffect(team,card,target,text,give,take){
   case'storm':S.teams.forEach(x=>{[x.a,x.b]=[x.b,x.a];[x.pa,x.pb]=[x.pb,x.pa]});S.anim={id:newId(),k:'storm',team};break;
   case'steal':{const tt=S.teams[target];t.stealUsed=true;
    const fh=freeHand(target);if(S.rev)S.wleft=15000;if(isLowest(team)&&!take){S.steal={by:team,to:target,pick:true,free:fh};break}
-   if(isLowest(team)){stEff('steal');const tk=take&&fh.includes(take)?take:fh[Math.floor(Math.random()*fh.length)];if(!tk)break;const n0=tt.hand.length;tt.hand.splice(tt.hand.indexOf(tk),1);t.hand.push(tk);if(tk==='bomb')glog('bombSteal',{t:tn(team),x:S.bombX|0});S.anim={id:newId(),k:'steal',team,target,n:n0}}
+   if(isLowest(team)){stEff('steal');const tk=take&&fh.includes(take)?take:fh[Math.floor(Math.random()*fh.length)];if(!tk)break;const n0=tt.hand.length;tt.hand.splice(tt.hand.indexOf(tk),1);t.hand.push(tk);stLoot(team,target,tk,'steal',1)/* 📊 */;if(tk==='bomb')glog('bombSteal',{t:tn(team),x:S.bombX|0});S.anim={id:newId(),k:'steal',team,target,n:n0}}
    else S.steal={by:team,to:target,free:fh};break}
   case'plus':t.plusUsed=true;t.plusOn=true;t.plusLow=isLowest(team);pv=t.plusLow;break;/* 加分卡：出牌時記下是不是最低分；答對才在結算加分（答錯也用掉） */
   case'punish':S.punish=(S.punish||[]).concat({by:team});S.anim={id:newId(),k:'punish',team};break;/* 懲罰卡：除了出牌的人（隊），其他答錯的 −1；各自為營主持人沒被猜中也 −1 */
@@ -2752,7 +2755,7 @@ break}
  case'jobPick':{const P=S.jpick,t=S.teams[a.team];if(S.phase!=='jobPick'||!P||!t)return false;const v=a.mode;if(v==='keep'){if(!P.re)return false}else if(!jobAvail(v)||(P.re&&t.job===v))return false;if(P.sel[a.team]!=null)return false/* 選了就不能改 */;P.sel[a.team]=v;if(P.sel.every(x=>x!=null))jobReveal();break}
  case'jobEnd':if(S.phase!=='jobPick')return false;jobReveal();break;
  case'jobGo':{if(S.phase!=='jobIntro')return false;const b=S.jpick&&S.jpick.back;S.jpick=null;S.jobDone=true;if(b==='field'){fieldCont();break}afterMap();break}
- case'seerUse':{const t=S.teams[a.team];if(!seerCan(a.team)||(a.pid&&a.pid!==t.pa))return false;const src=seerSrc(a.team),ans=ansCore((S.answers||{})[src]);t.jobN=Math.max(0,(t.jobN|0)-1);t.seerQ=true;const low=isLowest(a.team),mk=low&&ansMask((S.answers||{})[src]);event({k:'job',j:'seer',team:a.team,low})/* 占卜師用了：大家畫面上方跳黃色提示（跟卡片一樣），不寫是哪個字 */;S.priv=S.priv||{};S.priv[t.pa]=(S.priv[t.pa]||[]).concat({k:'seer',ch:Array.from(ans).pop()||'',...(mk||{})});glog('jobSeer',{t:tn(a.team),n:mk?mk.n:0});break}
+ case'seerUse':{const t=S.teams[a.team];if(!seerCan(a.team)||(a.pid&&a.pid!==t.pa))return false;const src=seerSrc(a.team),ans=ansCore((S.answers||{})[src]);t.jobN=Math.max(0,(t.jobN|0)-1);t.seerQ=true;const low=isLowest(a.team),mk=low&&ansMask((S.answers||{})[src]);event({k:'job',j:'seer',team:a.team,low})/* 占卜師用了：大家畫面上方跳黃色提示（跟卡片一樣），不寫是哪個字 */;S.priv=S.priv||{};S.priv[t.pa]=(S.priv[t.pa]||[]).concat({k:'seer',ch:Array.from(ans).pop()||'',...(mk||{})});glog('jobSeer',{t:tn(a.team),n:mk?mk.n:0,low:low?1:0});break}
  case'stageIntro':if(S.phase!=='deal'||(inAck()&&ackLeft().length))return false;S.phase='stageIntro';{const A=sushiCheckA();if(A)S.anim=A}break;
  case'draw':if(S.phase!=='stageIntro'||(S.win&&S.win.kind==='sushi'))return false;glog('stage',{x:sn(S.stage)});if(S.solo)glog('judge',{t:tn(S.judge)});drawQuestion();break;
  case'jShow':{if(!S.solo||S.phase!=='reveal'||S.jShown||fsHold())return false;S.jShown=true;musAns();glog('jshow',{t:tn(S.judge)});break}
@@ -2943,7 +2946,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_96';let verBad=false;
+const APP_VER='0.1_97';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}

@@ -253,3 +253,31 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  {const sv=[S.steal,S.event,me,myPid,asPlayer];asPlayer=true;const who=i=>{myPid=S.teams[i].pa;me=i;return pickNow()};S.event={id:'e',k:'card',c:'steal',team:0,target:1};S.steal={by:0,to:1,pick:true};ok('自己挑牌：挑的人不跳黃色提示，其他人照跳',who(0)&&!who(1)&&!who(2));S.steal.pick=false;ok('對方給牌：給的人不跳，其他人照跳',!who(0)&&who(1)&&!who(2));S.steal=null;ok('沒在選牌：照跳',!who(0)&&!who(1));[S.steal,S.event,me,myPid,asPlayer]=sv}
  ['jobHunter','jobDoc'].forEach(k=>{S.anim={id:'z',k,team:0,target:1,n:2};const c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa))));ok('手機收得到動畫 '+k,c.anim&&c.anim.k===k&&c.anim.n===2)});
  const kk=Object.keys(zh).filter(k=>/^(ev_jobL_|loot|dig|pickThis|expBusy|polPicking|polTakeQ|privN|privSeerN|lgReshuf2|lgJobExp2|lgJobPolP|lgJobSeerN)/.test(k));ok('新文字都有法文',kk.length>=20&&kk.every(k=>fr[k]),kk.length)}
+
+// 20 統計：每個職業最低分的效果、拿到什麼牌（0.1_97）
+{const keepShare=shareOn;globalThis.__STT={on:true};shareOn=true;
+ const go=(jobs,sc,base,tgt,o={})=>{toQ('friend',3,1,jobs);S.teams.forEach((t,i)=>{t.score=sc[i];t.hand=t.hand.filter(c=>c!=='bomb')});play(jobs.map(j=>j?'job':null),tgt);S.teams.forEach((t,i)=>{t.score=sc[i];t.base=base[i]});if(o.f)o.f();const r=stCur();applyScores();return r};
+ const jx=(r,j)=>JSON.stringify((r.jx||[]).find(x=>x[1]===j)||null),jb=(r,j)=>JSON.stringify(r.jobs.find(x=>x[1]===j)||null);
+ let r=go(['gam','doc','doc'],[1,5,5],[0,0,0],1);ok('賭徒最低分猜錯：少扣 1 分',jx(r,'gam')==='[0,"gam",0,1]'&&jb(r,'gam')==='[0,"gam",0,1]',[r.jx,r.jobs]);ok('上一步：一起退回（統計放在遊戲狀態）',!!S.stat);
+ r=go(['gam','doc','doc'],[0,5,5],[0,0,0],1);ok('0 分本來就扣不到：不算少扣',jx(r,'gam')==='[0,"gam",0,0]',r.jx);
+ r=go(['gam','doc','doc'],[9,5,5],[0,0,0],1);ok('賭徒平常猜錯：−1、沒有最低分標記',jx(r,'gam')==='[0,"gam",-1,0]'&&jb(r,'gam')==='[0,"gam",0]',[r.jx,r.jobs]);
+ r=go(['gam','doc','doc'],[1,5,5],[1,0,0],1);ok('賭徒最低分猜對：+2、成功',jx(r,'gam')==='[0,"gam",2,0]'&&jb(r,'gam')==='[0,"gam",1,1]',[r.jx,r.jobs]);
+ r=go(['robber','gam','gam'],[1,5,5],[1,1,1],1);ok('強盜最低分：+2，其中多 1',jx(r,'robber')==='[0,"robber",2,1]',r.jx);
+ r=go(['robber','gam','gam'],[9,5,5],[1,1,1],1);ok('強盜平常：+1',jx(r,'robber')==='[0,"robber",1,0]',r.jx);
+ r=go(['hunter','gam','gam'],[1,5,5],[0,0,1],1);ok('獵人最低分：對方 −2，其中多 1',jx(r,'hunter')==='[0,"hunter",-2,1]',r.jx);
+ r=go(['doc','hunter','gam'],[1,5,5],[0,0,1],0);ok('醫生最低分：+2，其中多 1；擋下的獵人不算扣到',jx(r,'doc')==='[0,"doc",2,1]'&&jx(r,'hunter')==='null'&&jb(r,'doc')==='[0,"doc",1,1]',[r.jx,r.jobs]);
+ const o1=stBuild('quit'),q1=o1.qs[o1.qs.length-1];ok('送出的一筆有這些',Array.isArray(q1.jx)&&q1.jobs.some(x=>x[3]===1));
+ // 拿到的牌
+ const ex=(low,deck)=>{toQ('friend',3,1,['exp','gam','gam']);S.teams.forEach((t,i)=>{t.score=i?3:low?1:9;t.hand=['plus']});S.deck=deck;S.discard=[];D({type:'bPick',team:0,card:'job'});[1,2].forEach(i=>{if(S.win&&!S.rev&&S.win.can[i]&&S.win.sel[i]==null)D({type:'bPick',team:i,mode:'no'})});let g=0;while(S.rev&&!S.dig&&!S.loot&&g++<20)D({type:'rStep'})};
+ ex(true,['swapQ','double','intel']);D({type:'digPick',team:0,card:'double'});ok('探險家最低分：記選了和沒選的',JSON.stringify(stCur().gt)==='[[0,-1,"double","exp",1,"intel"]]',stCur().gt);
+ ex(false,['swapQ','double']);ok('探險家平常：記抽到的',JSON.stringify(stCur().gt)==='[[0,-1,"double","exp",0]]',stCur().gt);
+ const rs=stCur();S.teams[1].hand=['swapQ'];stLog('swap',{});ok('換題：拿到的牌跟著換上來的題目，不重複',!rs.gt&&stCur()!==rs&&stCur().gt.length===1);
+ const st=low=>{toQ('friend',3,1,[]);S.teams.forEach((t,i)=>{t.score=i?3:low?1:9;t.hand=i?['double','plus']:['steal']});openWindow('pre');[0,1,2].forEach(i=>{if(S.win&&!S.rev&&S.win.can[i])D(i?{type:'bPick',team:i,mode:'no'}:{type:'bPick',team:0,card:'steal'})});let g=0;while(S.rev&&!S.steal&&g++<20)D(S.rev.ask?{type:'rTarget',team:0,target:1}:{type:'rStep'})};
+ st(true);D({type:'stealTake',team:0,card:'double'});ok('搶奪卡自己挑',JSON.stringify(stCur().gt)==='[[0,1,"double","steal",1]]',stCur().gt);
+ {const k=undoStack.length;D({type:'undo'});ok('上一步：拿到的牌的統計也退回',k>0&&!(stCur().gt||[]).length,stCur().gt)}
+ st(false);D({type:'stealGive',team:1,card:'plus'});ok('搶奪卡對方給',JSON.stringify(stCur().gt)==='[[0,1,"plus","steal",0]]',stCur().gt);
+ toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=['plus','double']});{const t=S.teams[0];t.job='pol';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4;applyScores();D({type:'stealTake',team:0,card:'double'});ok('政客自己挑',JSON.stringify(stCur().gt)==='[[0,1,"double","pol",1]]',stCur().gt)}
+ // 占卜師
+ toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);{const J=S.judge,o=(J+1)%4;S.teams.forEach((t,i)=>t.score=i===o?1:3);D({type:'judgeDone',pid:S.teams[J].pa,text:'紅色'});if(S.inv)D({type:'invDone'});D({type:'seerUse',team:o,pid:S.teams[o].pa});ok('占卜師最低分標記',jb(stCur(),'seer')===`[${o},"seer",0,1]`,stCur().jobs)}
+ ok('名字不在統計裡',!JSON.stringify(stBuild('quit').qs).includes(tn(0)));
+ delete globalThis.__STT;shareOn=keepShare}
