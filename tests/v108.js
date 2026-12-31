@@ -660,3 +660,12 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  D({type:'bUndo',team:1});render();ok('重選：手牌回來',/id="blzone"[\s\S]*class="hand"/.test(appEl.innerHTML));
  D({type:'bPick',team:1,mode:'no'});render();h=appEl.innerHTML;ok('不出：一樣寫決定好了',h.includes(L('blDecided'))&&!h.includes('🙅 不出</h2>'));
  asPlayer=false;myPid=hostPid();ok('法文有決定好了',!!fr.blDecided&&fr.blPickT.includes('aucune'))}
+// §84 12-31：統計分數來源把「被別人的職業扣的」(jh) 跟「自己的職業」(j) 分開記
+{globalThis.__STT={on:true};shareOn=true;toQ('solo',4,0,[]);const r=stCur();delete r.pts;delete r.src;
+ S.teams[0].job='hunter';S.teams[1].job='doc';S.teams[2].job='gam';S.teams[3].job='robber';S.teams.forEach(t=>t.gained=0);
+ S.settle={it:[[{j:'robber',by:3,d:-1}],[{j:'hunter',by:0,d:-1}],[{j:'gam',d:-1}],[{j:'robber',d:1}]]};stScore();
+ const j=(r.src&&r.src.j)||[],jh=(r.src&&r.src.jh)||[];
+ ok('賭徒沒中、強盜拿到的分：算自己的職業',j[2]===-1&&j[3]===1,r.src);
+ ok('被獵人、強盜扣的：算被別人的職業扣',jh[0]===-1&&jh[1]===-1&&!j[0]&&!j[1],r.src);
+ ok('結算時被獵人、強盜扣分會記是誰出的',(String(scorePass).match(/\{j,by:i\}/g)||[]).length===2);
+ ok('每人總分來源有 jh',String(stBuild).includes('by={q:0,c:0,f:0,j:0,jh:0}'))}

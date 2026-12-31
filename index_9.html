@@ -2039,8 +2039,8 @@ function stDrop(c){try{if(S&&S.stat&&CARDS[c])stCd(c).drop++}catch(e){}}
 function stEff(c){try{if(S&&S.stat&&CARDS[c])stCd(c).eff++}catch(e){}}
 /* 每題結算完：得分、來源、答對、作答秒數、職業成功、最低分、第一名換人、中場名次 */
 function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if(!r||r.pts)return;const R=S.settle||{},it=R.it||[],N=S.teams.length,z=()=>S.teams.map(()=>0);
- r.pts=S.teams.map(t=>t.gained|0);const src={q:z(),c:z(),f:z(),j:z()};
- S.teams.forEach((t,i)=>(it[i]||[]).forEach(x=>{const v=x.d|0;if(!v||x.t==='stBoom'||(x.j==='doc'&&x.b!=null))return/* 炸彈、醫生 +1 另外補（stAdj） */;const k=x.f?'f':x.j?'j':x.c?'c':'q';src[k][i]+=v;
+ r.pts=S.teams.map(t=>t.gained|0);const src={q:z(),c:z(),f:z(),j:z(),jh:z()}/* j＝自己的職業（賭徒輸了是負的）；jh＝被別人的職業扣的（獵人、強盜；12-31 分開記） */;
+ S.teams.forEach((t,i)=>(it[i]||[]).forEach(x=>{const v=x.d|0;if(!v||x.t==='stBoom'||(x.j==='doc'&&x.b!=null))return/* 炸彈、醫生 +1 另外補（stAdj） */;const k=x.f?'f':x.j?(x.by!=null&&x.by!==i?'jh':'j'):x.c?'c':'q';src[k][i]+=v;
   if(x.j){if(t.job===x.j)stJb(x.j).pts+=v/* 自己的職業帶來的（賭徒輸了是負的） */;else if(v<0)stJb(x.j).hurt+=-v}
   if(x.c==='plus'&&v>=2)stCd('plus').eff++;if(x.c==='punish'&&v<0&&S.solo&&i===S.judge)stCd('punish').eff++}));
  for(const k in src)if(src[k].some(v=>v))(r.src=r.src||{})[k]=src[k];
@@ -2081,7 +2081,7 @@ function stDev(){const u=navigator.userAgent||'';const dev=/iPhone|iPad|iPod/.te
 function stBuild(end){const T=S.stat,X=stSX(),N=S.teams.length,now=stNow();stQT(stCur());stPh(X,X.pz||now);X.phT=X.pz||now;
  const qs=T.qs.map(r=>{const o={};for(const k in r)if(k[0]!=='_')o[k]=r[k];if(o.cards&&!o.cards.length)delete o.cards;if(o.jobs&&!o.jobs.length)delete o.jobs;return o});
  const done=qs.filter(r=>r.fate==='ok'&&r.pts),rk=S.teams.map((_,i)=>stRank(i)),c=S.cfg||{};
- const pl=S.teams.map((t,i)=>{const by={q:0,c:0,f:0,j:0};done.forEach(r=>{if(r.src)for(const k in r.src)by[k]+=r.src[k][i]|0});
+ const pl=S.teams.map((t,i)=>{const by={q:0,c:0,f:0,j:0,jh:0};done.forEach(r=>{if(r.src)for(const k in r.src)by[k]+=r.src[k][i]|0});
   const o={s:t.score|0,r:rk[i],na:done.filter(r=>S.solo?r.j!==i:true).length,nc:done.filter(r=>r.ok.includes(i)).length,by,low:done.filter(r=>r.low.includes(i)).length,dc:X.dcSeat[i]|0};
   if(T.rh)o.rh=T.rh[i];if(S.solo){o.nj=done.filter(r=>r.j===i).length;o.jg=done.filter(r=>r.j===i&&r.ok.length).length}
   const h=T.jh[i];if(S.jobsOn&&h&&h.length)o.job=h.length>1?h.slice():h[0];return o});
@@ -2449,8 +2449,8 @@ function scorePass(){
  S.teams.forEach((t,i)=>{if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
   if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(JOB_NOJ.includes(j)&&o===S.judge))){no('jneJudge');return}
   if(j==='gam'){const d=add(i,ok?2:-1,'card',{j});if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
-  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}add(o,-1,'card',{j});add(i,1,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o});return}
-  if(j==='hunter'&&T&&wrongQ(o)){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'hunter']);return}const d=add(o,-1,'card',{j});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o});return}
+  if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber']);return}if(s[o]<=0){no('jneZero');return}add(o,-1,'card',{j,by:i});add(i,1,'card',{j});jfx.push({id:newId(),k:'jobRob',team:i,target:o});return}
+  if(j==='hunter'&&T&&wrongQ(o)){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'hunter']);return}const d=add(o,-1,'card',{j,by:i});if(d<0)jfx.push({id:newId(),k:'jobHunter',team:i,target:o});return}
   if(j==='pol'&&ok&&T)polT.push([i,o])});
  return{s,st,it,dh,jlog,polT,jfx,dsrc}}
 function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrIssue('重複結算',S.qNum+'');return}const dbl=[],f=curField();
@@ -2913,7 +2913,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_88';let verBad=false;
+const APP_VER='0.1_89';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
