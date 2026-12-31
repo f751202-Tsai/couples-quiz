@@ -92,8 +92,8 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  ui.sheet='cards';const sh=pview(OP);ok('打開卡片欄：占卜師卡亮著排第一張（剩 2 次）',/<div class="hand"><button class="pcard live" data-act="cardView" data-card="job">/.test(sh)&&sh.includes('剩 2 次'));
  ui.cview='job';ok('點占卜師卡：有「使用這張」',pview(OP).includes('data-act="seerUse"'));ui.cview=null;ui.sheet=null;
  {const co=S.cardsOn,hd=S.teams[o].hand.slice();S.cardsOn=false;S.teams[o].hand=[];ui.sheet='cards';const h=pview(OP);ok('占卜師能用：卡片欄有一個紅色 !',h.split('class="tabbang"').length===2);ok('沒開卡片只開職業：也有卡片欄，裡面只有占卜師卡',h.includes(L('tabCardsHot'))&&h.includes('data-card="job"'));ui.sheet=null;S.cardsOn=co;S.teams[o].hand=hd;}
- D({type:'seerUse',team:o,pid:OP});const pr=(S.priv[OP]||[]).find(x=>x.k==='seer');ok('看到最後一個字（標點不算）',pr&&pr.ch==='茶',pr);ok('次數 −1、這題不能再用',S.teams[o].jobN===1&&!seerCan(o));
- ok('只有自己看得到',!(stateFor(S.teams[(J+2)%4].pa).priv[OP]));ok('手機題目下面顯示',pview(OP).includes('答案有 4 個字，最後一個字是')&&pview(OP).includes('○○○茶！'));/* 大家同分＝最低分（0.1_96） */
+ S.teams[J].score=9;/* 有人領先，o 才算最低分（0.2_00：全部同分不算） */D({type:'seerUse',team:o,pid:OP});const pr=(S.priv[OP]||[]).find(x=>x.k==='seer');ok('看到最後一個字（標點不算）',pr&&pr.ch==='茶',pr);ok('次數 −1、這題不能再用',S.teams[o].jobN===1&&!seerCan(o));
+ ok('只有自己看得到',!(stateFor(S.teams[(J+2)%4].pa).priv[OP]));ok('手機題目下面顯示',pview(OP).includes('答案有 4 個字，最後一個字是')&&pview(OP).includes('○○○茶！'));
  S.priv[OP].push({k:'intel',ch:'珍'});const P=pview(OP);ok('跟情報卡同時有：合併成一格',P.includes('珍○○茶')&&P.includes('答案有 4 個字')&&!P.includes('答案的第一個字'));
  ok('用掉後紅色 ! 消失',!pview(OP).includes('tabbang'));ok('紀錄寫占卜師',S.log.some(e=>e.k==='jobSeer'));
  toQ('solo',4,0,['seer','seer','seer','seer']);ok('普通題不能用',!seerCan((S.judge+1)%4))}
@@ -299,3 +299,16 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  // 手牌的大卡：最低分才亮
  toQ('friend',3,1,['gam','gam','gam']);S.teams.forEach((t,i)=>t.score=i?5:1);const f0=jobFace('gam',0,1),f1=jobFace('gam',1,1);ok('手牌大卡：最低分亮、寫滿足；不是就變灰',/<div class="pds"><span class="lowc on">📉/.test(f0)&&f0.includes('滿足最低分條件')&&/lowc off">📉/.test(f1)&&!f1.includes('滿足'));
  LANG='fr';ok('法文七個職業都有獨立一行、原句拿掉',JOB_KEYS.every(j=>{const h=jobFace(j,null,1,0,1);return /📉 Si (tu es|vous êtes) dernier/.test(h)&&(h.match(/au score/g)||[]).length===1}));LANG='zh';ok('中文七個都有',JOB_KEYS.every(j=>/📉 如果是最低分，/.test(jobFace(j,null,1,0,1))&&(jobFace(j,null,1,0,1).match(/最低分/g)||[]).length===1))}
+// 22 全部同分不算最低分（0.2_00）：卡片、職業的加成不發動；部分同分照算；逆轉山丘、最低分加抽不變
+for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam','gam','gam'].slice(0,n);
+ toQ(m,n,1,J2);S.teams.forEach(t=>t.score=3);ok(m+n+' 全部同分：沒有人是最低分',S.teams.every((_,i)=>!isLowest(i)));
+ S.teams[n-1].score=5;ok(m+n+' 有人領先：其他人都算最低分',S.teams.every((_,i)=>isLowest(i)===(i<n-1)));
+ S.teams.forEach(t=>{t.score=3});const pl=m==='solo'?(S.judge+1)%n:0;play(S.teams.map((_,i)=>i===pl?'job':null),0);ok(m+n+' 全部同分翻職業卡：不記最低分、次數照扣',S.teams[pl].jobOn&&!S.teams[pl].jobLow&&S.teams[pl].jobN===2,[S.teams[pl].jobLow,S.teams[pl].jobN])}
+{toQ('friend',3,1,['exp','gam','gam']);S.teams.forEach(t=>t.score=3);const n0=S.teams[0].hand.length;play(['job'],0);ok('全部同分探險家：只抽 1 張、不用選',!S.dig&&S.teams[0].hand.length===n0+1);
+ toQ('friend',3,1,['gam','gam','gam']);S.teams.forEach(t=>t.score=3);const f=jobFace('gam',0,1);ok('全部同分：手牌大卡的最低分那行變灰、不寫滿足條件',/lowc off/.test(f)&&!f.includes('滿足最低分條件'));
+ ok('全部同分：加分卡、搶奪卡大卡也不寫滿足條件',!cardFace('plus',0,1).includes('滿足最低分條件')&&!cardFace('steal',0,1).includes('滿足最低分條件'));
+ S.refill=S.refill.map(()=>({all:0,low:1}));S.cardsOn=true;S.teams.forEach(t=>t.hand=[]);stageEndDraws();ok('全部同分：最低分加抽照舊每隊 1 張',S.draws.length===3,S.draws.length);
+ const LI=(c,j)=>{S.phase='q';S.cardsOn=c;S.jobsOn=j;return rulesHTML()},m=(c,j)=>(LI(c,j).match(/<li>全部隊伍同分時[^<]*/)||[''])[0].slice(4);
+ const go0=gameOn;ok('規則頁補充說明：兩種都有',m(true,true).includes('全部隊伍同分時，')&&/和職業的最低分加成不發動/.test(m(true,true)),m(true,true));
+ ok('只有職業：只寫職業',m(false,true)==='全部隊伍同分時，職業的最低分加成不發動',m(false,true));ok('只有卡片：不寫職業',m(true,false)&&!m(true,false).includes('職業'),m(true,false));ok('都沒有：不寫這句',m(false,false)==='');
+ S.solo=true;ok('各自為營寫「全部玩家」',LI(true,true).includes('全部玩家同分時，'));ok('卡片、職業說明沒有加這句',!JOB_KEYS.some(j=>jdTxt(j).includes('全部'))&&!cdl('plus').includes('全部')&&!cdl('steal').includes('全部'))}
