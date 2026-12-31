@@ -538,10 +538,17 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  S.phase='pre';PD(b,{type:'awayOn'});ok('不在作答時收到離開：不理',!S.awayNow);
  ok('法文有離開中',!!fr.awayNow&&!!fr.awayNowTag)}
 // 69 12-29：房間設置的預計遊玩時間、統計多記每題時間 qt 和預計時間 cfg.est
-{fresh('solo');D({type:'cfgSoloN',v:6});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
+{fresh('solo');D({type:'cfgSoloN',v:8});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
  ok('各難度 3 題、都不開：21 分鐘',estSec()===1260&&estHTML().includes('約 21 分鐘'),estSec());ok('房主畫面在設定完成上面',(()=>{ui.wzSub=null;const h=hview(),i=h.indexOf('預計遊玩時間');return i>0&&i<h.indexOf('data-act="cfgDone"')})());
  S.cfg.cards.on=true;S.cfg.fields.on=true;S.cfg.jobs={on:true};ok('卡片＋場地＋職業都開：33 分鐘',fieldSel().length>0&&estSec()===1980&&estHTML().includes('約 33 分鐘'),estSec());
- S.cfg.st[2].on=false;ok('關掉一關會重算',estSec()===1980-3*(150+60));ok('法文有預計時間',!!fr.estT&&!/[\u4e00-\u9fff]/.test(fr.estT))}
+ S.cfg.st[2].on=false;ok('關掉一關會重算',estSec()===1980-3*(150+60));ok('法文有預計時間',!!fr.estT&&!/[\u4e00-\u9fff]/.test(fr.estT));
+ S.cfg.st[2].on=true;
+ // 12-31：總人數比 8 人每少 1 人，每題 -5 秒，最多 -20 秒（卡片、場地、職業加的不扣）
+ D({type:'cfgSoloN',v:6});[0,1,2,3].forEach(s=>S.cfg.st[s].count=3);ok('6 人：每題 -10 秒',estSec()===1980-12*10,estSec());
+ D({type:'cfgSoloN',v:4});[0,1,2,3].forEach(s=>S.cfg.st[s].count=5);ok('4 人 20 題全開：約 48 分鐘（最多 -20 秒）',estSec()===2900&&estHTML().includes('約 48 分鐘'),estSec());
+ D({type:'cfgSoloN',v:3});[0,1,2,3].forEach(s=>S.cfg.st[s].count=5);ok('3 人也最多 -20 秒',estSec()===2900,estSec());
+ D({type:'cfgMode',mode:'friend'});S.cfg.cards.on=true;S.cfg.fields.on=true;S.cfg.jobs={on:true};D({type:'cfgTeams',v:3});[0,1,2,3].forEach(s=>S.cfg.st[s].count=3);ok('組隊 3 隊＝6 人：每題 -10 秒',cfgHeads()===6&&estSec()===1980-12*10,[cfgHeads(),estSec()]);
+ D({type:'cfgTeams',v:4});[0,1,2,3].forEach(s=>S.cfg.st[s].count=3);ok('組隊 4 隊＝8 人：不扣',estSec()===1980,estSec())}
 {const keepShare=shareOn,keepNow=Date.now;globalThis.__STT={on:true};shareOn=true;let t=keepNow();Date.now=()=>t;
  toQ('solo',4,0,[]);ok('開始遊戲時記下預計時間',S.stat.est>0&&S.stat.est===estSec(),[S.stat.est]);const r=stCur();stTick();
  t+=20000;S.paused=true;stTick();t+=10000;S.paused=false;stTick();t+=10000;stLog('swap',{});const n=stCur();ok('換題：新的一題接著算',n!==r&&n._q0===r._q0);

@@ -2909,7 +2909,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_84';let verBad=false;
+const APP_VER='0.1_85';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4192,8 +4192,8 @@ function saveCustNm(){const el=$('#custNm'),nm=el?el.value.trim().slice(0,12):''
 /* 房間設置的子頁：選好（個人／團體、人數）就自動回到房間設置 */
 function wzPick(a){if(!['play','size'].includes(ui.wzSub))return false;dispatch(a);const st=ui.wzStack||[];ui.wzSub=st.length?st.pop():null;render();return true}
 /* 子頁最下面只放這頁的主要按鈕（新增：下一步；編輯：儲存）；沒有就不放。返回在左上 */
-/* 預計遊玩時間（12-29 使用者給的算法）：簡單、普通題每題 1 分鐘，困難、專家題每題 2 分 30 秒；有開卡片每題 +30 秒、場地 +10 秒、職業 +20 秒；四捨五入到分鐘 */
-const estSec=()=>{const c=S&&S.cfg;if(!c)return 0;let n=0,t=0;cfgStages().forEach(s=>{const k=Math.max(0,Math.min(c.st[s].count|0,cfgAvail(s)));n+=k;t+=k*(PK(s)?60:150)});return t+n*((c.cards&&c.cards.on?30:0)+(fieldSel().length?10:0)+(c.jobs&&c.jobs.on?20:0))};
+/* 預計遊玩時間（12-29 使用者給的算法）：簡單、普通題每題 1 分鐘，困難、專家題每題 2 分 30 秒（以 8 人算；12-31：總人數每少 1 人每題 -5 秒，最多 -20 秒）；有開卡片每題 +30 秒、場地 +10 秒、職業 +20 秒；四捨五入到分鐘 */
+const estSec=()=>{const c=S&&S.cfg;if(!c)return 0;let n=0,t=0;cfgStages().forEach(s=>{const k=Math.max(0,Math.min(c.st[s].count|0,cfgAvail(s)));n+=k;t+=k*(PK(s)?60:150)});return t-n*Math.min(20,Math.max(0,(8-cfgHeads())*5))+n*((c.cards&&c.cards.on?30:0)+(fieldSel().length?10:0)+(c.jobs&&c.jobs.on?20:0))};
 const estHTML=()=>{const t=estSec();return t>0?`<p class="okc" style="flex-basis:100%;text-align:center;margin:0">${L('estT',{n:Math.max(1,Math.round(t/60))})}</p>`:''};
 function wzSubCtrl(){const sub=ui.wzSub;let pri='';
  if(sub==='custNew')pri=`<button class="big" data-act="custNewGo">${L('wzNext')}</button>`;
