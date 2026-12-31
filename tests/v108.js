@@ -626,3 +626,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('圖片載不到換回原本的字',SRC.includes("t.classList.contains('emo'))try{t.replaceWith(document.createTextNode(t.alt))"));
  ok('沒有真的網頁時不會出錯',(()=>{try{emoImg({});return true}catch(e){return false}})());
  ok('更多頁有授權說明',verHTML().includes(L('emoCredit')))}
+// §81 12-31：排序題情報卡、占卜師取字拿掉 ①②③；首頁縮小；題目文字
+{ok('排序題：情報卡第一個字是「火」',Array.from(ansCore('① 火鍋 ② 拉麵 ③ 燒肉'))[0]==='火');ok('排序題：占卜師最後一個字是「肉」',Array.from(ansCore('① 火鍋 ② 拉麵 ③ 燒肉')).pop()==='肉');
+ ok('一般答案照舊、頭尾標點不算',Array.from(ansCore('「珍珠奶茶」！'))[0]==='珍'&&Array.from(ansCore('「珍珠奶茶」！')).pop()==='茶');
+ ok('首頁四格圖示 48px',SRC.includes('.lcard .lic{width:48px;height:48px;'));ok('有繼續遊戲格時 logo 縮小',SRC.includes('LOGO(res?60:100,1)'));
+ const all=[].concat(...['solo','friend','couple'].map(m=>[].concat(...[0,1,2,3].map(s=>BANKS[m][s]||[]))));
+ ok('題目不再寫 ±',!all.some(q=>/±/.test(q.zh+(q.me||'')+(q.fr||'')+(q.mefr||''))),all.filter(q=>/±/.test(q.zh+(q.me||''))).map(q=>q.zh));
+ ok('「我」版本不寫「你」借錢',!all.some(q=>/跟你借/.test(q.me||'')));
+ ok('幽默題寫覺得自己',all.some(q=>q.zh==='被猜者覺得自己幽默嗎？')&&all.some(q=>q.me==='我覺得自己幽默嗎？')&&!all.some(q=>q.me==='我幽默嗎？'))}
