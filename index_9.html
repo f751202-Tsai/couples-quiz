@@ -555,6 +555,7 @@ button.big,.ctrl button,.pausebig{font-size:18px}
 .foot>.waitbox{margin:6px 12px 0;padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#2b1a3c}.foot>.waitbox .wchip{font-size:.8em;padding:2px 8px}.foot>.waitbox .wlabel{margin:0;font-size:.85em}.foot>.waitbox .wchips{margin:0}
 /* 「目前在等」放在最下面按鈕上方：不用往下捲就看得到誰還沒按 */
 .foot{position:sticky;bottom:0;z-index:6;margin-top:auto;background:#1a0e26;border-top:1px solid rgba(255,255,255,.1);margin-left:-12px;margin-right:-12px}
+.stabs .tabbang{position:absolute;top:-2px;right:0;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:#ff5c7a;color:#fff;font-size:14px;font-weight:900}/* 🔮 占卜師可以用：卡片欄右上角紅色「!」（12-31） */
 .foot .stabs{position:static;margin:0;border:0;background:none}
 .abar{display:flex;flex-direction:column;gap:8px;padding:10px 12px 4px}.abar button{width:100%;min-width:0}
 .client{min-height:100vh;min-height:100dvh;padding-bottom:0}
@@ -2915,7 +2916,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_91';let verBad=false;
+const APP_VER='0.1_92';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3191,18 +3192,20 @@ function emoImg(root){if(!root||typeof document==='undefined'||!document.createT
   if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(f,n)})
 }catch(e){}}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.classList&&t.classList.contains('emo'))try{t.replaceWith(document.createTextNode(t.alt))}catch(x){}},true);
-function cjkWrap(root){emoImg(root);if(!SEG||!root||LANG==='fr')return;try{const re=wbTerms();const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||/^(TEXTAREA|INPUT|SCRIPT|STYLE|OPTION|SELECT|TITLE)$/.test(p.tagName)||p.closest('[contenteditable],svg,.scores')/* 玩家框每行不換行、太長用「…」：不放換行點（換行點在 nowrap 也會斷行） */||n.nodeValue.length<6||!CJK.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+function cjkWrap(root){emoImg(root);if(!SEG||!root||LANG==='fr')return;try{const re=wbTerms();const W=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||/^(TEXTAREA|INPUT|SCRIPT|STYLE|OPTION|SELECT|TITLE)$/.test(p.tagName)||p.closest('[contenteditable],svg,.scores')/* 玩家框每行不換行、太長用「…」：不放換行點（換行點在 nowrap 也會斷行） */||n.nodeValue.length<(p.querySelector(':scope>.qj')?2:6)/* 題目裡夾著名字：短的片段也要能換行 */||!CJK.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
  const L0=[];let n;while(n=W.nextNode())L0.push(n);
+ const NOSTART=/^[、，。！？；：」』）)…・%！？,.!?:;\]}〉》]/,NOEND=/[「『（(\[{〈《]$/;
  L0.forEach(t=>{const s=t.nodeValue,keep=[];re.lastIndex=0;let m;while(m=re.exec(s)){keep.push([m.index,m.index+m[0].length]);if(!m[0].length)re.lastIndex++}
   const inK=x=>keep.some(([a,b])=>x>a&&x<b);
   const f=document.createDocumentFragment();let pos=0,buf='';
-  const NOSTART=/^[、，。！？；：」』）)…・%！？,.!?:;\]}〉》]/,NOEND=/[「『（(\[{〈《]$/;
   for(const g of SEG.segment(s)){if(pos>0&&!inK(pos)&&!NOSTART.test(g.segment)&&!NOEND.test(buf)){f.appendChild(document.createTextNode(buf));f.appendChild(document.createElement('wbr'));buf=''}
    buf+=inK(pos)||!/\s/.test(g.segment)?g.segment:g.segment;pos+=g.segment.length}
   f.appendChild(document.createTextNode(buf));
   /* 數字和單位之間的空白不換行（+1 分、3 張） */
   f.childNodes.forEach(c=>{if(c.nodeType===3)c.nodeValue=c.nodeValue.replace(/(\d)\s(?=[分張秒題關人隊個])/g,'$1 ').replace(/(第)\s(?=\d)/g,'$1 ')});
-  const p=t.parentElement;t.replaceWith(f);if(p&&p.style.wordBreak!=='keep-all')p.style.wordBreak='keep-all'})}catch(e){}}
+  const p=t.parentElement;t.replaceWith(f);if(p&&p.style.wordBreak!=='keep-all')p.style.wordBreak='keep-all'});
+ /* 題目裡的名字前後可以換行（名字長時題目才不會超出畫面，12-31）；標點照樣不放行首 */
+ root.querySelectorAll('.qj').forEach(q=>{const a=q.previousSibling,b=q.nextSibling;if(a&&a.nodeType===3&&a.nodeValue&&!NOEND.test(a.nodeValue))q.before(document.createElement('wbr'));if(b&&b.nodeType===3&&b.nodeValue&&!NOSTART.test(b.nodeValue))q.after(document.createElement('wbr'))})}catch(e){}}
 /* 視窗已經開著時重畫，不要再播一次滑上來的動畫（之前按「更多」裡的按鈕畫面會閃一下就是這個） */
 let sheetKeys=new Set();
 function stillSheets(root){try{const nk=new Set();root.querySelectorAll('.sheet').forEach(el=>{const h=el.querySelector('h2,h3,.fx-title,b');const k=(h?h.textContent:'').slice(0,40)+'|'+el.className;if(sheetKeys.has(k)){el.classList.add('still');const m=el.closest('.modal');if(m)m.classList.add('still')}nk.add(k)});sheetKeys=nk}catch(e){}}
@@ -4028,9 +4031,9 @@ function autoSheet(){if(!S||!isPlayer()||!S.teams[me])return;const sp=S.win&&['s
  /* 開始翻牌：關掉手牌視窗（翻牌中手牌不能按，不要留一個灰的視窗） */if(S.rev&&ui.sheet==='cards'){const rk=[S.qNum,S.win&&S.win.kind,S.undoN|0].join('|');if(ui.revK!==rk){ui.revK=rk;ui.sheet=null;ui.autoSheet=false}}
  if(open&&ui.autoKey!==key){ui.autoKey=key;ui.sheet='cards';ui.autoSheet=true}
  if(!open&&ui.autoSheet){ui.autoSheet=false;if(ui.sheet==='cards'&&!ui.confirm&&!ui.cview&&!ui.pick)ui.sheet=null}}
-function soloTabs(){if(!S)return'';autoSheet();const t=S.teams[me],pre=['config','lobby'].includes(S.phase);const lv=liveCards(),hot=!!(lv&&lv.list.length)||seerCanMe()/* 🔮 占卜師能用：卡片欄跟可以出卡一樣亮框（12-25） */;
- const b=(m,ic,lab,cls='')=>`<button class="${ui.sheet===m?'on':''} ${cls}" data-act="sheet" data-mode="${m}"><span class="ti">${ic}</span><span>${lab}</span></button>`;
- return `<nav class="stabs">${!pre&&(S.cardsOn||S.jobsOn)&&t?(t.hand.length||hot?b('cards','🃏',hot?L('tabCardsHot'):L('tabCards',{n:t.hand.length}),hot?'hot':''):`<button disabled><span class="ti">🃏</span><span>${L('tabCards',{n:0})}</span></button>`):''}${pre?'':b('score','🏆',L('tabScore'))}${!pre&&(S.log||[]).length?b('log','📜',L('tabLog')):''}${b('more','⚙️',L('tabMore'))}</nav>`}
+function soloTabs(){if(!S)return'';autoSheet();const t=S.teams[me],pre=['config','lobby'].includes(S.phase);const lv=liveCards(),seer=seerCanMe(),hot=!!(lv&&lv.list.length)||seer/* 🔮 占卜師能用：卡片欄跟可以出卡一樣亮框（12-25） */;
+ const b=(m,ic,lab,cls='',bang)=>`<button class="${ui.sheet===m?'on':''} ${cls}"${bang?' style="position:relative"':''} data-act="sheet" data-mode="${m}"><span class="ti">${ic}</span><span>${lab}</span>${bang?'<span class="tabbang">!</span>':''}</button>`;
+ return `<nav class="stabs">${!pre&&(S.cardsOn||S.jobsOn)&&t?(t.hand.length||hot?b('cards','🃏',hot?L('tabCardsHot'):L('tabCards',{n:t.hand.length}),hot?'hot':'',seer):`<button disabled><span class="ti">🃏</span><span>${L('tabCards',{n:0})}</span></button>`):''}${pre?'':b('score','🏆',L('tabScore'))}${!pre&&(S.log||[]).length?b('log','📜',L('tabLog')):''}${b('more','⚙️',L('tabMore'))}</nav>`}
 /* 迴轉壽司店選卡、關卡結束丟牌：還沒選之前視窗沒有「關閉」（時間到會隨機，但玩家要知道一定要選） */
 const spMustPick=()=>!!(S&&isPlayer()&&me!=null&&S.teams[me]&&spOn()&&!S.win.done[me]&&(S.solo||mySlot()==='a')&&liveCards().list.length>0);
 /* 出卡時間還沒決定：選卡視窗沒有「關閉」，只能選一張卡或按「不出」，不會跳出去卻沒選 */

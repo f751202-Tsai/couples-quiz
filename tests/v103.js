@@ -87,15 +87,15 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const o=(J+1)%4;S.teams[o].jobN=0;ok('次數用完：不能出',jobWhy(o)==='jobNoN');}
 // 10 🔮 占卜師：困難、專家題，主持人寫好後才有按鈕；看最後一個字；一題一次；跟情報卡合併成一行
 {toQ('solo',4,1,['seer','seer','seer','seer']);play([],0);const J=S.judge,JP=S.teams[J].pa,o=(J+1)%4,OP=S.teams[o].pa;ok('占卜師不出現在選卡畫面',!S.log.some(e=>e.k==='job'));
- const hotTab=()=>pview(OP).includes(L('tabCardsHot'));ok('主持人還沒寫：卡片欄不亮、沒有使用鈕',!hotTab()&&!pview(OP).includes('data-act="seerUse"'));D({type:'judgeDone',pid:JP,text:'珍珠奶茶！'});if(S.inv)D({type:'invDone'});
+ const hotTab=()=>pview(OP).includes(L('tabCardsHot'));ok('主持人還沒寫：卡片欄不亮、沒有使用鈕',!hotTab()&&!pview(OP).includes('data-act="seerUse"'));ok('主持人還沒寫：沒有紅色 !',!pview(OP).includes('tabbang'));D({type:'judgeDone',pid:JP,text:'珍珠奶茶！'});if(S.inv)D({type:'invDone'});
  ok('主持人寫好：卡片欄亮框「可以用卡」、作答區沒有占卜師按鈕',hotTab()&&!pview(OP).includes('data-act="seerUse"'));
  ui.sheet='cards';const sh=pview(OP);ok('打開卡片欄：占卜師卡亮著排第一張（剩 2 次）',/<div class="hand"><button class="pcard live" data-act="cardView" data-card="job">/.test(sh)&&sh.includes('剩 2 次'));
  ui.cview='job';ok('點占卜師卡：有「使用這張」',pview(OP).includes('data-act="seerUse"'));ui.cview=null;ui.sheet=null;
- {const co=S.cardsOn,hd=S.teams[o].hand.slice();S.cardsOn=false;S.teams[o].hand=[];ui.sheet='cards';const h=pview(OP);ok('沒開卡片只開職業：也有卡片欄，裡面只有占卜師卡',h.includes(L('tabCardsHot'))&&h.includes('data-card="job"'));ui.sheet=null;S.cardsOn=co;S.teams[o].hand=hd;}
+ {const co=S.cardsOn,hd=S.teams[o].hand.slice();S.cardsOn=false;S.teams[o].hand=[];ui.sheet='cards';const h=pview(OP);ok('占卜師能用：卡片欄有一個紅色 !',h.split('class="tabbang"').length===2);ok('沒開卡片只開職業：也有卡片欄，裡面只有占卜師卡',h.includes(L('tabCardsHot'))&&h.includes('data-card="job"'));ui.sheet=null;S.cardsOn=co;S.teams[o].hand=hd;}
  D({type:'seerUse',team:o,pid:OP});const pr=(S.priv[OP]||[]).find(x=>x.k==='seer');ok('看到最後一個字（標點不算）',pr&&pr.ch==='茶',pr);ok('次數 −1、這題不能再用',S.teams[o].jobN===1&&!seerCan(o));
  ok('只有自己看得到',!(stateFor(S.teams[(J+2)%4].pa).priv[OP]));ok('手機題目下面顯示',pview(OP).includes('答案的最後一個字'));
  S.priv[OP].push({k:'intel',ch:'珍'});const P=pview(OP);ok('跟情報卡同時有：合併成一行',P.includes('第一個字是 珍，最後一個字是 茶')&&!P.includes('答案的第一個字'));
- ok('紀錄寫占卜師',S.log.some(e=>e.k==='jobSeer'));
+ ok('用掉後紅色 ! 消失',!pview(OP).includes('tabbang'));ok('紀錄寫占卜師',S.log.some(e=>e.k==='jobSeer'));
  toQ('solo',4,0,['seer','seer','seer','seer']);ok('普通題不能用',!seerCan((S.judge+1)%4))}
 // 11 🧭 探險家：翻到就抽 1 張；牌堆和棄牌都空沒效果但算次數
 {toQ('friend',3,1,['exp','gam','gam']);const t=S.teams[0],n0=t.hand.length;play(['job'],0);ok('探險家：抽 1 張',t.hand.length===n0+1&&t.jobN===2,[n0,t.hand.length]);ok('寫紀錄',S.log.some(e=>e.k==='jobExp'));
