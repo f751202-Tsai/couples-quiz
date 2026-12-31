@@ -675,3 +675,13 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('手機：倒數在一行裡',/<div class="phase">[^<]*(<img[^>]*>)?[^<]*<b class="timer">/.test(h),h.slice(h.indexOf('class="phase"')-20,h.indexOf('class="phase"')+200));
  ok('手機：不寫倒數結束前在手機選出答案',!vis.includes(L('phaseAnsEasy')));
  asPlayer=false;myPid=hostPid();render();ok('房主畫面：照舊寫這句和大倒數',appEl.innerHTML.includes(L('phaseAnsEasy'))&&appEl.innerHTML.includes('<div class="timer"></div>'))}
+// §86 12-31：玩家名字上限：中文 8 個字、英文 12 個字母；隊名照舊 12
+{const z='超級無敵好喝的珍珠奶茶哥',z8='超級無敵好喝的珍';
+ ok('中文 8 個字',nmCut(z)===z8,nmCut(z));ok('英文 12 個字母',nmCut('Christopher Wu')==='Christopher ',nmCut('Christopher Wu'));
+ ok('混用照比例',nmCut('珍奶珍奶abcdefghij')==='珍奶珍奶abcdef',nmCut('珍奶珍奶abcdefghij'));ok('emoji 不切半',nmCut('😀'.repeat(9))==='😀'.repeat(6));ok('空的不壞',nmCut(null)===''&&nmCut(undefined)==='');
+ fresh('friend');D({type:'cfgDone'});
+ D({type:'joinSlot',pid:'nmtest01',name:z,team:0,slot:'a'},true);const p=()=>S.players.find(x=>x.id==='nmtest01');
+ ok('加入時截成 8 個字',p()&&p().name===z8,p()&&p().name);
+ D({type:'rename',pid:'nmtest01',name:'Alexander Wu'},true);ok('改名：英文 12 個字母留著',p().name==='Alexander Wu',p().name);
+ D({type:'joinSpec',pid:'nmtest02',name:z},true);const q=S.players.find(x=>x.id==='nmtest02');ok('觀眾也是 8 個字',q&&q.name===z8,q&&q.name);
+ D({type:'setField',pid:'nmtest01',team:0,field:'name',value:z},true);ok('隊名照舊 12 個字',S.teams[0].name===z,S.teams[0].name)}
