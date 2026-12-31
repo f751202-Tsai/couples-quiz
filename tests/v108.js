@@ -87,7 +87,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
 // 21 得分說明只在房主畫面；手機不寫
 {toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const H=hview(),P=pview(S.teams[0].pa),n=qNote();ok('房主畫面有得分說明',H.includes(n));ok('手機沒有得分說明',!P.includes(n))}
 // 22 職訓局不換：次數 +1；選職業按了先確認
-{toPick('solo',4);ok('選職業寫「選了就不能改」',zh.jobPickQ.includes('不能改'));ok('確認框文字',zh.jobPickOk.includes('{j}')&&fr.jobPickOk&&zh.jobKeepOk.includes('+1'))}
+{toPick('solo',4);ok('選職業寫「選了就不能改」',zh.jobPickQ.includes('不能改'));ok('大卡、不換的文字',zh.jobPickEnd.includes('不能改')&&fr.jobPickEnd&&zh.jobKeepOk.includes('+1'))}
 // 23 音樂：房主切到玩家視角，照自己有沒有猜對
 {toQ('friend',2,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});S.teams[0].base=1;S.teams[1].base=0;musAns();ok('答對音樂：記每隊對錯',S.mus.k==='ok'&&S.mus.r[0]===true&&S.mus.r[1]===false)}
 // 24 選對象：跟分數頁一樣的排名列（照名次排、沒手牌的變灰不隱藏）
@@ -581,7 +581,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('解碼 App 版本清單有遊戲目前版本',DEC.includes(`["${APP_VER}",`))}
 // 74 12-30：手機職業介紹顯示其他人的職業小卡；選職業、職業介紹寫「共 n 次」，用卡的地方寫「剩 n 次」
 {for(const [m,n] of [['solo',8],['friend',4]]){toPick(m,n);S.jpick.sel=S.jpick.sel.map((v,i)=>JOB_KEYS[i%7]);D({type:'jobEnd'});
-  ok(m+' 到職業介紹',S.phase==='jobIntro',S.phase);const pid=S.teams[0].pa,h=pview(pid),cards=(h.match(/class="pcard"/g)||[]).length;
+  ok(m+' 到職業介紹',S.phase==='jobIntro',S.phase);const pid=S.teams[0].pa,h=pview(pid),cards=(h.match(/class="pcard tapview"/g)||[]).length;
   ok(m+' 手機：自己＋其他人全部小卡',cards===S.teams.length&&h.includes(L(S.solo?'jobOthers':'jobOthersT'))&&h.includes('deckgrid jobgrid'),cards);
   ok(m+' 手機：其他人的名字都有',S.teams.every((t,i)=>i===0||h.includes(esc(tn(i)))));
   ok(m+' 手機、房主寫共 n 次不寫剩',h.includes('共 ')&&!h.includes('剩 ')&&hview().includes('共 ')&&!hview().includes('剩 '))}
