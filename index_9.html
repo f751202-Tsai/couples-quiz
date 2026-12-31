@@ -2916,7 +2916,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.1_93';let verBad=false;
+const APP_VER='0.1_94';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4048,7 +4048,7 @@ const blMustPick=()=>spMustPick()||!!(S&&isPlayer()&&blOn()&&!blInline()&&!S.rev
 function sheetHTML(){if(!ui.sheet||!S)return'';const t=S.teams[me];let body='';
  if(ui.sheet==='cards'&&t&&S.win&&['sushi','trim'].includes(S.win.kind)&&liveCards().list.length){body=spSheetHTML(t)}
  else if(ui.sheet==='cards'&&t&&blOn()&&!S.rev&&S.win.can[me]){const w=S.win,sel=w.sel[me],pre=w.kind==='pre',tm=` <span class="wtimer" style="color:#ffd36b;font-size:.8em"></span>`;
-  if(blPicking())return `<div class="modal" style="background:none;pointer-events:none"><div class="sheet ssheet" id="blsheet" style="pointer-events:auto;padding:12px"><div style="zoom:.6">${handHTML(t)}</div><div style="display:flex;gap:10px"><button class="ghost big" style="flex:1 1 0" data-act="sheetClose">${L('sheetClose')}</button><button class="big" style="flex:1 1 0" data-act="done" data-team="${me}">${L('blNo')}</button></div></div></div>`;
+  if(blPicking())return `<div class="modal" style="background:none;pointer-events:none;padding:0"><div class="sheet ssheet" id="blsheet" style="pointer-events:auto;max-width:none;border-radius:22px 22px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))"><div style="zoom:.6">${handHTML(t)}</div><div style="display:flex;gap:10px"><button class="ghost big" style="flex:1 1 0" data-act="sheetClose">${L('sheetClose')}</button><button class="big" style="flex:1 1 0" data-act="done" data-team="${me}">${L('blNo')}</button></div></div></div>`;
   if(sel==null)body=`<h2 style="margin:0 0 4px">${L('blPickT')}${tm}</h2>${pre&&curQ()?`<p class="mq">${L('qLabel')}${qHTML(curQ())}</p>`:''}<div class="tapnote">${L('blTap')}</div>${handHTML(t)}<button class="ghost big full" data-act="done" data-team="${me}">${L('blNo')}</button>`;
   else body=`<h2 style="margin:0 0 4px">${L(sel==='no'?'blStNo':'blCovered')}${tm}</h2>${sel==='no'?`<p class="mq">${L('blNoSel')}</p>`:`<p class="mq">${L('blMine')}</p><div class="blmine"><div class="pcard">${cardFace(sel,me)}</div></div>`}<div class="tapnote">${w.pend[me]?L('blMateWait'):L(S.solo?'blWaitAll':'blWaitAllT')}</div><button class="ghost big full" data-act="bUndo" data-team="${me}">${L('blRedo')}</button>`}
  else if(ui.sheet==='cards'&&t){const lv=liveCards(),win=S.win&&!S.win.done[me],pre=S.win&&S.win.kind==='pre',list=win?usable(me,S.win.kind):[];
