@@ -648,3 +648,15 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  S.teams.forEach(t=>PD(t.pb,{type:'written',text:'貓'}));if(!jReady())S.teams.forEach(t=>{if(t.pb){S.answers[t.pb]='貓';S.written=(S.written||[]).concat(t.pb)}});
  const t0=S.teams[0];PD(t0.pa,{type:'ansDone',text:'狗'});S.bidT={[t0.pa]:500};PD(t0.pa,{type:'ansEdit'});ok('組隊猜題者可以改；競標場送出時間重算',!S.done2.includes(t0.pa)&&S.bidT[t0.pa]==null);
  const d0=JSON.stringify(S.done2||[]);PD(t0.pb,{type:'ansEdit'});ok('被猜者不能用修改',JSON.stringify(S.done2||[])===d0&&!answerers().includes(t0.pb))}
+// §83 12-31：手機出卡區不跳視窗，放畫面最下面；決定後寫「決定好了」＋重選；自己決定後才顯示還在決定
+{toQ('solo',4,0,[]);const T=S.teams[1];T.hand=['double','plus'];if(S.phase!=='pre'||!S.win){openWindow('pre')}S.teams[2].hand=['plus'];S.win.can=S.teams.map((_,i)=>i===1||i===2);S.win.done=S.teams.map((_,i)=>i!==1&&i!==2);/* 第 3 位還沒決定：不會馬上翻牌 */S.win.sel=S.teams.map(()=>null);
+ asPlayer=true;myPid=T.pa;me=1;ui.sheet=null;render();let h=appEl.innerHTML;
+ ok('選卡中：出卡區在畫面上（不是視窗）',h.includes('id="blzone"')&&h.includes(L('blPickT'))&&!/class="modal[^"]*"><div class="sheet ssheet"/.test(h)&&ui.sheet!=='cards',ui.sheet);
+ ok('選卡中：有手牌和不出、不顯示還在決定',/id="blzone"[\s\S]*class="hand"/.test(h)&&h.includes(L('blNo'))&&!h.includes(L('blWaitLab')));
+ ok('出卡區在題目區塊後面、分頁列前面',h.indexOf('id="blzone"')>h.indexOf('cqtext')&&h.indexOf('id="blzone"')<h.indexOf('class="foot"'));
+ D({type:'bPick',team:1,card:'double'});render();h=appEl.innerHTML;
+ ok('出卡後：決定好了＋重選、出現還在決定、沒有手牌',h.includes(L('blDecided'))&&h.includes('data-act="bUndo"')&&!/id="blzone"[^]*?class="hand"[^]*?<\/section>/.test(h.slice(h.indexOf('id="blzone"'),h.indexOf('class="foot"'))));
+ ok('出卡後：題目區不再重複寫你決定好了',!h.includes(L('blMeDone')));
+ D({type:'bUndo',team:1});render();ok('重選：手牌回來',/id="blzone"[\s\S]*class="hand"/.test(appEl.innerHTML));
+ D({type:'bPick',team:1,mode:'no'});render();h=appEl.innerHTML;ok('不出：一樣寫決定好了',h.includes(L('blDecided'))&&!h.includes('🙅 不出</h2>'));
+ asPlayer=false;myPid=hostPid();ok('法文有決定好了',!!fr.blDecided&&fr.blPickT.includes('aucune'))}

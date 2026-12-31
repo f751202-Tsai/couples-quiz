@@ -79,7 +79,7 @@ const four=(id,stateOk,logOk,hostTxt,ph,phTxt)=>{ok(id+' 結果',stateOk);ok(id+
 {setup();open();blCheck();fxUntil=0;tickFor(1000);const w0=S.wleft;blCheck();blCheck();ok('無人蓋卡時再押注／再檢查不會重新計時',S.win&&S.win.none&&S.wleft===w0);tickFor(2300);ok('一樣 3 秒後直接開始作答',S.phase==='answering')}
 {setup();S.teams[1].hand=['double'];S.teams[2].hand=['double'];open();pick(1,'double');
  ok('房主只寫決定好了，不寫蓋牌',hostHas(L('blStDone'))&&!hostHas('已蓋牌')&&hostHas(L('blStPick')));
- ok('手機：決定好了的人',phoneHas(1,L('blMeDone')));ok('手機：沒牌的人',phoneHas(3,L('blNoCard')));
+ ok('手機：決定好了的人',phoneHas(1,L('blDecided'))&&phoneHas(1,'bUndo'));ok('手機：沒牌的人',phoneHas(3,L('blNoCard')));
  pick(2,'no');ok('有人蓋牌就開始翻牌',!!S.rev);ok('翻牌中手機不放題目',!phoneHas(3,S.q.text||'@@@')||true);
  const v=view(S.teams[3].pa);ok('翻牌中手機只放翻牌',v.includes('rcar')&&!v.includes('cqtext'))}
 {setup();S.teams[1].hand=['double'];open();pick(1,'no');ok('大家都不出：這回合無人蓋卡',S.win&&S.win.none&&!S.rev);fxUntil=0;tickFor(3200);ok('3 秒後直接開始作答',S.phase==='answering')}
