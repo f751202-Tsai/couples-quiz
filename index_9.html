@@ -1770,7 +1770,7 @@ function modeUse(k){const c=S.cfg,m=modeStore();
    const t={on:x.on!==false,tags:Array.isArray(x.tags)?TAGS.filter(v=>x.tags.includes(v)):(tagsLegacy(slot.cfg)||TAGS_PLAY.slice())/* 舊玩法：整組標籤複製給四關 */,count:cnt[s]||6,sel:u.sel/* 之後新加的題目：預設勾 */,star:u.star,custom:cust[s]||[],cx:Array.isArray(x.cx)?x.cx.filter(v=>typeof v==='string'):[],cstar:Array.isArray(x.cstar)?x.cstar.filter(v=>typeof v==='string'):[]};
    const ids=t.custom.map(q=>q.id);t.cstar=t.cstar.filter(v=>ids.includes(v)&&!t.cx.includes(v));return t});
   delete nc.tags/* 標籤改成每關記在 st[s].tags */;
-  if(nc.cards)nc.cards.dflt=false;/* 玩法存的張數就是要用的：開房時不能再被預設牌庫蓋掉（0.2_05） */nc.cust=i;nc.preset=null;S.cfg=nc;S.solo=nc.mode==='solo';if(nc.countAuto!==false)autoCounts();clampCounts();if(!(nc.cards&&nc.cards.manual))applyDefaultDeck()/* 沒手動調過牌：跟著現在的人數用固定牌庫 */;return true}
+  if(nc.cards)nc.cards.dflt=false;/* 玩法存的張數就是要用的：開房時不能再被預設牌庫蓋掉（0.2_05） */nc.cust=i;nc.preset=null;S.cfg=nc;S.solo=nc.mode==='solo';if(nc.countAuto!==false)autoCounts();clampCounts();if(!(nc.cards&&nc.cards.manual))applyDefaultDeck()/* 沒手動調過牌：跟著現在的人數用固定牌庫 */;else deckZero();return true}
  if(!['basic','normal','adv'].includes(k))return false;applyPreset(k);return true}
 /* 基本、桌遊、派對：內容固定。題數、作答秒數不動（房間設置自己調） */
 function applyPreset(kind){const c=S.cfg,k=c.cards;c.preset=kind;delete c.tags;
@@ -1798,7 +1798,9 @@ function applyDefaultDeck(){const c=S.cfg,k=c.cards,solo=c.mode==='solo',N=solo?
  Object.keys(T).forEach(x=>{const v=Math.min(CMAX(x),T[x][i]|0)/* 預設牌庫也照上限（炸彈 1 張） */;if(!CARDS[x])return;if(!cardOffWhy(x))k.n[x]=v});
  if(!k.dealMan)k.deal=solo?(N<=5?4:3):4/* 自己調過開局抽幾張：照存的 */}
 /* 我的玩法開關關卡後，沒手動改過張數的牌庫跟著重算，編輯頁跟開房看到的才會一樣（0.2_05） */
-function deckFollow(){const c=S.cfg;if(c.cust!=null&&c.cards&&!c.cards.manual)applyDefaultDeck()}
+function deckFollow(){const c=S.cfg;if(c.cust==null||!c.cards)return;if(c.cards.manual)deckZero();else applyDefaultDeck()}
+/* 手動調過張數：關掉關卡後用不到的卡直接變 0，再打開也不會自動回來，要自己加（0.2_07 使用者決定） */
+function deckZero(){const n=S.cfg.cards.n;Object.keys(CARDS).forEach(x=>{if(n[x]&&/^stageOff/.test(cardOffWhy(x)||''))n[x]=0})}
 const CLIENT_ACTS=['jobPick','digPick','lootOk','seerUse','bPick','bUndo','bAgree','bReject','rTarget','bombPass','sushiPick','trimPick','joinSpec','stealTake','betMode','reopenWin','pickLock','ack','ansDone','ansEdit','judgeDone','away','awayOn','awayOff','joinSolo','stealGive','pick','written','pause','resume','useCard','done','setField','swapRoles','joinSlot','leaveSlot','rename','reclaim','answer'];
 const TEAM_ACTS=['jobPick','digPick','lootOk','seerUse','bPick','bUndo','bAgree','bReject','rTarget','bombPass','sushiPick','trimPick','stealTake','reopenWin','stealGive','useCard','done','setField','swapRoles'];
 const NO_HIST=['custMode','lootOk','lootShow','jobPick','seerUse','cfgJobs','talkSel','modeUse','custNew','custName','custDel','bwAuto','bPick','bUndo','bAgree','bReject','rStep','rAuto','qcGo','joinSpec','betMode','pickLock','timeUp','ack','ansDone','ansEdit','gTimeout','away','awayOn','awayOff','cfgSoloN','joinSolo','cfgTime','cfgCardTime','winTimeout','pick','written','cfgCardsAdv','cfgDealSet','pause','resume','undo','setField','joinSlot','leaveSlot','rename','reclaim','answer','cfgCards','cfgPreset','cfgSwapRoles','cfgCardN','cfgCardSet','cfgCountSet','cfgDeal','cfgRefill','cfgTeams','cfgMode','cfgStage','cfgCount','cfgSel','cfgTag','cfgAdd','cfgDel'];
@@ -2952,7 +2954,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_06';let verBad=false;
+const APP_VER='0.2_07';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
