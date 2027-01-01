@@ -22,7 +22,7 @@ const zh=I18N.zh,fr=I18N.fr;
  ui.wzSub='jobs';const R=hview();ok('房間設置的職業頁只能看（七個職業、沒有開關）',JOB_KEYS.every(j=>R.includes(JOBS[j].icon))&&!R.includes('data-act="cfgJobs"')&&R.includes('🔒'));ui.wzSub=null;
  S.cfg.jobs={on:false};ok('沒開職業：職訓局寫「要開職業才能用」',cfgFieldOff('jobc')==='fNeedJobs');S.cfg.jobs={on:true};ok('有開職業：職訓局可以選',!cfgFieldOff('jobc'));
  role='bank';const B=jobCfgHTML();ok('我的玩法編輯：職業頁有開關',B.includes('data-act="cfgJobs"'));D({type:'cfgJobs'});ok('按開關：職業關掉',!S.cfg.jobs.on);D({type:'cfgJobs'});ok('再按：打開',S.cfg.jobs.on);role='host';ui.wzSub=null;
- ok('沒開卡片：政客、探險家灰掉寫原因',(S.cfg.cards.on=false,ui.wzSub='jobs',hview()).match(/這場沒有卡片/g).length===2);S.cfg.cards.on=true;ui.wzSub=null;globalThis.__NOJOBS=true}
+ ok('沒開卡片：政客、探險家灰掉寫原因',(S.cfg.cards.on=false,ui.wzSub='jobs',hview()).match(/要開卡片才能選/g).length===2);S.cfg.cards.on=true;ui.wzSub=null;globalThis.__NOJOBS=true}
 // 2 選職業：挑戰清單之後先選職業；房主畫面、手機畫面；組隊別隊看不到選了什麼
 {toPick('friend',3);ok('挑戰清單之後到選職業',S.phase==='jobPick'&&S.jpick&&!S.jpick.re,S.phase);
  const H=hview();ok('房主畫面：標題、規則含倒數、每隊 ⏳、按鈕「等大家選職業…」',H.includes('🎭 選職業')&&H.includes('wtimer')&&(H.match(/⏳ /g)||[]).length>=3&&H.includes('等大家選職業… ⏳'));
@@ -39,7 +39,7 @@ const zh=I18N.zh,fr=I18N.fr;
 // 3 沒開卡片：政客、探險家不能選、不會隨機到
 {let bad=0;for(let k=0;k<15;k++){toPick('solo',4,{noCards:true});D({type:'jobEnd'});if(S.teams.some(t=>JOBS[t.job].cards))bad++}ok('隨機不會給政客、探險家（15 局）',bad===0);
  toPick('solo',4,{noCards:true});ok('不能選政客',D({type:'jobPick',team:0,mode:'pol'})===false||S.jpick.sel[0]==null);
- const P=pview(S.teams[0].pa);ok('手機：政客、探險家變灰寫原因',(P.match(/這場沒有卡片/g)||[]).length===2&&(P.match(/data-act="jobView"/g)||[]).length===5)}
+ const P=pview(S.teams[0].pa);ok('手機：政客、探險家變灰寫原因',(P.match(/要開卡片才能選/g)||[]).length===2&&(P.match(/data-act="jobView"/g)||[]).length===5)}
 // 4 出卡時間：職業卡排第一張；蓋牌、翻牌扣次數
 {toQ('friend',3,1,['gam','hunter','doc']);ok('到作答前出卡',S.phase==='pre'&&S.win&&S.win.can[0],S.phase);
  const P=pview(S.teams[0].pa);const ix=P.indexOf('jobpin'),hc=P.indexOf('data-card="'+S.teams[0].hand[0]+'"');ok('手機：職業卡在第一張（金框）',ix>0&&(hc<0||ix<hc)&&P.includes('🎭 賭徒')&&P.includes('剩 3 次'));
@@ -122,7 +122,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  const ks=Object.keys(zh).filter(k=>/^(job|jne|lgJob|an_job|privSeer|privFirst|privLast|rkJob|rSecJob|rJobHow|rOrd3j|fNeedJobs)/.test(k));ok('職業文字都有法文',ks.length>40&&ks.every(k=>fr[k]),ks.filter(k=>!fr[k]));
  S.solo=true;ok('各自為營：一隊換成一位玩家',jsTxt('pol')==='猜對的話，一位玩家要給你 1 張牌'&&jsTxt('hunter')==='選一位玩家，他猜錯就 −1');S.solo=false;ok('組隊：一隊',jsTxt('robber')==='猜對的話，搶一隊 1 分')}
 // 17 規則頁有職業段；結算 ③ 寫到職業
-{toQ('friend',3,1,['gam','hunter','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('醫生的 +1 在這題最後'))}
+{toQ('friend',3,1,['gam','hunter','doc']);const R=rulesHTML();ok('規則頁：職業段＋七個職業',R.includes('職業')&&R.includes('🩺 醫生')&&R.includes('炸彈爆炸扣分 → 醫生加分 → 傳炸彈 → 政客拿牌'))}
 // 18 從手機按（動作經過手機那道檢查 cleanAct；資料被丟掉會記在 __LOSTACT）：選職業、蓋職業卡、選對象、占卜師、政客給牌
 {globalThis.__LOSTACT=[];const PD=(pid,a)=>dispatch({...a,pid},true);
  toPick('friend',3);const pa=i=>S.teams[i].pa;
@@ -286,7 +286,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
 {const as=(i,f)=>{const sv=[asPlayer,myPid,me];asPlayer=true;myPid=S.teams[i].pa;botView=myPid;me=i;const r=f();botView=null;[asPlayer,myPid,me]=sv;return r};
  toPick('solo',4,{noCards:true});as(0,()=>handleLocal({type:'jobView',mode:'gam'}));let P=pview(S.teams[0].pa);
  ok('點小卡：跳大卡、還沒送出',P.includes('pcard bigcard')&&P.includes('✅ 選這張')&&P.includes('選了就不能改 ')&&S.jpick.sel[0]==null);
- ok('大卡寫完整說明，最低分獨立一行、不寫滿足條件',P.includes('這題猜對的話 +2 分，猜錯的話 −1 分</div>')&&P.includes('📉 如果是最低分，猜錯不扣分')&&!P.includes('滿足最低分條件'));
+ ok('大卡寫完整說明，最低分獨立一行、不寫滿足條件',P.includes('這題猜對的話 +2 分，猜錯的話 −1 分</div>')&&P.includes('📉 最低分時：猜錯不扣分')&&!P.includes('滿足最低分條件'));
  ok('不能選的：變灰、沒有按鈕',['pol','exp'].every(j=>!P.includes(`data-act="jobView" data-mode="${j}"`)));
  as(0,()=>handleLocal({type:'jobViewClose'}));ok('關閉回去看別張',!pview(S.teams[0].pa).includes('bigcard'));
  as(0,()=>handleLocal({type:'jobView',mode:'doc'}));ok('按「選這張」直接送出，不再跳文字確認框',as(0,()=>handleLocal({type:'jobPick',team:0,mode:'doc'}))===false&&!ui.ask&&!ui.jv);D({type:'jobPick',team:0,mode:'doc'});
@@ -294,11 +294,11 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  toPick('friend',3);as(0,()=>handleLocal({type:'jobView',mode:'gam'}));D({type:'jobPick',team:0,mode:'robber',pid:S.teams[0].pb});P=pview(S.teams[0].pa);ok('隊友先選了：大卡自動關',!P.includes('bigcard')&&!ui.jv);
  as(1,()=>handleLocal({type:'jobView',mode:'gam'}));D({type:'jobEnd'});ok('時間到公布：大卡自動關',S.phase==='jobIntro'&&!pview(S.teams[1].pa).includes('bigcard'));
  P=pview(S.teams[1].pa);ok('職業介紹：每張小卡都能點、標題提醒',(P.match(/data-act="jobView"/g)||[]).length===3&&P.includes('其他隊（點卡片看詳細效果）'));
- as(1,()=>handleLocal({type:'jobView',mode:'robber',team:0}));P=pview(S.teams[1].pa);ok('點別隊：寫誰的職業＋最低分，只有關閉',P.includes(L('jobOf',{t:tn(0)}))&&P.includes('📉 如果是最低分，搶到後自己再 +1 分')&&P.includes('jobViewClose')&&!P.includes('✅ 選這張'));
+ as(1,()=>handleLocal({type:'jobView',mode:'robber',team:0}));P=pview(S.teams[1].pa);ok('點別隊：寫誰的職業＋最低分，只有關閉',P.includes(L('jobOf',{t:tn(0)}))&&P.includes('📉 最低分時：搶到後自己再 +1 分')&&P.includes('jobViewClose')&&!P.includes('✅ 選這張'));
  ok('房主畫面也能點開',(()=>{const H=hview();return H.includes('bigcard')&&(H.match(/data-act="jobView"/g)||[]).length===3})());D({type:'jobGo'});pview(S.teams[1].pa);ok('下一步後自動關',!ui.jv);
  // 手牌的大卡：最低分才亮
  toQ('friend',3,1,['gam','gam','gam']);S.teams.forEach((t,i)=>t.score=i?5:1);const f0=jobFace('gam',0,1),f1=jobFace('gam',1,1);ok('手牌大卡：最低分亮、寫滿足；不是就變灰',/<div class="pds"><span class="lowc on">📉/.test(f0)&&f0.includes('滿足最低分條件')&&/lowc off">📉/.test(f1)&&!f1.includes('滿足'));
- LANG='fr';ok('法文七個職業都有獨立一行、原句拿掉',JOB_KEYS.every(j=>{const h=jobFace(j,null,1,0,1);return /📉 Si (tu es|vous êtes) dernier/.test(h)&&(h.match(/au score/g)||[]).length===1}));LANG='zh';ok('中文七個都有',JOB_KEYS.every(j=>/📉 如果是最低分，/.test(jobFace(j,null,1,0,1))&&(jobFace(j,null,1,0,1).match(/最低分/g)||[]).length===1))}
+ LANG='fr';ok('法文七個職業都有獨立一行、原句拿掉',JOB_KEYS.every(j=>{const h=jobFace(j,null,1,0,1);return /📉 Dernier au score/.test(h)&&(h.match(/au score/g)||[]).length===1}));LANG='zh';ok('中文七個都有',JOB_KEYS.every(j=>/📉 最低分時：/.test(jobFace(j,null,1,0,1))&&(jobFace(j,null,1,0,1).match(/最低分/g)||[]).length===1))}
 // 22 全部同分不算最低分（0.2_00）：卡片、職業的加成不發動；部分同分照算；逆轉山丘、最低分加抽不變
 for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam','gam','gam'].slice(0,n);
  toQ(m,n,1,J2);S.teams.forEach(t=>t.score=3);ok(m+n+' 全部同分：沒有人是最低分',S.teams.every((_,i)=>!isLowest(i)));
@@ -335,3 +335,10 @@ for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam'
 {const rob=(solo,first)=>{toQ(solo?'solo':'friend',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.pen=0;t.jobOn=false;t.double=t.plusOn=false});S.punish=[];if(solo){S.judge=3;S.jorder=first===2?[3,2,1,0]:[3,0,1,2]}else S.qSeq=first===2?2:0;
   [0,2].forEach(i=>{const t=S.teams[i];t.job='robber';t.jobOn=true;t.jobT=1;t.base=3});S.teams[1].score=1;const r=scorePass();return r.s.map((v,i)=>i===1?v:v-5-(S.teams[i].base||0))};
  for(const solo of[true,false])for(const f of[0,2]){const r=rob(solo,f);ok((solo?'各自為營':'組隊')+'：座位在前的強盜搶到',r[f]===1&&r[2-f]===0&&r[1]===0,r)}}
+// 26 規則頁改寫（0.2_09）：職業標籤只有各自為營寫主持人；關掉互換寫整場不換；換人卡那句寫在四張卡；第一關先翻場地再抽牌
+{toQ('solo',4,1,['gam','gam','gam','gam']);S.deckDef=Object.fromEntries(Object.keys(CARDS).map(c=>[c,1]));let R=rulesHTML();ok('各自為營：三條規則和標籤',R.includes('3. 當主持人的那題不能發動職業')&&R.includes('👑 主持人也能用')&&R.includes('🚫 不能指定主持人')&&R.includes('📉 最低分時：'));
+ ok('換人卡那句剛好四張卡',R.split('出牌後如果被換人卡換成主持人').length===5,R.split('出牌後如果被換人卡換成主持人').length-1);ok('每張卡不再重複「只能在作答前使用」',!R.includes('只能在作答前使用'));S.deckDef.swapP=0;ok('沒有換人卡就不寫那句',!rulesHTML().includes('被換人卡換成主持人，這張卡'));
+ ok('大卡有標籤',jobFace('doc',0,1).includes('👑')&&jobFace('pol',0,1).includes('🚫')&&jobFace('seer',0,1).includes('不佔出牌')&&!jobFace('gam',0,1).includes('👑'));ok('小卡不放標籤',!jobFace('doc',0).includes('👑'));
+ toQ('friend',3,1,['gam','gam','gam']);R=rulesHTML();ok('組隊：規則頁完全不寫主持人、👑、🚫',!/主持人|👑|🚫/.test(R));ok('組隊大卡也沒有',!/👑|🚫/.test(jobFace('doc',0,1)+jobFace('pol',0,1)));ok('會互換',R.includes('每關結束兩人互換角色'));
+ S.cfg.swapRoles=false;R=rulesHTML();ok('關掉互換：寫整場不換',R.includes('整場不換角色')&&!R.includes('兩人互換角色'));S.cfg.swapRoles=true;
+ const sv=LANG;LANG='fr';ok('法文沒有漏字',!/[\u4e00-\u9fff]/.test(rulesHTML().replace(/<[^>]*>/g,'').replace(/[（）]/g,'')));LANG=sv}

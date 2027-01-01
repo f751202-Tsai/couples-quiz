@@ -299,10 +299,10 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  role='host';asPlayer=false;refreshMe();globalThis.__ALLOWEMPTY=true}
 {fresh('friend');D({type:'cfgDone'});render();ok('組隊大廳沒有當觀眾',!appEl.innerHTML.includes('pickSpec'))}
 {fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];
- ok('獵人說明：各自為營寫主持人不能用',jdTxt('hunter').includes('主持人')&&!jdTxt('doc').includes('主持人時不能用'));
+ ok('獵人大卡：各自為營標「不能指定主持人」（0.2_09）',jobFace('hunter',0,1).includes('不能指定主持人')&&!jdTxt('doc').includes('主持人時不能用'));
  const src=playAnim.toString().slice(playAnim.toString().indexOf("a.k==='jobDoc'"),playAnim.toString().indexOf("a.k==='plus'"));
  ok('醫生動畫：−1 從左飛、針筒從右飛、拖速度線、碎片、打一針字',src.includes('dcm1')&&src.includes('dcsy')&&src.includes('dcln r')&&src.includes('dcln g')&&src.includes('dcsh')&&src.includes("an_jobDocShot"));
- ok('醫生動畫沒有 OK 繃',!src.includes('🩹')&&!src.includes('dcband'));ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot&&I18N.zh.jobdHunterJ&&I18N.fr.jobdHunterJ)}
+ ok('醫生動畫沒有 OK 繃',!src.includes('🩹')&&!src.includes('dcband'));ok('打一針文字中法都有',I18N.zh.an_jobDocShot&&I18N.fr.an_jobDocShot)}
 // 44 12-27：離開房間要真的讓出座位（房主自己在玩、測試切到機器人畫面）
 {fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});role='host';myName='房主';handleLocal({type:'slJoin'});
  asPlayer=true;myPid=hostPid();handleLocal({type:'leaveRoom'});
@@ -531,7 +531,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 {role=null;S=null;ui.rTab='solo';let R=rulesHTML();ok('首頁：有兩個分頁、S 還原',R.includes('data-act="rTab"')&&S===null);
  ok('各自為營頁：換人卡、調查局、職業、主持人輪流，沒有大風吹卡',R.includes('換人卡')&&R.includes('調查局')&&R.includes('醫生')&&R.includes('主持人照座位輪流')&&!R.includes('大風吹卡')&&!R.includes('比手畫腳卡'));
  ok('場地寫難度限制、職訓局沒有「；，」、標題寫（選用）',R.includes('只在困難、專家題出現')&&!R.includes('；，')&&R.includes('卡片效果（選用）'));
- ok('結算 ② 有國稅局、主持人得分寫清楚',R.includes('脫口秀、國稅局')&&R.includes('主持人得到這題的分數'));
+ ok('結算 ② 有國稅局、主持人得分寫清楚',R.includes('脫口秀、國稅局')&&R.includes('固定是簡單 1、普通 2、困難 3、專家 4 分'));
  ui.rTab='team';R=rulesHTML();ok('組隊頁：大風吹卡、比手畫腳卡、被猜者／猜題者，沒有換人卡、調查局',R.includes('大風吹卡')&&R.includes('比手畫腳卡')&&R.includes('一人是被猜者')&&!R.includes('換人卡')&&!R.includes('調查局')&&S===null);
  ok('組隊頁困難題由房主判斷、抽題目寫房主',R.includes('由房主判斷')&&R.includes('房主抽題目'));
  fresh('solo');S.cfg.cards.on=false;ui.rTab=null;R=rulesHTML();ok('房間設置沒開卡片：照樣列出所有卡片、預設各自為營頁',R.includes('換人卡')&&R.includes('搶奪卡')&&R.includes('seg on" style="flex:1" data-act="rTab" data-mode="solo"')&&S.cfg.cards.on===false);
@@ -609,8 +609,8 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 // §75 逆轉山丘（12-30 雲端藍字）：改名、看這題開始時的最低分、說明照模式；占卜師說明；職業介紹卡片一樣高
 {fresh('friend');ok('逆轉山丘改名',fnm('rev')==='逆轉山丘'&&!SRC.includes("'逆轉之丘'"));ok('組隊說明寫你們、這題開始時',fds('rev').includes('這題開始時最低分')&&fds('rev').includes('只有你們最低'));
  fresh('solo');ok('各自為營說明寫你',fds('rev').includes('只有你最低')&&!fds('rev').includes('你們'));LANG='fr';ok('法文說明改成開始時',fds('rev').includes('au début de la question'));LANG='zh';
- ok('計分用這題開始時的分數',SRC.includes('Math.min(...s0)'));ok('規則頁結算順序改寫',zh.rOrd2d.includes('這題開始時')&&fr.rOrd2d.includes('début de la question'));
- ok('占卜師說明可以和其他卡片一起用（中法）',zh.jobd_seer.includes('可以和其他卡片一起用')&&fr.jobd_seer.includes('autres cartes')&&zh.rJobHow.includes('可以和其他卡片一起用')&&zh.rJobHow_S.includes('可以和其他卡片一起用'));
+ ok('計分用這題開始時的分數',SRC.includes('Math.min(...s0)'));ok('規則頁最低分改寫：逆轉山丘看答題前（0.2_09）',zh.rLowF.includes('答題前')&&fr.rLowF.includes('avant de répondre'));
+ ok('占卜師標籤：作答時用、不佔出牌（中法，0.2_09）',zh.jtSeer.includes('不佔出牌')&&fr.jtSeer.includes('en plus'));
  toQ('solo',6,0,[]);S.phase='jobIntro';const h=pview(S.teams[0].pa),hh=hview();ok('職業介紹卡片一樣高（手機、房主）',h.includes('grid-auto-rows:1fr')&&hh.includes('grid-auto-rows:1fr'))}
 // §76 我的玩法音樂：🎤 錄音、📚 我存過的音樂（同一首只存一份）、新玩法帶入最近修改的玩法的音樂（12-30）
 {fresh('friend');D({type:'custNew',mode:'normal',v:'friend'});const ci=S.cfg.cust;mlibSave({v:1,a:[{id:'mA',nm:'生日快樂.mp3',sz:100,t:1},{id:'mB',nm:'拍手.m4a',sz:200,t:2}]});

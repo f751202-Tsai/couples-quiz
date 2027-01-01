@@ -17,7 +17,7 @@ const finish=()=>{if(S.phase==='fstep')D({type:'fsGo'});if(S.win){for(let i=0;i<
 const fg=()=>S.teams.map(t=>t.fg|0);
 // 1 場地設定
 ok('脫口秀只在困難、專家',FIELDS.talk&&FIELDS.talk.stages.join()==='1,2'&&!FIELDS.talk.soloOnly&&!FIELDS.talk.min);
-{fresh('friend');ok('組隊說明寫房主',fds('talk')==='房主選一個最好笑的錯誤答案 +1 分，也可以不加分',fds('talk'));fresh('solo');ok('各自為營說明寫主持人',fds('talk')==='主持人選一個最好笑的錯誤答案 +1 分，也可以不加分',fds('talk'));
+{fresh('friend');ok('組隊說明寫房主',fds('talk')==='房主選一個最好笑、沒有全對的答案 +1 分，也可以不加分',fds('talk'));fresh('solo');ok('各自為營說明寫主持人',fds('talk')==='主持人選一個最好笑、沒有全對的答案 +1 分，也可以不加分',fds('talk'));
  ok('大卡在「選一個」後面可以換行',fdsBig('talk').split('<span').length>=4);LANG='fr';ok('法文各自為營寫 juge',fds('talk').includes('Le juge'));fresh('friend');ok('法文組隊寫 animateur',fds('talk').includes("L'animateur"));LANG='zh'}
 // 2 組隊：答錯的隊伍才能選；房主選了才能確認；+1
 {toReveal('friend',3,[0]);D({type:'confirmScore'});ok('組隊：到脫口秀步驟',S.phase==='fstep'&&S.talk&&S.talk.c.join()==='1,2',S.talk);

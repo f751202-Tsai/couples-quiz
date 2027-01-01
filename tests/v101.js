@@ -41,6 +41,6 @@ ok('版本號 0.1_n、0.2_00 起兩位數',/^0\.(1_[1-9]\d?|([2-9]|[1-9]\d+)_\d\
 {const g=game('solo',5,'tax',()=>{const o=others();S.teams[o[0]].score=9});const o=others();ok('國稅局：第一名是玩家、猜錯 −1，其他人不扣',g[o[0]]===-1&&g.filter(x=>x!==0).length===1,g)}
 {game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[0].job='doc';S.teams[0].jobOn=true});const r=scorePass();ok('國稅局：醫生擋下 1 分',(S.teams[0].fg|0)===0&&r.dh[0]===1)}
 {const g=game('friend',3,'tax',()=>{S.teams[0].score=8;S.teams[1].score=5;S.taxT=-1});ok('國稅局：照這題開始時（S.taxT）判斷，不是算分當下',g.every(x=>x===0),g)}
-{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('第一名領先 2 分以上')&&fds('tax').includes('沒被猜到'));fresh('friend');ok('組隊說明沒有「沒被猜到」',fds('tax').includes('第一名領先 2 分以上')&&!fds('tax').includes('沒被猜到'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2&&/2 points/.test(FDS_FR.tax[0])&&/2 points/.test(FDS_FR.tax[1]))}
+{fresh('solo');ok('國稅局說明照模式',fds('tax').includes('第一名領先 2 分以上')&&fds('tax').includes('當主持人時沒人猜對'));fresh('friend');ok('組隊說明沒有「主持人」',fds('tax').includes('第一名領先 2 分以上')&&!fds('tax').includes('主持人'));ok('國稅局法文',!!FIELDS.tax.fr.n&&FDS_FR.tax.length===2&&/2 points/.test(FDS_FR.tax[0])&&/2 points/.test(FDS_FR.tax[1]))}
 {fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.fieldsOn=true;S.fieldOf[S.si]='tax';S.fRev[S.si]=true;S.phase='answering';S.teams[0].score=9;S.taxT=taxLead();
  ok('房主畫面場地標籤寫查誰',fBtn().includes('查 '+tn(0)));S.taxT=-1;ok('沒人被查寫「這題沒有人被查稅」',fBtn().includes('這題沒有人被查稅'));ok('手機場地標籤不寫',!fieldChip().includes('查'))}
