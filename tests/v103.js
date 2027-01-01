@@ -325,3 +325,9 @@ for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam'
  r=go(d=>{S.fieldsOn=true;S.si=0;S.fRev=[true];S.fieldOf=['tax'];S.taxT=1;d.score=9});ok('擋國稅局',r.txt==='🧾 國稅局',r);
  r=go(()=>{});ok('沒人打：不播',!r.a&&!r.log,r);
  ok('中法文字都有',['an_jobDocBy','docOf','lgJobDocS'].every(k=>I18N.zh[k]&&I18N.fr[k]))}
+// 24 沒有困難、專家題：占卜師不能選、不會隨機到、機器人不選；有其中一關就可以（0.2_06）
+{const mk=(off,solo)=>{fresh(solo?'solo':'friend');if(solo)D({type:'cfgSoloN',v:4});S.cfg.st.forEach((t,i)=>{t.on=!off.includes(i)});S.cfg.jobs={on:true};const cf=[jobOff('seer'),jobsVal()];D({type:'cfgDone'});for(let i=0;i<(solo?4:6);i++)addBot();D({type:'start'});bots=[];return cf};
+ for(const solo of[true,false]){let cf=mk([1,2],solo);ok('設定頁：占卜師寫原因、只算 6 個',cf[0]==='jobNoHard'&&cf[1].includes('6'),cf);ok('遊戲中不能選',!jobAvail('seer')&&jobAvail('gam')&&jobAvail('exp'),S.order);
+  S.phase='jobPick';S.jpick={sel:S.teams.map(()=>null)};ok('送出占卜師被擋',D({type:'jobPick',team:0,mode:'seer'})!==true&&S.jpick.sel[0]==null,S.jpick.sel);const sv=me;me=0;const h=jobPickHTML(S.teams[0]);me=sv;ok('手機變灰寫原因',h.includes('要開困難或專家題才能用')&&!/<button[^>]*data-mode="seer"/.test(h));
+  let bad=0;for(let k=0;k<60;k++){S.phase='jobPick';S.teams.forEach(t=>t.job=null);S.jpick={sel:S.teams.map(()=>null)};jobReveal();if(S.teams.some(t=>t.job==='seer'))bad++}ok('時間到隨機不會抽到占卜師',!bad,bad);ok('規則頁不列占卜師',!rulesHTML().includes('🔮')||gameOn()===false);
+  for(const o of[[1],[2]]){cf=mk(o,solo);ok('只關一關：占卜師照樣能選',cf[0]===''&&jobAvail('seer'),cf)}}}
