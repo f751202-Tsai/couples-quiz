@@ -42,11 +42,19 @@ ok('沒有任何卡是公布答案後出',!Object.values(CARDS).some(c=>c.when==
 // 5 加分卡＋雙倍卡：一題只能出一張
 {setup();S.teams[1].hand=['plus','double'];openWindow('pre');pick(1,'plus');const r=D({type:'bPick',team:1,card:'double'});pick(0,'no');pick(2,'no');pick(3,'no');run();
  ok('蓋了加分卡就不能再蓋雙倍卡（一題一張）',r!==true&&S.teams[1].plusOn&&!S.teams[1].double&&S.teams[1].hand.includes('double'),[r,S.teams[1].hand]);}
-// 6 加分卡：主持人不能用；翻牌後被換成主持人 → 無效（用掉，不回手）
-{setup();S.teams[0].hand=['plus'];openWindow('pre');ok('主持人不能出加分卡',!usable(0,'pre').includes('plus'));
+// 6 加分卡（0.2_10）：主持人也能用，被猜對 +1、最低分 +2；翻牌後被換成主持人照樣有效，改看有沒有被猜對
+{setup();S.teams[0].hand=['plus'];openWindow('pre');ok('主持人可以出加分卡',usable(0,'pre').includes('plus'));
+ const jp=(sc,b,mob)=>{setup();S.teams[0].hand=['plus'];S.teams[0].score=sc;openWindow('pre');if(mob)dispatch({type:'bPick',team:0,card:'plus',pid:S.teams[0].pa},true);else pick(0,'plus');[1,2,3].forEach(i=>pick(i,'no'));run();const ev=evText(S.event);settle(b);return{g:S.teams[0].plusG,it:S.settle.it[0],s:S.teams[0].score,ev,fx:JSON.stringify(S.anim||'')+JSON.stringify(S.fxq||S.animQ||'')}};
+ let r=jp(6,[0,0,2,0]);ok('主持人被猜對：+1（題目 3＋1）、播加分卡動畫',r.g===1&&r.s===10&&/"k":"plus","team":0,"n":1/.test(r.fx),r);ok('翻牌提示寫被猜對',r.ev.includes('被猜對再 +1 分'),r.ev);
+ r=jp(3,[0,2,2,0]);ok('主持人最低分被猜對：+2（題目 3＋2），只算一次',r.g===2&&r.s===8,r);ok('翻牌提示寫被猜對 +2',r.ev.includes('被猜對再 +2 分'),r.ev);
+ r=jp(3,[0,0,0,0]);ok('沒人猜對：不加分、卡用掉',r.g===0&&r.s===3&&!S.teams[0].hand.includes('plus'),r);
+ r=jp(6,[0,1,0,0],true);ok('主持人從手機蓋加分卡也有效',r.g===1,r);
+ S.solo=true;ok('大卡小卡都寫主持人（中文）',cdShort('plus')==='猜對／被猜對 +1，最低分 +2'&&cdl('plus').includes('主持人被猜對也 +1')&&!cdl('plus').includes('主持人也可以用'));S.solo=false;ok('組隊卡面不寫主持人',!/主持人|被猜對/.test(cdShort('plus')+cdl('plus')));S.solo=true;
  setup();S.teams[1].hand=['plus'];S.teams[3].hand=['swapP'];openWindow('pre');pick(0,'no');pick(1,'plus');pick(2,'no');pick(3,'swapP');run();
- ok('換人卡讓出加分卡的人變主持人',S.judge===1,S.judge);ok('加分卡無效（用掉）',!S.teams[1].plusOn&&!S.teams[1].hand.includes('plus'));
- settle([0,0,2,2]);ok('變主持人後加分卡不會回手',!S.teams[1].hand.includes('plus'));}
+ ok('換人卡讓出加分卡的人變主持人',S.judge===1,S.judge);ok('加分卡照樣有效',S.teams[1].plusOn&&!S.teams[1].hand.includes('plus')&&logs('cardNoEff').length===0);
+ settle([0,0,2,2]);ok('變主持人後被猜對：+1、不回手',S.teams[1].plusG===1&&!S.teams[1].hand.includes('plus'),S.teams[1].plusG);
+ setup();S.teams[0].hand=['plus'];S.teams[3].hand=['swapP'];openWindow('pre');pick(0,'plus');pick(1,'no');pick(2,'no');pick(3,'swapP');run();settle([0,0,2,0]);ok('出牌的主持人被換掉：改看自己有沒有猜對（猜錯不加）',S.judge===1&&S.teams[0].plusG===0,S.teams[0].plusG);
+ setup();S.teams[0].hand=['plus'];openWindow('pre');pick(0,'plus');const k0=undoStack.length;[1,2,3].forEach(i=>pick(i,'no'));run();let g=0;while(S.teams[0].plusOn&&g++<9&&undoStack.length)D({type:'undo'});ok('上一步：主持人的加分卡回到手上',!S.teams[0].plusOn&&S.teams[0].hand.includes('plus'),[k0,g]);}
 // 7 懲罰卡（組隊）：除了出牌的隊伍，答錯的 −1
 {setup('friend',6);S.teams[0].hand=['punish'];openWindow('pre');D({type:'useCard',team:0,card:'punish'});
  ok('懲罰卡記下出牌的隊伍',S.punish.length===1&&S.punish[0].by===0,S.punish);

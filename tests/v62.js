@@ -5,10 +5,10 @@ for(const c of ['double']){for(const k in store)delete store[k];bots=[];role='ho
  console.log(c,'第一張可用',u1?'✓':'✗','第二張不能用',!u2?'✓':'✗','原因',gw&&gw[0]==='gwUsedQ'?'✓ 這題已經用過了':'✗')}
 // 精簡版、詳細版都有
 let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.solo=so;if(!cdShort(c)||!cdl(c))miss.push(c)}}console.log('精簡／詳細說明缺漏',miss.length?'✗ '+miss:'✓ 0')
-// v64：主持人可以用換題卡、搶奪卡；不能用懲罰卡、加分卡、雙倍卡
+// v64：主持人可以用換題卡、搶奪卡；加分卡（0.2_10）；不能用懲罰卡、雙倍卡
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<4;k++)addBot();D({type:'start'});
  ['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true});S.stage=0;const J=S.judge;S.teams[J].hand=['swapQ','punish','steal','double','plus'];S.teams.forEach((t,i)=>{if(i!==J&&!t.hand.length)t.hand=['swapQ']});S.win=null;openWindow('pre');
- const u=usable(J,'pre');console.log('主持人可用',['swapQ','steal'].every(c=>u.includes(c))?'✓':'✗',u.join(','),'| 懲罰、加分、雙倍不能用',!['punish','plus','double'].some(c=>u.includes(c))?'✓':'✗')}
+ const u=usable(J,'pre');console.log('主持人可用',['swapQ','steal','plus'].every(c=>u.includes(c))?'✓':'✗',u.join(','),'| 懲罰、雙倍不能用',!['punish','double'].some(c=>u.includes(c))?'✓':'✗')}
 // v65：主持人得分照難度
 {const setup=()=>{for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<6;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));D({type:'draw'});D({type:'jdraw',force:true})};
  setup();
@@ -48,7 +48,7 @@ let miss=[];for(const c of Object.keys(CARDS)){for(const so of [false,true]){S.s
  S.teams.forEach((t,j)=>{t.base=j===i?1:0});applyScores();console.log('答對題數 +1',S.teams[i].nRight===1?'✓':'✗','主持人被猜中次數',S.teams[J].jHits===1&&S.teams[J].jQ===1?'✓':'✗')}
 // v68：押 1 人／押 2 人
 {for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});for(let k=0;k<5;k++)addBot();D({type:'start'});['oath','deal','stageIntro'].forEach(t=>D({type:t}));
- S.stage=0;D({type:'draw'});D({type:'jdraw',force:true});S.win=null;S.phase='pre';D({type:'startAnswer'});
+ S.stage=0;D({type:'draw'});D({type:'jdraw',force:true});if(globalThis.__NOJQ)S.q=S.pool[0].findIndex(q=>q.noJ);else if((curQ()||{}).noJ)S.q=S.pool[0].findIndex(q=>!q.noJ);/* 有一題不能選主持人，這段要押主持人，避開它 */S.win=null;S.phase='pre';D({type:'startAnswer'});
  const J=S.judge,others=S.teams.map((t,i)=>i).filter(i=>i!==J),[a,b,c]=others,pa=i=>S.teams[i].pa,tgt='t'+others[3];
  D({type:'pick',pid:pa(J),v:tgt},true);
  D({type:'pick',pid:pa(a),v:tgt},true);                                   // 押 1 人，猜中 → +2

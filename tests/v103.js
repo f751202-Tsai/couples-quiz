@@ -335,9 +335,9 @@ for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam'
 {const rob=(solo,first)=>{toQ(solo?'solo':'friend',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.pen=0;t.jobOn=false;t.double=t.plusOn=false});S.punish=[];if(solo){S.judge=3;S.jorder=first===2?[3,2,1,0]:[3,0,1,2]}else S.qSeq=first===2?2:0;
   [0,2].forEach(i=>{const t=S.teams[i];t.job='robber';t.jobOn=true;t.jobT=1;t.base=3});S.teams[1].score=1;const r=scorePass();return r.s.map((v,i)=>i===1?v:v-5-(S.teams[i].base||0))};
  for(const solo of[true,false])for(const f of[0,2]){const r=rob(solo,f);ok((solo?'各自為營':'組隊')+'：座位在前的強盜搶到',r[f]===1&&r[2-f]===0&&r[1]===0,r)}}
-// 26 規則頁改寫（0.2_09）：職業標籤只有各自為營寫主持人；關掉互換寫整場不換；換人卡那句寫在四張卡；第一關先翻場地再抽牌
+// 26 規則頁改寫（0.2_09）：職業標籤只有各自為營寫主持人；關掉互換寫整場不換；換人卡那句寫在三張卡（加分卡 0.2_10 起不寫）；第一關先翻場地再抽牌
 {toQ('solo',4,1,['gam','gam','gam','gam']);S.deckDef=Object.fromEntries(Object.keys(CARDS).map(c=>[c,1]));let R=rulesHTML();ok('各自為營：三條規則和標籤',R.includes('3. 當主持人的那題不能發動職業')&&R.includes('👑 主持人也能用')&&R.includes('🚫 不能指定主持人')&&R.includes('📉 最低分時：'));
- ok('換人卡那句剛好四張卡',R.split('出牌後如果被換人卡換成主持人').length===5,R.split('出牌後如果被換人卡換成主持人').length-1);ok('每張卡不再重複「只能在作答前使用」',!R.includes('只能在作答前使用'));S.deckDef.swapP=0;ok('沒有換人卡就不寫那句',!rulesHTML().includes('被換人卡換成主持人，這張卡'));
+ ok('換人卡那句剛好三張卡',R.split('出牌後如果被換人卡換成主持人').length===4,R.split('出牌後如果被換人卡換成主持人').length-1);ok('每張卡不再重複「只能在作答前使用」',!R.includes('只能在作答前使用'));S.deckDef.swapP=0;ok('沒有換人卡就不寫那句',!rulesHTML().includes('被換人卡換成主持人，這張卡'));
  ok('大卡有標籤',jobFace('doc',0,1).includes('👑')&&jobFace('pol',0,1).includes('🚫')&&jobFace('seer',0,1).includes('不佔出牌')&&!jobFace('gam',0,1).includes('👑'));ok('小卡不放標籤',!jobFace('doc',0).includes('👑'));
  toQ('friend',3,1,['gam','gam','gam']);R=rulesHTML();ok('組隊：規則頁完全不寫主持人、👑、🚫',!/主持人|👑|🚫/.test(R));ok('組隊大卡也沒有',!/👑|🚫/.test(jobFace('doc',0,1)+jobFace('pol',0,1)));ok('會互換',R.includes('每關結束兩人互換角色'));
  S.cfg.swapRoles=false;R=rulesHTML();ok('關掉互換：寫整場不換',R.includes('整場不換角色')&&!R.includes('兩人互換角色'));S.cfg.swapRoles=true;
