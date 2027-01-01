@@ -220,7 +220,7 @@ function sc(setup){toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t
  r=sc(()=>{const t=S.teams[0];t.job='robber';t.jobOn=t.jobLow=true;t.jobT=1;t.base=4;S.teams[1].score=0});ok('最低分強盜搶 0 分的：沒有額外 +1',r.s[0]===9,r.s);
  r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=t.jobLow=true;t.jobT=1});ok('最低分獵人：對方 −2',r.s[1]===3&&r.jfx[0].n===2,r.s);
  r=sc(()=>{const t=S.teams[0];t.job='hunter';t.jobOn=t.jobLow=true;t.jobT=1;S.teams[1].score=1});ok('最低分獵人：對方只有 1 分就 −1',r.s[1]===0&&r.jfx[0].n===1,r.s);
- toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=['plus']});{const d=S.teams[1],h=S.teams[0];d.job='doc';d.jobOn=d.jobLow=true;h.job='hunter';h.jobOn=h.jobLow=true;h.jobT=1;applyScores();ok('最低分醫生：擋下 2 分、+2',d.score===7&&S.settle.it[1].slice(-1)[0].d===2&&S.settle.it[1].slice(-1)[0].b===2,[d.score,S.settle.it[1]]);ok('紀錄寫 +2',logListHTML(S.log).includes('擋下 2 分，再 +2'))}
+ toQ('friend',3,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.jobOn=false;t.hand=['plus']});{const d=S.teams[1],h=S.teams[0];d.job='doc';d.jobOn=d.jobLow=true;h.job='hunter';h.jobOn=h.jobLow=true;h.jobT=1;applyScores();ok('最低分醫生：擋下 2 分、+2',d.score===7&&S.settle.it[1].slice(-1)[0].d===2&&S.settle.it[1].slice(-1)[0].b===2,[d.score,S.settle.it[1]]);ok('紀錄寫 +2',logListHTML(S.log).includes('（2 分），再 +2'))}
  // 翻卡時記最低分：同分算
  toQ('friend',3,1,['gam','gam','gam']);S.teams[0].score=3;S.teams[1].score=3;S.teams[2].score=4;play(['job','job','job'],0);ok('翻卡時記最低分（同分算）',S.teams[0].jobLow&&S.teams[1].jobLow&&!S.teams[2].jobLow);
  // 探險家
@@ -312,3 +312,16 @@ for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam'
  const go0=gameOn;ok('規則頁補充說明：兩種都有',m(true,true).includes('全部隊伍同分時，')&&/和職業的最低分加成不發動/.test(m(true,true)),m(true,true));
  ok('只有職業：只寫職業',m(false,true)==='全部隊伍同分時，職業的最低分加成不發動',m(false,true));ok('只有卡片：不寫職業',m(true,false)&&!m(true,false).includes('職業'),m(true,false));ok('都沒有：不寫這句',m(false,false)==='');
  S.solo=true;ok('各自為營寫「全部玩家」',LI(true,true).includes('全部玩家同分時，'));ok('卡片、職業說明沒有加這句',!JOB_KEYS.some(j=>jdTxt(j).includes('全部'))&&!cdl('plus').includes('全部')&&!cdl('steal').includes('全部'))}
+// 23 醫生擋下誰的什麼（0.2_01）：動畫、紀錄、手機收得到；動畫排最後；只擋炸彈也播
+{const go=(f,solo)=>{toQ(solo?'solo':'friend',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.pen=0;t.jobOn=false;t.hand=t.hand.filter(c=>c!=='bomb')});S.punish=[];S.bombX=0;S.anim=null;lastAnimId=null;S.log=[];const d=S.teams[1];d.job='doc';d.jobOn=true;f(d);applyScores();
+  const ks=[];let x=S.anim,a=null;while(x){ks.push(x.k);if(x.k==='jobDoc')a=x;x=x.then}let c=cleanState(JSON.parse(JSON.stringify(stateFor(S.teams[0].pa)))).anim,ca=null;while(c){if(c.k==='jobDoc')ca=c;c=c.then}
+  return{ks,a,ca,log:noTag(logListHTML(S.log.filter(e=>e.k==='jobDoc'))),txt:a?noTag(docSrcTxt(a.src.map(([k,o])=>[k,o<0?'':tn(o)]))):''}};
+ const job=(i,j)=>{const t=S.teams[i];t.job=j;t.jobOn=true;t.jobT=1;t.base=j==='robber'?4:0};
+ let r=go(()=>job(0,'robber'));ok('擋強盜：只播醫生，寫誰的強盜',r.ks.join()==='jobDoc'&&r.a.sec===1&&r.txt===tn(0)+' 的 🗡️ 強盜',r);ok('紀錄寫擋下誰的什麼',r.log.includes('擋下 '+tn(0)+' 的 🗡️ 強盜（1 分），再 +1'),r.log);
+ r=go(()=>job(0,'hunter'));ok('擋獵人',r.txt===tn(0)+' 的 獵人',r);
+ r=go(d=>{S.punish=[{by:0},{by:1},{by:2}];d.pen=2});ok('擋懲罰卡：每張都寫、不寫自己的',r.a.sec===2&&JSON.stringify(r.a.src)==='[["punish",0],["punish",2]]',r);
+ r=go(d=>{d.hand.push('bomb');S.bombX=2});ok('只擋炸彈：爆炸後播醫生',r.ks.join()==='boom,jobDoc'&&r.a.sec===2&&r.txt==='💣 炸彈爆炸',r);
+ r=go(d=>{job(0,'hunter');job(2,'robber');d.hand.push('bomb');S.bombX=2;S.teams[2].plusOn=S.teams[3].plusOn=S.teams[3].double=true;S.teams[3].base=2});ok('擋三個、前面還有很多動畫：醫生最後，手機也收得到',r.ks[r.ks.length-1]==='jobDoc'&&r.ks.length>=5&&r.a.src.length===3&&r.ca&&JSON.stringify(r.ca.src)===JSON.stringify(r.a.src)&&r.ca.sec===4,r);
+ r=go(d=>{S.fieldsOn=true;S.si=0;S.fRev=[true];S.fieldOf=['tax'];S.taxT=1;d.score=9});ok('擋國稅局',r.txt==='🧾 國稅局',r);
+ r=go(()=>{});ok('沒人打：不播',!r.a&&!r.log,r);
+ ok('中法文字都有',['an_jobDocBy','docOf','lgJobDocS'].every(k=>I18N.zh[k]&&I18N.fr[k]))}
