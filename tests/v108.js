@@ -262,14 +262,14 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('動畫標題沒有舊圖示',!zh.an_jobHunter.includes('🪤')&&!fr.an_jobHunter.includes('🪤')&&!zh.an_punish.includes('🪢')&&!fr.an_punish.includes('🪢'));
  ok('跳出的文字提示不放圖（沒有 🪤、沒有 svg）',evText({k:'job',j:'hunter',team:0,target:1}).indexOf('<')<0&&!evText({k:'job',j:'hunter',team:0,target:1}).includes('🪤')&&evText({k:'card',c:'punish',team:0}).indexOf('<')<0);
  ok('捕獸夾漸層只有一份、放在頁面上',trapSVG(0).includes('url(#trapG)')&&!trapSVG(0).includes('<defs'));}
-// 42 12-27：手機關卡開場跟房主一樣大字；動畫播完才能按下一步（抽題動畫不擋、最多 10 秒、機器人也等）
+// 42 12-27：手機關卡開場跟房主一樣大字；動畫播完才能按下一步（抽題動畫不擋、全部播完才恢復、機器人也等）
 {toQ('solo',4,1,[]);fresh('solo');D({type:'cfgSoloN',v:4});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});
  const P=renderClient.toString();ok('手機開場：大字關卡名、規則、共幾題',/case'stageIntro':[^\n]*title huge[^\n]*sr\(st\)[^\n]*L\('total'/.test(P));
  ok('動畫中文字中法都有',!!zh.fxWait&&!!fr.fxWait);
  fxGateEnd=0;fxGateOn({k:'draw'},3);ok('抽題動畫不擋',!fxBusy());
  fxGateOn({k:'jobGam'},3);ok('職業動畫播放中擋下一步',fxBusy()&&FX_STEP.includes('next')&&FX_STEP.includes('draw'));
  ok('機器人也等（按下一步沒作用）',bd({type:'next'},S.teams[0].pa)===false);
- fxGateStart=Date.now()-10001;ok('最多擋 10 秒',!fxBusy());
+ {const dn=Date.now;let t=dn();Date.now=()=>t;let all=true;for(let k=0;k<10;k++){fxGateOn({k:'jobGam'},3);t+=3000;if(!fxBusy())all=false;t+=120;if(!fxBusy())all=false}ok('連播 10 個（超過 30 秒）一路都擋',all);t+=100;ok('全部播完就恢復',!fxBusy());Date.now=dn}
  fxGateEnd=0;}
 const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dirname,'..','..','index_9.html'),'utf8');
 // 43 12-27：各自為營大廳改版（lobby_spec）、沒坐下自動當觀眾、我是○○；醫生動畫照分鏡；獵人說明寫主持人不能用

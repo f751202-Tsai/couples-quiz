@@ -2949,7 +2949,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_01';let verBad=false;
+const APP_VER='0.2_02';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3250,11 +3250,11 @@ let fxUntil=0;
 /* 卡片動畫還沒播完時，下一個動畫（例如最後一題直接進結算）排在後面，不會把卡片動畫蓋掉 */
 let fxEnd=0,fxK='';
 /* 動畫播完才能按下一步（12-27 使用者決定）：動畫播放中，房主畫面／各自為營主持人手機的下一步按鈕變灰寫「動畫播放中…」；
-   抽題、換題、離開的動畫不擋；一串動畫最多擋 10 秒；機器人（自動跑）也等 */
-let fxGateEnd=0,fxGateStart=0,fxGateT=0,fxGateT2=0;
+   抽題、換題、離開的動畫不擋；一串動畫全部播完才恢復（0.2_02 拿掉最多 10 秒）；機器人（自動跑）也等 */
+let fxGateEnd=0,fxGateT=0;
 const FX_STEP=['jobGo','fieldGo','fsGo','mapNext','jShow','revealAns','oath','deal','stageIntro','draw','startAnswer','endAnswer','revealNext','confirmScore','apply','next','nextStage'];
-const fxBusy=()=>{const n=Date.now();return n<fxGateEnd+200&&n-fxGateStart<10000};
-function fxGateOn(a,dur){if(['draw','swap','away'].includes(a.k))return;const n=Date.now();if(!fxBusy())fxGateStart=n;fxGateEnd=n+dur*1000;clearTimeout(fxGateT);clearTimeout(fxGateT2);fxGateT=setTimeout(render,dur*1000+260);fxGateT2=setTimeout(render,Math.max(0,fxGateStart+10050-n));setTimeout(render,0)}
+const fxBusy=()=>Date.now()<fxGateEnd+200;
+function fxGateOn(a,dur){if(['draw','swap','away'].includes(a.k))return;fxGateEnd=Date.now()+dur*1000;clearTimeout(fxGateT);fxGateT=setTimeout(render,dur*1000+260);setTimeout(render,0)}
 function fxGateDom(){if(!fxBusy())return;document.querySelectorAll('#app button[data-act]').forEach(b=>{if(!FX_STEP.includes(b.dataset.act)||b.closest('.modal,.sheet,.bigov'))return;b.disabled=true;b.textContent=L('fxWait')})}
 function playAnim(a){
  if(Date.now()<fxEnd&&!['draw','swap','race'].includes(a.k)){/* 正在播的動畫（包括抽題目的大卡）播完，下一個才播；抽題目本身不用等 */setTimeout(()=>playAnim(a),fxEnd-Date.now()+80);return}
