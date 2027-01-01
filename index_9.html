@@ -2949,7 +2949,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_02';let verBad=false;
+const APP_VER='0.2_03';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3256,8 +3256,15 @@ const FX_STEP=['jobGo','fieldGo','fsGo','mapNext','jShow','revealAns','oath','de
 const fxBusy=()=>Date.now()<fxGateEnd+200;
 function fxGateOn(a,dur){if(['draw','swap','away'].includes(a.k))return;fxGateEnd=Date.now()+dur*1000;clearTimeout(fxGateT);fxGateT=setTimeout(render,dur*1000+260);setTimeout(render,0)}
 function fxGateDom(){if(!fxBusy())return;document.querySelectorAll('#app button[data-act]').forEach(b=>{if(!FX_STEP.includes(b.dataset.act)||b.closest('.modal,.sheet,.bigov'))return;b.disabled=true;b.textContent=L('fxWait')})}
+/* 動畫排隊（0.2_03 使用者決定：翻卡前後、連續不連續，全部都要播完）：所有動畫排同一條隊伍，一個播完才播下一個，不漏播、不互相蓋掉；
+   只有抽題、換題遇到「離開畫面」警報時可以直接蓋掉。上一步會清掉整條隊伍 */
+let fxQ=[],fxQT=0,fxSeq=0,fxUndo;
+function fxAdd(a){for(let x=a;x;x=x.then)fxQ.push({...x,then:null});fxPump()}
+function fxPump(){clearTimeout(fxQT);if(!fxQ.length)return;const w=fxEnd-Date.now();
+ if(w>0&&!(['draw','swap'].includes(fxQ[0].k)&&fxK==='away')){fxQT=setTimeout(fxPump,w+100);return}
+ const a=fxQ.shift();try{playAnim(a)}catch(e){console.error(e)}if(fxQ.length)fxQT=setTimeout(fxPump,Math.max(0,fxEnd-Date.now())+100)}
+function fxClear(){fxQ=[];clearTimeout(fxQT);fxSeq++;fxEnd=0;fxUntil=0;fxGateEnd=0;if(!raceRAF){clearTimeout(animT);const f=$('#fx');if(f)f.innerHTML=''}}
 function playAnim(a){
- if(Date.now()<fxEnd&&!['draw','swap','race'].includes(a.k)){/* 正在播的動畫（包括抽題目的大卡）播完，下一個才播；抽題目本身不用等 */setTimeout(()=>playAnim(a),fxEnd-Date.now()+80);return}
  fxPlayed=a.id;
  if(raceRAF){stopFx();musEnd()/* 分數走勢被別的動畫中斷：結算音樂照播 */}
  if(a.k==='race'){if(!playRace())musEnd();return}
@@ -3375,8 +3382,6 @@ function playAnim(a){
  /* 加速：卡片動畫內部全部照比例變快（整體少 1 秒） */
  if(sp)try{const o=$('#fx .fx-ov');o.getAnimations({subtree:true}).forEach(x=>{if(x.effect&&x.effect.target!==o)x.playbackRate=sp})}catch(e){}
  clearTimeout(animT);animT=setTimeout(()=>$('#fx').innerHTML='',dur*1000);
- /* 接著播下一段（例如：逆轉山丘 → 雙倍卡） */
- if(a.then)setTimeout(()=>playAnim(a.then),dur*1000+120);
 }
 /* ============ 結算：分數走勢動畫（15 秒，前段放大追箭頭，最後拉遠看全圖） ============ */
 function stopFx(){try{if(raceRAF)cancelAnimationFrame(raceRAF)}catch(e){}raceRAF=0;clearTimeout(animT);$('#fx').innerHTML=''}
@@ -3452,7 +3457,8 @@ function pickNow(){const t=S&&S.steal,e=S&&S.event;return !!(t&&e&&e.k==='card'&
 function checkFx(){
  const eid=S&&S.event?S.event.id:null,aid=S&&S.anim?S.anim.id:null;
  if(lastEventId===undefined||lastAnimId===undefined){lastEventId=eid;lastAnimId=aid;return}
- if(aid&&aid!==lastAnimId){lastAnimId=aid;const A=S.anim;if(A.fw)setTimeout(()=>playAnim(A),1500);else playAnim(A)}
+ const un=S?S.undoN|0:0;if(fxUndo!==undefined&&un!==fxUndo)fxClear()/* 上一步：還沒播的不播 */;fxUndo=un;
+ if(aid&&aid!==lastAnimId){lastAnimId=aid;const A=S.anim,q=fxSeq;if(A.fw)setTimeout(()=>{if(q===fxSeq)fxAdd(A)},1500);else fxAdd(A)}
  if(eid&&eid!==lastEventId){lastEventId=eid;const tx=evText(S.event),w=fxEnd-Date.now(),sh=()=>{if(!pickNow())toast(tx,true)};if(!pickNow()){if(w>0)setTimeout(sh,w+100);else sh()}if(role==='host')beep(988,.18)}
 }
 

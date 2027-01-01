@@ -270,6 +270,15 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  fxGateOn({k:'jobGam'},3);ok('職業動畫播放中擋下一步',fxBusy()&&FX_STEP.includes('next')&&FX_STEP.includes('draw'));
  ok('機器人也等（按下一步沒作用）',bd({type:'next'},S.teams[0].pa)===false);
  {const dn=Date.now;let t=dn();Date.now=()=>t;let all=true;for(let k=0;k<10;k++){fxGateOn({k:'jobGam'},3);t+=3000;if(!fxBusy())all=false;t+=120;if(!fxBusy())all=false}ok('連播 10 個（超過 30 秒）一路都擋',all);t+=100;ok('全部播完就恢復',!fxBusy());Date.now=dn}
+ /* 0.2_03 動畫排同一條隊伍：不漏播、不互相蓋掉；抽題只能蓋掉離開警報；上一步清掉 */
+ {const dn=Date.now,st=setTimeout,ct=clearTimeout,pa=playAnim;let t=dn(),Q=[],id=1;Date.now=()=>t;setTimeout=(f,ms)=>{Q.push({i:id,t:t+(ms||0),f});return id++};clearTimeout=i=>{Q=Q.filter(x=>x.i!==i)};
+  const run=ms=>{const e=t+ms;for(;;){const n=Q.filter(x=>x.t<=e).sort((a,b)=>a.t-b.t||a.i-b.i)[0];if(!n)break;Q=Q.filter(x=>x!==n);t=Math.max(t,n.t);n.f()}t=e};
+  let L=[];playAnim=a=>{L.push(a.k+(fxEnd>t?'!':''));fxK=a.k;fxEnd=t+3000};fxQ=[];fxEnd=0;
+  let c=null;for(let k=9;k>=0;k--)c={id:'c'+k,k:'plus',then:c};fxAdd(c);run(500);fxAdd({id:'d',k:'draw'});fxAdd({id:'e',k:'boom'});run(60000);
+  ok('連播 10 個＋後面加的，全部照順序播完、沒有互相蓋掉',L.join()===Array(10).fill('plus').concat('draw','boom').join(),L);
+  L=[];fxAdd({id:'f',k:'away'});run(500);fxAdd({id:'g',k:'draw'});run(5000);ok('抽題可以蓋掉離開警報',L.join()==='away,draw!',L);
+  L=[];fxAdd({id:'h',k:'boom',then:{id:'i',k:'jobDoc'}});run(500);S.anim=null;fxUndo=S.undoN|0;S.undoN=(S.undoN|0)+1;checkFx();run(9000);ok('上一步：還沒播的不播',L.join()==='boom'&&!fxQ.length,L);
+  Date.now=dn;setTimeout=st;clearTimeout=ct;playAnim=pa;fxEnd=0}
  fxGateEnd=0;}
 const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dirname,'..','..','index_9.html'),'utf8');
 // 43 12-27：各自為營大廳改版（lobby_spec）、沒坐下自動當觀眾、我是○○；醫生動畫照分鏡；獵人說明寫主持人不能用
