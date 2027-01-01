@@ -331,3 +331,7 @@ for(const [m,n] of [['friend',2],['friend',3],['solo',4]]){const J2=['gam','gam'
   S.phase='jobPick';S.jpick={sel:S.teams.map(()=>null)};ok('送出占卜師被擋',D({type:'jobPick',team:0,mode:'seer'})!==true&&S.jpick.sel[0]==null,S.jpick.sel);const sv=me;me=0;const h=jobPickHTML(S.teams[0]);me=sv;ok('手機變灰寫原因',h.includes('要開困難或專家題才能用')&&!/<button[^>]*data-mode="seer"/.test(h));
   let bad=0;for(let k=0;k<60;k++){S.phase='jobPick';S.teams.forEach(t=>t.job=null);S.jpick={sel:S.teams.map(()=>null)};jobReveal();if(S.teams.some(t=>t.job==='seer'))bad++}ok('時間到隨機不會抽到占卜師',!bad,bad);ok('規則頁不列占卜師',!rulesHTML().includes('🔮')||gameOn()===false);
   for(const o of[[1],[2]]){cf=mk(o,solo);ok('只關一關：占卜師照樣能選',cf[0]===''&&jobAvail('seer'),cf)}}}
+// 25 職業算分照座位，不看加入房間的順序（0.2_08）：兩人搶同一個只剩 1 分的人，座位在前的搶到
+{const rob=(solo,first)=>{toQ(solo?'solo':'friend',4,1,[]);S.teams.forEach(t=>{t.score=5;t.base=0;t.pen=0;t.jobOn=false;t.double=t.plusOn=false});S.punish=[];if(solo){S.judge=3;S.jorder=first===2?[3,2,1,0]:[3,0,1,2]}else S.qSeq=first===2?2:0;
+  [0,2].forEach(i=>{const t=S.teams[i];t.job='robber';t.jobOn=true;t.jobT=1;t.base=3});S.teams[1].score=1;const r=scorePass();return r.s.map((v,i)=>i===1?v:v-5-(S.teams[i].base||0))};
+ for(const solo of[true,false])for(const f of[0,2]){const r=rob(solo,f);ok((solo?'各自為營':'組隊')+'：座位在前的強盜搶到',r[f]===1&&r[2-f]===0&&r[1]===0,r)}}

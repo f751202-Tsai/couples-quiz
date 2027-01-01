@@ -16,10 +16,10 @@ JS="""(o)=>{S=JSON.parse(__B);ui={pick:null,confirm:null};fxClear();lastAnimId='
  S.phase=before;if(before==='answering'){S.timeUp=true}
  if(P==='ask'||P==='stealGive'||P==='stealTake'||P==='dig'||P==='loot'||P==='lootOut'){S.phase='pre';openWindow('pre');S.win.sel=T.map(()=>'no');S.win.done=T.map(()=>true);S.rev={kind:'pre',list:[{t:x,c:'plus',r:null,why:''},{t:m,c:'steal',r:null,why:''}],k:0,wl:800,ask:null,note:null}}
  if(P==='mate'){openWindow('pre');S.win.sel=T.map(()=>null);myPid=T[m].pa;S.win.pend[m]={pid:T[m].pb};S.win.sel[m]=null;S.win.pend[m]=null;S.win.can[m]=false;S.win.done[m]=true}
- refreshMe();render();
- const V={score:()=>handleLocal({type:'sheet',mode:'score'}),log:()=>handleLocal({type:'sheet',mode:'log'}),more:()=>handleLocal({type:'sheet',mode:'more'}),rules:()=>{handleLocal({type:'sheet',mode:'more'});handleLocal({type:'rulesOpen'})},qr:()=>{ui.sheet='more';code='123456';peerOk=true;ui.qr=true},
+ refreshMe();if(o.host){asPlayer=false;me=null;const hp=myPid;hostPid=()=>hp/* 房主自己坐在這個位子 */}render();
+ const HV={more:()=>handleLocal({type:'moreOpen'}),log:()=>handleLocal({type:'toggleLog'}),rules:()=>{handleLocal({type:'moreOpen'});handleLocal({type:'rulesOpen'})}},V={score:()=>handleLocal({type:'sheet',mode:'score'}),log:()=>handleLocal({type:'sheet',mode:'log'}),more:()=>handleLocal({type:'sheet',mode:'more'}),rules:()=>{handleLocal({type:'sheet',mode:'more'});handleLocal({type:'rulesOpen'})},qr:()=>{ui.sheet='more';code='123456';peerOk=true;ui.qr=true},
   prof:()=>{ui.prof=T[x].pa},card:()=>{ui.cview=T[m].hand[0]},img:()=>{ui.zoomImg=Object.keys(typeof BIMG!=='undefined'?BIMG:{})[0]},ask:()=>{ui.ask={msg:'確定嗎？',a:{type:'goHome'}}},zoom:()=>{ui.zoom='答案'}};
- V[o.v]();render();const open=!!(ui.sheet||ui.prof||ui.cview||ui.zoomImg||ui.ask||ui.zoom);
+ (o.host?HV:V)[o.v]();render();const open=!!(ui.morePage||ui.logOpen||ui.rules||ui.sheet||ui.prof||ui.cview||ui.zoomImg||ui.ask||ui.zoom);
  const A={stealGive:()=>{S.steal={by:x,to:m,pick:false}},stealTake:()=>{S.steal={by:m,to:x,pick:true}},dig:()=>{S.dig={t:m,cards:['plus','double'],show:true}},loot:()=>{S.loot={id:'L',t:m,o:x,c:'plus',k:'steal',low:false,show:true}},lootOut:()=>{S.loot={id:'L2',t:x,o:m,c:'plus',k:'steal',low:true,show:true}},
   bw:()=>{T[m].hand.push('bomb');S.bpass={t:m}},sgPol:()=>{S.steal={by:x,to:m,pick:false,job:true}},ask:()=>{S.rev.k=1;S.rev.ask={t:m,c:'steal',left:15000}},pick:()=>{S.phase='pre';openWindow('pre')},
   mate:()=>{S.win.can[m]=true;S.win.done[m]=false;S.win.sel[m]='plus';S.win.pend[m]={pid:T[m].pb}},
@@ -27,7 +27,7 @@ JS="""(o)=>{S=JSON.parse(__B);ui={pick:null,confirm:null};fxClear();lastAnimId='
   reveal:()=>{S.phase='reveal';S.timeUp=false;S.jShown=true;S.judged={}},
   topic:()=>{S.phase='topic';S.topic={a:0,b:1}},school:()=>{S.phase='fstep';S.fieldsOn=true;S.fRev=S.order.map(()=>true);S.fieldOf=S.order.map(()=>'school')},talk:()=>{S.phase='fstep';S.fieldsOn=true;S.fRev=S.order.map(()=>true);S.fieldOf=S.order.map(()=>'talk');S.talk={c:[x],sel:null}},
   inv:()=>{S.phase='answering';S.inv=1;S.timeUp=false},jobPick:()=>{S.phase='jobPick';S.jpick={sel:T.map(()=>null)}},sushi:()=>{S.phase='stageEnd';S.endStep=1;S.win={kind:'trim',done:T.map(()=>false),used:T.map(()=>false)};S.sushiSel={};S.trim={};T[m].hand=['plus','double','intel','plus','double','intel','plus']}};
- A[P]();render();
+ A[P]();render();if(o.host)return [open,ui.morePage||ui.logOpen||ui.rules?'房主畫面沒關掉':!asPlayer&&me==null&&myPid===hostPid()?'OK':'房主畫面身分跑掉','']
  const SEL={stealGive:'stealGive',stealTake:'stealTake',dig:'digPick',loot:'lootOk',bw:'bombPass',sgPol:'stealGive',ask:'rTarget',pick:'#blsheet .pcard',mate:'bAgree',topic:'topicPick',school:'schoolPick',talk:'talkSel',inv:'invDone',jobPick:'jobPick,jobView',sushi:'trimTog',answer:'#ansIn',answerE:'#app .client .panel button',reveal:'#app .client [data-act^=judge],#app .client [data-act^=rule],#app .client [data-act=jd]'}[P];
  if(P==='lootOut'){const t=$('#toast'),r=t.getBoundingClientRect(),z=+getComputedStyle(t).zIndex,hi=[...document.querySelectorAll('.qr-ov,.zoom-ov,.modal')].some(e=>+getComputedStyle(e).zIndex>z);return [open,t.className.includes('show')&&!hi?'OK':'被擋住',ui.sheet||'']}
  const q=SEL[0]==='#'?SEL:SEL.split(',').map(a=>`[data-act="${a}"]`).join(','),els=[...document.querySelectorAll(q)].filter(e=>e.getBoundingClientRect().width>0);if(!els.length)return [open,'找不到 '+q,S.phase];
@@ -50,6 +50,12 @@ with sync_playwright() as p:
                 except Exception as e:r=[False,'錯誤 '+str(e).split('\n')[0][:160],'']
                 if r[1]!='OK':bad+=1;R.setdefault(r[1],[]).append(v)
                 elif not r[0]:R.setdefault('沒打開',[]).append(v)
+            if P!='lootOut':# 房主切在房主畫面看更多、紀錄、規則，輪到房主自己當玩家動作也要關掉（0.2_08）
+                for v in ('more','log','rules'):
+                    n+=1
+                    try:r=pg.evaluate(JS,{'p':P,'v':v,'st':st,'judge':jd,'host':1})
+                    except Exception as e:r=[False,'錯誤 '+str(e).split('\n')[0][:160],'']
+                    if r[1]!='OK' or not r[0]:bad+=1;R.setdefault('房主：'+(r[1] if r[1]!='OK' else '沒打開'),[]).append(v)
             print(P,'（主持人）' if jd else '','✓' if not [k for k in R if k!='沒打開'] else '✗',R or '')
         if solo:
             pg.evaluate(JS,{'p':'stealGive','v':'rules','st':0,'judge':0})

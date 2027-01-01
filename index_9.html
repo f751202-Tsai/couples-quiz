@@ -2480,8 +2480,8 @@ function scorePass(){
  /* 懲罰卡：答錯的各扣 1 分（0 分扣不到就是 0 分）；🩺 醫生擋下 */
  const dh=S.teams.map(()=>0)/* 🩺 醫生擋下幾分：照規則本來要扣的分（0 分扣不到也照算，12-26 使用者決定） */,jlog=[],polT=[],jfx=[],dsrc=[]/* 統計：醫生擋下的來源 */;taxDoc.forEach(i=>{dh[i]+=1;dsrc.push([i,'tax'])});
  S.teams.forEach((t,i)=>{if(!t.pen)return;if(isDoc(i)){dh[i]+=t.pen;dsrc.push([i,'punish']);return}add(i,-t.pen,'card',{c:'punish'})});
- /* 🎭 職業（照座位）：「猜對」＝自己的答案至少拿到 1 分 */
- S.teams.forEach((t,i)=>{if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
+ /* 🎭 職業照座位算，跟翻牌同一個順序（blOrder：各自為營從主持人開始照排好的座位，組隊每題換一隊先；0.2_08 修，原本照加入房間的順序）：「猜對」＝自己的答案至少拿到 1 分 */
+ blOrder().forEach(i=>{const t=S.teams[i];if(!t.jobOn||!JOBS[t.job])return;const j=t.job,o=t.jobT,ok=t.base>0,T=S.teams[o],no=w=>jlog.push(['jobNoEff',{t:tn(i),j,why:L(w)}]);
   if(S.solo&&((i===S.judge&&!JOB_JOK(j))||(JOB_NOJ.includes(j)&&o===S.judge))){no('jneJudge');return}
   if(j==='gam'){const sv=!ok&&t.jobLow&&s[i]>0?1:0/* 本來會扣到的 */,d=add(i,ok?2:t.jobLow?0:-1/* 最低分猜錯不扣 */,'card',{j});stJx(i,j,d,sv);if(ok&&d>0)jfx.push({id:newId(),k:'jobGam',team:i});return}
   if(j==='robber'&&ok&&T){if(isDoc(o)){dh[o]+=1;dsrc.push([o,'robber',1,i]);return}if(s[o]<=0){no('jneZero');return}const g=t.jobLow?2:1/* 最低分：真的搶到再 +1 */;add(o,-1,'card',{j,by:i});add(i,g,'card',{j});stJx(i,j,g,g-1);jfx.push({id:newId(),k:'jobRob',team:i,target:o,n:g});return}
@@ -2954,7 +2954,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_07';let verBad=false;
+const APP_VER='0.2_08';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -3494,7 +3494,11 @@ document.addEventListener('pointermove',e=>{if(!hDrag)return;const dx=e.clientX-
 document.addEventListener('pointerup',()=>{if(!hDrag)return;if(hDrag.on){hDragged=Date.now();hDrag.h.style.scrollSnapType=''}hDrag=null},true);
 document.addEventListener('click',e=>{if(hDragged&&Date.now()-hDragged<400){hDragged=0;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('pointerup',()=>{const d=ptrDown;setTimeout(()=>{if(ptrDown===d)ptrUp()},250)},true);document.addEventListener('pointercancel',ptrUp,true);
-function render(){if(ptrDown&&Date.now()-ptrDown<600&&!LR){renderLater=true;clearTimeout(render._t);render._t=setTimeout(()=>{if(renderLater){ptrDown=0;renderLater=false;render()}},620);return}const K=LR?[]:snapInputs();pzFlush();pzView(render0);try{fxGateDom()}catch(e){}if(!LR){restoreInputs(K);try{musCheck()}catch(e){}try{ordFlipRun()}catch(e){}}}
+/* 長視窗（分數、更多、規則…）滑到哪裡：重畫後留在原本的位置，不然一直跳回最上面，滑不到最下面的關閉鈕（0.2_08） */
+const shKey=e=>{const h=e.querySelector('h2,h3,b');return(h?h.textContent:'').slice(0,40)};
+const shSnap=()=>{try{return[...app.querySelectorAll('.sheet')].map(e=>[shKey(e),e.scrollTop,[...e.querySelectorAll('details')].map(d=>d.open)])}catch(e){return[]}};
+const shBack=K=>{if(K.length)app.querySelectorAll('.sheet').forEach(e=>{const k=shKey(e),x=K.find(v=>v[0]===k);if(!x)return;const D=e.querySelectorAll('details');if(D.length===x[2].length)D.forEach((d,i)=>{d.open=x[2][i]});/* 規則展開的段落也照舊 */if(x[1])e.scrollTop=x[1]})};
+function render(){if(ptrDown&&Date.now()-ptrDown<600&&!LR){renderLater=true;clearTimeout(render._t);render._t=setTimeout(()=>{if(renderLater){ptrDown=0;renderLater=false;render()}},620);return}const K=LR?[]:snapInputs(),SK=LR?[]:shSnap();pzFlush();pzView(render0);shBack(SK);try{fxGateDom()}catch(e){}if(!LR){restoreInputs(K);try{musCheck()}catch(e){}try{ordFlipRun()}catch(e){}}}
 function render0(){
  if(LR)return;
  const hOld=[...document.querySelectorAll('.hand')],hSL=hOld.map(h=>h.scrollLeft),hDi=hDrag?hOld.indexOf(hDrag.h):-1;/* 手牌捲到哪裡：重畫後還原，不跳回第一張（12-30） */
@@ -3506,7 +3510,7 @@ function render0(){
  if(!role){app.innerHTML=landingHTML();stillSheets(app);cjkWrap(app);return}
  if(role==='bank'){const ct=wzSubCtrl();app.innerHTML=`<div class="host"><header class="bar">${wzBackTop()}<div class="tools">${langSel()}</div></header><main class="stage-main">${wizHTML()}</main>${ct?`<footer class="ctrl">${ct}</footer>`:''}</div>${imgModal()}${askModal()}${cinfoModal()}${fieldModal()}`;stillSheets(app);cjkWrap(app);return}
  if(role==='host'&&asPlayer){const full=S;try{S=cleanState(JSON.parse(JSON.stringify(stateFor(myPid))))||full;refreshMe();renderClient()}finally{S=full}}
- else role==='host'?renderStage(false):renderClient();
+ else if(role==='host'){viewOffHost();renderStage(false)}else renderClient();
  try{lootToast()}catch(e){}
  try{awayBarDom()}catch(e){}
  updateTimer();renderTestBar();stillSheets(app);cjkWrap(app);toPrivScroll();
@@ -5114,12 +5118,15 @@ function mustKey(){if(!S||!isPlayer()||me==null||!S.teams[me])return'';const k=[
  if(blMateModal())k.push('mate');
  if(blPicking()||spMustPick())k.push('pick'+(S.win?S.win.kind:''));
  if(ph==='answering'&&(S.inv?J:!ansSent()&&(PK(S.stage)||S.solo||jReady()||mySlot()==='b')&&(!S.solo||PK(S.stage)||jReady()||J)))k.push('ans');
- if(J&&['topic','fstep','reveal'].includes(ph))k.push(ph);
+ if(J&&['topic','fstep','reveal'].includes(ph)&&!(ph==='reveal'&&fxBusy()))k.push(ph);/* 公布答案：動畫播完、按鈕能按了才算輪到主持人（0.2_08） */
  if(ph==='jobPick'&&S.jpick&&S.jpick.sel[me]==null)k.push('job');
  if(inAck()&&!(S.ack||[]).includes(myPid))k.push('ack'+ph+(S.endStep|0));
  if(S.rev)k.push('rev');
  return k.length?[...k,S.stage,S.qNum|0,S.undoN|0].join('|'):''}
-function viewOff(){const k=mustKey();if(k===ui.mustK)return;const old=(ui.mustK||'').split('|');ui.mustK=k;if(!k||k.split('|').every(x=>old.includes(x)))return;
+/* 房主切在房主畫面時也一樣：輪到房主自己當玩家動作，正在看的更多、紀錄、規則、玩家資料關掉，才看得到「目前在等」自己（0.2_08）。放大的圖片、QR 是給大家看的，不關 */
+function viewOffHost(){const s=slotOf(hostPid());if(!s)return;const full=S,m0=me,p0=myPid;let k='';try{asPlayer=true;myPid=hostPid();me=s.team;S=cleanState(JSON.parse(JSON.stringify(stateFor(myPid))))||full;k=mustKey()}finally{S=full;asPlayer=false;me=m0;myPid=p0}viewOff(k,1)}
+function viewOff(hk,host){const k=host?hk:mustKey();if(k===ui.mustK)return;const old=(ui.mustK||'').split('|');ui.mustK=k;if(!k||k.split('|').every(x=>old.includes(x)))return;
+ if(host){ui.rules=ui.logOpen=ui.morePage=false;ui.prof=null;return}
  ['rules','logOpen','morePage','qr','jobInfo','shareInfo','fview'].forEach(x=>ui[x]=false);['prof','zoom','zoomImg','viewImg','cview','cinfo','fcfg','ask'].forEach(x=>ui[x]=null);
  if(['score','log','more'].includes(ui.sheet))ui.sheet=null}
 function renderClient(){
