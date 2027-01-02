@@ -52,8 +52,8 @@ trk=null;
  ui.wzSub='frList';h=wizHTML();ok('點進去列得出那 4 題',ids.length===4&&h.includes(esc(z))&&(h.match(/class="mrow"/g)||[]).length===4);ok('有清掉的按鈕',h.includes('data-act="frClear"'));
  D({type:'cfgMode',mode:'friend'});ui.wzSub='frList';ok('換玩法：另一份清單，沒有按鈕',!wizHTML().includes('data-act="frClear"'));D({type:'cfgMode',mode:'solo'});
  ui.ask=null;handleLocal({type:'frClear'});ok('清掉前先跳確認框',!!ui.ask&&stored('solo').length===4);handleLocal(ui.ask.a);ok('清掉了、歷史紀錄還在',stored('solo').length===0&&loadHist().length===1);ui.ask=null;ui.wzSub=null}
-// 11 沒有提早結束：組隊要全部作答完或時間到；簡單、普通題看得到誰還沒作答
-{clear();open('friend',6);S.stage=0;drawQuestion();S.anim=null;S.win=null;S.phase='pre';D({type:'startAnswer'});let h=(renderStage(false),app.innerHTML);ok('還沒作答完：按鈕是灰的、每人一個 ⏳',S.phase==='answering'&&!h.includes('data-act="endAnswer"')&&h.includes('公布答案（等作答完）')&&(h.match(/gchip/g)||[]).length===6,(h.match(/gchip/g)||[]).length);ok('按了也沒用',handleLocal({type:'endAnswer'})===true&&S.phase==='answering');
+// 11 沒有提早結束：組隊要全部作答完或時間到
+{clear();open('friend',6);S.stage=0;drawQuestion();S.anim=null;S.win=null;S.phase='pre';D({type:'startAnswer'});let h=(renderStage(false),app.innerHTML);ok('還沒作答完：按鈕是灰的',S.phase==='answering'&&!h.includes('data-act="endAnswer"')&&h.includes('公布答案（等作答完）'));ok('按了也沒用',handleLocal({type:'endAnswer'})===true&&S.phase==='answering');
  D({type:'timeUp'});ok('時間到可以公布',(renderStage(false),app.innerHTML).includes('data-act="endAnswer"')&&handleLocal({type:'endAnswer'})===false)}
 // 12 連按保護：同一個階段裡換畫面也算換畫面（地圖、關卡結束、排座位、公布答案）
 {clear();open('solo',4);const t=(ph,k)=>{S.phase=ph;S[k]=0;const a=scrKey();S[k]=1;return a!==scrKey()};ok('地圖、關卡結束、排座位、公布答案都算換畫面',t('map','mapStep')&&t('stageEnd','endStep')&&t('intro','ordDone')&&t('reveal','jShown'))}

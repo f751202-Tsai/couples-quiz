@@ -4386,7 +4386,7 @@ function renderStage(ro){
  case'pre':{const all=S.win&&S.win.done.every(Boolean),anyUsed=S.win&&S.win.used.some(Boolean);
   if(spOn()){main=qBlock(true)+spSkipBtn()+spHostHTML();ctrl='';break}
   main=qBlock(true)+busyHTML()+blHostHTML();ctrl='';break}
- case'answering':main=invHTML(!ro,1)+qBlock(true)+`<div class="note">${qNote()}</div>`/* 得分說明只寫在房主畫面（12-25 使用者決定，手機不寫） */+'<div class="timer"></div>'+busyHTML()+(PK(st)?`<div class="hint">${L('phaseAnsEasy')}</div>${pkProgHTML()}`:S.solo?soloProgHTML():gProgHTML());if(S.solo)ctrl=''/* 各自為營：等倒數，不提早結束（沒寫完的人會沒有答案） */;else{const can=S.timeUp||answersIn();main+=can?`<div class="hint">${L(S.timeUp?'timeUpHint':'allInHint')}</div>`:'';ctrl=can?btn(L('revealBtn'),'endAnswer'):`<button class="big" disabled>${L('revealBtnWait')}</button>`}break;
+ case'answering':main=invHTML(!ro,1)+qBlock(true)+`<div class="note">${qNote()}</div>`/* 得分說明只寫在房主畫面（12-25 使用者決定，手機不寫） */+'<div class="timer"></div>'+busyHTML()+(PK(st)?`<div class="hint">${L('phaseAnsEasy')}</div>`:S.solo?soloProgHTML():gProgHTML());if(S.solo)ctrl=''/* 各自為營：等倒數，不提早結束（沒寫完的人會沒有答案） */;else{const can=S.timeUp||answersIn();main+=can?`<div class="hint">${L(S.timeUp?'timeUpHint':'allInHint')}</div>`:'';ctrl=can?btn(L('revealBtn'),'endAnswer'):`<button class="big" disabled>${L('revealBtnWait')}</button>`}break;
  case'reveal':{const fh=fsNow()?fstepHTML(!ro):'';main=qBlock(true)+teamJudgeHTML(ro)+fh;/* 不寫「公布答案！」標題：畫面上已經是答案 */ctrl=fh?''/* 學校視窗：送出在視窗裡 */:fsNow()?(fsWait()?dis:btn)(L(fsLab()),'fsGo'):fsHold()?dis(L('confirm')):btn(L('confirm'),'confirmScore');scores=false;break}
  case'fstep':{const fh=fstepHTML(!ro,1);main=qBlock(true)+fh+ansPanelHTML(ro);ctrl=fh?''/* 學校、脫口秀視窗：按鈕在視窗裡 */:talkLock()?dis(L('talkWait')):(fsWait()?dis:btn)(fsLabT(),'fsGo');break}
  case'post':main=qBlock(true)+busyHTML()+blHostHTML()+(S.rev?'':ansPanelHTML(ro));ctrl='';break;
@@ -4555,8 +4555,6 @@ const awayBarHTML=()=>{if(!S||S.phase!=='answering'||!S.awayNow)return'';return 
 /* 紅字放在房主畫面按鈕列下面；手機放在最上面 */
 function awayBarDom(){const b=awayBarHTML();if(!b)return;const h=app.innerHTML,k=h.indexOf('</header>');app.innerHTML=k>=0?h.slice(0,k+9)+`<div style="max-width:900px;margin:8px auto 0">${b}</div>`+h.slice(k+9):h.replace(/^(\s*<[^>]+>)/,'$1'+b)}
 const awayTag=id=>awayLive(id)||(id&&S.away&&S.away[id]?` <span class="awaytag">⚠️ ${L('awayTag',{s:S.away[id]})}</span>`:'');
-/* 簡單、普通題：誰作答了、誰還沒（0.2_12；困難、專家題本來就有） */
-function pkProgHTML(){const P=pickedSet();return `<div class="gprog">${S.teams.map((t,i)=>(S.solo?[t.pa]:[t.pa,t.pb]).filter(Boolean).map(p=>`<span class="gchip" style="--c:${TC[i]}">${P.includes(p)?'✅':'⏳'} ${esc(pname(p))}</span>`).join('')).join('')}</div>`}
 function gProgHTML(){
  if(jReady()){const D=S.done2||[];return `<div class="hint">${L('gGoNow')}</div><div class="gprog">${S.teams.map((t,i)=>answerers().includes(t.pa)?`<span class="gchip" style="--c:${TC[i]}">${D.includes(t.pa)?'✅':'⏳'} ${esc(tn(i))}・🎯 ${L('guesser')} ${esc(pname(t.pa))}</span>`:'').join('')}</div>`}
  const T=S.teams.filter(t=>t.pa&&t.pb),w=S.written||[];
