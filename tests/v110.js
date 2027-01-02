@@ -60,3 +60,11 @@ for(const empty of[1,0]){toQ('solo',4,1,['pol','pol','pol','pol']);const J=S.jud
 // 6 上一步：統計一起退回
 {toQ('solo',4,1,['robber','robber','robber','robber']);const b=JSON.stringify(S),J=S.judge,i=(J+1)%4;jobUse({t:i,c:'job',j:'robber'},(J+2)%4);S.judge=i;S.win=null;S.teams.forEach(t=>t.base=1);applyScores();const n=S.stat.jb.robber.nx;S=JSON.parse(b);ok('退回後無效次數也回去',n===1&&!S.stat.jb.robber.nx)}
 delete globalThis.__STT;
+// 7 作答秒數：每次加減 5 秒、到上下限停住、舊的零頭對齊、舊預設換新、自己改過的不動
+{fresh('solo');const T=()=>S.cfg.times,c=(s,v)=>{D({type:'cfgTime',stage:s,v});return T()[s]};
+ ok('簡單、普通：一次 5 秒',c(3,1)===25&&c(3,-1)===20&&c(0,-1)===15&&c(0,1)===20);ok('困難、專家：預設 60、一次 5 秒',c(1,1)===65&&c(1,-1)===60&&c(2,-1)===55&&c(2,1)===60);
+ for(let k=0;k<80;k++)[0,1,2,3].forEach(s=>c(s,-1));ok('最少 5／5／15／15 秒',T().join()==='5,15,15,5',T());for(let k=0;k<80;k++)[0,1,2,3].forEach(s=>c(s,1));ok('最多 30／30／300／300 秒',T().join()==='30,300,300,30',T());
+ T()[3]=23;ok('23 秒按加＝25',c(3,1)===25);T()[3]=23;ok('23 秒按減＝20',c(3,-1)===20);
+ const ld=a=>{const o=JSON.parse(JSON.stringify(S.cfg));o.times=a;localStorage.setItem(CFG_KEY,JSON.stringify(o));return loadCfg().times.join()};
+ ok('舊預設自動換成新的',ld([20,45,45,20])==='20,60,60,20'&&ld([15,30,30,15])==='20,60,60,20');ok('自己改過的不動',ld([20,45,90,25])==='20,45,90,25',ld([20,45,90,25]));
+ LANG='zh';ok('畫面寫 1 分鐘',(S.cfg.times=TDEF.slice(),timesHTML().includes('1 分鐘')))}

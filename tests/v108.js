@@ -211,7 +211,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  S.jpick={back:'map'};ok('職業公布後：按鈕字跟沒開職業時一樣',jobGoLab()===(fieldPending(0)?zh.mapFieldBtn:S.cardsOn?zh.mapDealBtn:L('startStage',{s:sn(S.order[0])})),jobGoLab());
  ok('房主按鈕和手機「目前在等」都用 jobGoLab',renderStage.toString().includes("btn(jobGoLab(),'jobGo')")&&judgeCtrlHTML.toString().includes("case'jobIntro':x=b(jobGoLab()")&&nextBtnLab.toString().includes("case'jobIntro':s=jobGoLab()"));
  ok('分數走勢記職業（hist.j）',applyScores.toString().includes('j:jok')&&playRace.toString().includes("x.j||[]"));
- ok('預設秒數 20／20／45／45',defaultCfg().times.join()==='20,45,45,20');}
+ ok('預設秒數 20／20／60／60',defaultCfg().times.join()==='20,60,60,20');}
 // 38 12-27：搶奪卡／政客同一個動畫（翻卡卡背、沒有名字框、句子名字有顏色、政客沒有 ±1）；賭徒沒有 999；獵人只顯示被夾的人、捕獸夾會動；音樂收成一列
 {const P=playAnim.toString();
  ok('政客跟搶奪卡同一段動畫，小偷換成 🤵',P.includes("a.k==='steal'||a.k==='jobPol'")&&P.includes("pol?'🤵':'🦹'")&&!P.includes("}else if(a.k==='jobPol'){"));
