@@ -539,25 +539,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('組隊頁困難題由房主判斷、抽題目寫房主',R.includes('由房主判斷')&&R.includes('房主抽題目'));
  fresh('solo');S.cfg.cards.on=false;ui.rTab=null;R=rulesHTML();ok('房間設置沒開卡片：照樣列出所有卡片、預設各自為營頁',R.includes('換人卡')&&R.includes('搶奪卡')&&R.includes('seg on" style="flex:1" data-act="rTab" data-mode="solo"')&&S.cfg.cards.on===false);
  ok('首頁分頁法文沒有中文',(()=>{LANG='fr';ui.rTab='team';const h=rulesHTML();LANG='zh';return !/[\u4e00-\u9fff]/.test(h.replace(/<[^>]*>/g,''))})())}
-// 68 12-29：離開畫面中：滿 3 秒房主畫面、每支手機都顯示；回來、送出答案、作答結束、上一步都拿掉
-{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});
- const J=S.judge,a=S.teams[(J+1)%4].pa,b=S.teams[(J+2)%4].pa,nm=pname(a);
- PD(a,{type:'awayOn'});ok('收到離開：開始計時',S.awayNow&&S.awayNow[a]===0);
- tick(2500);let H=hview();ok('不到 3 秒不顯示',!H.includes('離開畫面中'));
- tick(1000);H=hview();ok('滿 3 秒：房主畫面紅字＋玩家框標籤',H.includes(nm+' 離開畫面中…（3 秒）')&&H.includes('離開中 3 秒'));
- let P=pview(b);ok('其他手機也看得到',P.includes(nm+' 離開畫面中'));
- ok('手機收到的狀態保留離開中',JSON.stringify(cleanState(JSON.parse(JSON.stringify(stateFor(b)))).awayNow)===JSON.stringify({[a]:S.awayNow[a]}));
- tick(2000);ok('秒數往上跳',hview().includes('（5 秒）'));
- PD(a,{type:'away',sec:6});H=hview();ok('回來：紅字拿掉，改成原本的離開警報',!H.includes('離開畫面中')&&!S.awayNow&&S.away[a]===6);
- PD(b,{type:'awayOn'});tick(3500);ok('第二個人離開',hview().includes(pname(b)+' 離開畫面中'));PD(b,{type:'awayOff'});ok('不滿 3 秒回來（手機算的）：拿掉',!S.awayNow&&!hview().includes('離開畫面中'));
- PD(b,{type:'awayOn'});tick(3500);S.done2=(S.done2||[]).concat([b]);S.written=(S.written||[]).concat([b]);ok('已經送出答案的人不顯示',!hview().includes('離開畫面中'));
- S.done2=S.done2.filter(x=>x!==b);S.written=S.written.filter(x=>x!==b);ok('還沒送出又顯示',hview().includes('離開畫面中'));
- S.pickLock=[b];ok('選擇題按了送出的人不顯示',!hview().includes('離開畫面中'));S.pickLock=[];
- {const st=S.stage,jr=S.jready,jp=S.teams[J].pa;S.stage=1;S.jready=true;S.awayNow[jp]=4000;ok('寫好答案的主持人切走不顯示',awayNowS(jp)===0);S.jready=false;ok('還沒寫好的主持人切走要顯示',awayNowS(jp)===4);delete S.awayNow[jp];S.stage=st;S.jready=jr}
- D({type:'undo'});ok('上一步：拿掉離開中',!S.awayNow);
- if(S.phase!=='answering')D({type:'startAnswer'});PD(b,{type:'awayOn'});tick(3500);S.phase='reveal';tick(16);ok('作答結束：拿掉',!S.awayNow);
- S.phase='pre';PD(b,{type:'awayOn'});ok('不在作答時收到離開：不理',!S.awayNow);
- ok('法文有離開中',!!fr.awayNow&&!!fr.awayNowTag)}
+// 68 離開畫面：回來才顯示（0.2_15 拿掉即時顯示）
+{const PD=(pid,a)=>dispatch({...a,pid},true);toQ('solo',4,3,[]);if(S.phase!=='answering')D({type:'startAnswer'});const a=S.teams[(S.judge+1)%4].pa;
+ const b4=JSON.stringify(S);PD(a,{type:'awayOn'});ok('舊版手機送「離開了」：不理',JSON.stringify(S)===b4);tick(5000);ok('離開的當下什麼都不顯示',!hview().includes('離開畫面')&&!hview().includes('awaytag'));
+ PD(a,{type:'away',sec:6});ok('回來：跳警報、寫離開 6 秒',S.away[a]===6&&S.anim&&S.anim.k==='away'&&S.anim.sec===6);
+ ok('即時顯示的程式和文字都拿掉',!SRC.includes('awayNow')&&!SRC.includes('awayOn')&&!zh.awayNow&&!fr.awayNow)}
 // 69 12-29：房間設置的預計遊玩時間、統計多記每題時間 qt 和預計時間 cfg.est
 {fresh('solo');D({type:'cfgSoloN',v:8});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
  ok('各難度 3 題、都不開：21 分鐘',estSec()===1260&&estHTML().includes('約 21 分鐘'),estSec());ok('房主畫面在設定完成上面',(()=>{ui.wzSub=null;const h=hview(),i=h.indexOf('預計遊玩時間');return i>0&&i<h.indexOf('data-act="cfgDone"')})());
