@@ -88,4 +88,5 @@ delete globalThis.__STT;
  ok('換掉的舊題不出了',['friend','solo'].every(m=>[1,2].every(s=>!BANKS[m][s].some(q=>!q.gone&&/跟自己最像|最難約|最適合一起去旅行/.test(q.zh)))));
  ok('改的文字',F('couple',3,'E-0010')[0].zh==='被猜者上完廁所後，會先把馬桶蓋放下來再沖水嗎？'&&F('solo',2,'X-2030')[0].zh==='主持人現在上半身穿幾件衣服？（含內衣）'&&F('friend',1,'H-2002')[0].me==='我們認識多久了？（差 1 年以內都算對）'&&F('solo',0,'N-2100')[0].zh==='誰的想法最正向？');
  ok('標籤',F('solo',2,'X-3022')[0].tag==='私密'&&F('couple',3,'E-0140')[0].tag==='私密'&&F('friend',1,'H-2079')[0].tag==='熟人'&&F('solo',3,'E-0105')[0].tag==='一般');
+ const tgs={私密:['N-0006','N-2094','N-3056','H-2073'],熟人:['N-2083','H-2002']};ok('6 題標籤照雲端（0.2_25）',Object.keys(tgs).every(t=>tgs[t].every(id=>{const a=Object.values(BANKS).flat(2).filter(q=>q.id===id);return a.length&&a.every(q=>q.tag===t)})));
  const dup=[];for(const m in BANKS)BANKS[m].forEach((b,s)=>{const d={};b.filter(q=>!q.gone).forEach(q=>{if(d[q.id]||/^T/.test(q.id))dup.push([m,s,q.id]);d[q.id]=1})});ok('每一關 ID 不重複、每題都有 ID',!dup.length,dup.slice(0,5))}
