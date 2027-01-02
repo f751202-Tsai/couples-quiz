@@ -544,6 +544,13 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  const b4=JSON.stringify(S);PD(a,{type:'awayOn'});ok('舊版手機送「離開了」：不理',JSON.stringify(S)===b4);tick(5000);ok('離開的當下什麼都不顯示',!hview().includes('離開畫面')&&!hview().includes('awaytag'));
  PD(a,{type:'away',sec:6});ok('回來：跳警報、寫離開 6 秒',S.away[a]===6&&S.anim&&S.anim.k==='away'&&S.anim.sec===6);
  ok('即時顯示的程式和文字都拿掉',!SRC.includes('awayNow')&&!SRC.includes('awayOn')&&!zh.awayNow&&!fr.awayNow)}
+// 68b 翻卡時看題目、抽題動畫照字數（0.2_16）
+{toQ('solo',4,1,[]);const a=S.teams[(S.judge+1)%4],b=S.teams[(S.judge+2)%4],ia=S.teams.indexOf(a),ib=S.teams.indexOf(b);
+ S.phase='pre';S.anim=null;S.cardsOn=true;ok('還沒翻卡：沒有看題目',!pview(a.pa).includes('data-act="qvOpen"'));
+ openWindow('pre');S.win.sel=S.teams.map(()=>'no');S.win.done=S.teams.map(()=>true);S.rev={kind:'pre',list:[{t:ia,c:'plus',r:null,why:''},{t:ib,c:'steal',r:null,why:''}],k:0,wl:800,ask:null,note:null};
+ ok('翻卡中：手機有看題目',pview(a.pa).includes('data-act="qvOpen"'));ok('房主畫面沒有',!hview().includes('data-act="qvOpen"'));
+ S.steal={by:ib,to:ia,pick:false};ok('被搶要選牌的人：沒有看題目',!pview(a.pa).includes('data-act="qvOpen"'));S.steal=null;
+ ok('抽題動畫：12 字不加、13 字加 1 秒、23 字加 2 秒',[12,13,22,23].map(n=>drawMore({zh:'字'.repeat(n)})).join()==='0,1,1,2');S.rev=S.win=null}
 // 69 12-29：房間設置的預計遊玩時間、統計多記每題時間 qt 和預計時間 cfg.est
 {fresh('solo');D({type:'cfgSoloN',v:8});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
  ok('各難度 3 題、都不開：21 分鐘',estSec()===1260&&estHTML().includes('約 21 分鐘'),estSec());ok('房主畫面在設定完成上面',(()=>{ui.wzSub=null;const h=hview(),i=h.indexOf('預計遊玩時間');return i>0&&i<h.indexOf('data-act="cfgDone"')})());
