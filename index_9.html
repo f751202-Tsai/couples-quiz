@@ -3537,7 +3537,7 @@ function render0(){
  const hOld=[...document.querySelectorAll('.hand')],hSL=hOld.map(h=>h.scrollLeft),hDi=hDrag?hOld.indexOf(hDrag.h):-1;/* 手牌捲到哪裡：重畫後還原，不跳回第一張（12-30） */
  if(S&&S.phase!==lastPhase&&ui.sheet!=='more')ui.sheet=null;
  if(role==='host'&&asPlayer&&S&&(S.phase==='config'||(specMode&&S.phase==='lobby'))){asPlayer=false;botView=null;myPid=hostPid();specMode=false}
- if(S&&S.phase!==lastPhase){lastPhase=S.phase;lastPhaseAt=Date.now()}
+ if(S)lastPhase=S.phase;{const k=S?scrKey():null;if(k&&k!==lastScr){lastScr=k;lastPhaseAt=Date.now()}}
  document.documentElement.lang=LANG==='fr'?'fr':'zh-Hant';
  if(S&&S.phase==='final'){try{saveHist()}catch(e){}}
  if(!role){app.innerHTML=landingHTML();stillSheets(app);cjkWrap(app);return}
@@ -5435,7 +5435,7 @@ function handleLocal(a){stUi(a&&a.type);
  }
  return false;
 }
-let lastPhase=null,lastPhaseAt=0,lastCtrlAt=0;
+let lastPhase=null,lastScr=null,lastPhaseAt=0,lastCtrlAt=0;/* 換畫面＝階段換了，或同一個階段裡換到下一個畫面（地圖、關卡結束、排座位、公布答案；0.2_12，原本只看階段，連按兩下會跳過一個畫面） */const scrKey=()=>[S.phase,S.mapStep|0,S.endStep|0,S.ordDone?1:0,S.jShown?1:0,S.fsDone?1:0].join();
 /* 卡片用完：關掉手牌，結果（只有自己看得到的那一格）捲到畫面中間，不用自己滑 */
 function cardDone(){if(ui.sheet==='cards')ui.sheet=null;ui.toPriv=Date.now()+6000}
 function toPrivScroll(){if(!ui.toPriv)return;if(Date.now()>ui.toPriv){ui.toPriv=0;return}const e=[...document.querySelectorAll('.privbox')].pop();if(!e)return;ui.toPriv=0;try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}
