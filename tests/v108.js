@@ -174,7 +174,8 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  const j=S.judge,hj=teamCardHTML(j),h0=teamCardHTML(0);
  ok('各自為營：玩家框只有兩行',kids(h0)===2&&kids(hj)===2,h0);
  ok('主持人標籤在第一行（名字旁邊）',/<div class="trow"><div class="tname">[\s\S]*👑[\s\S]*<\/div><div class="score">/.test(hj));
- ok('第二行用「・」接本題已用和手牌',j===0||/<div class="small"[^>]*>本題已用：[^<]*<[\s\S]*・手牌 2 張/.test(h0),h0);
+ ok('各自為營第二行不寫本題已用、手牌張數、炸彈（0.2_12）',S.teams.every((t,i)=>{t.hand=['plus','bomb'];return !/本題已用|手牌|💣/.test(teamCardHTML(i))}));
+ {const so=S.solo;S.solo=false;S.teams[0].hand=['plus','bomb'];const g=teamCardHTML(0);S.solo=so;S.teams[0].hand=['plus','swapQ'];ok('組隊第二行用「・」接本題已用和手牌，不寫炸彈',/本題已用：[^<]*<[\s\S]*・[\s\S]*手牌 2 張/.test(g)&&!g.includes('💣'),g)}
  ok('高度固定兩行',teamLines()===2);
  fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.phase='answering';const ht=teamCardHTML(0);
  ok('組隊：猜題者／被猜者在第一行，也只有兩行',kids(ht)===2&&/<div class="tname">[\s\S]*🎯[\s\S]*💭[\s\S]*<\/div><div class="score">/.test(ht),ht);}
