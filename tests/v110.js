@@ -1,0 +1,62 @@
+// v110：換手機回來（暫停中也能、答案和已送出都在）、統計修正（觀眾、醫生擋炸彈、職業無效、名次）（0.2_19）
+AUTOACK=true;LANG='zh';AUTOJ=true;testMode=true;global.AUTOMAP=false;
+const ok=(n,c,x)=>console.log(n,c?'✓':'✗',x===undefined?'':JSON.stringify(x));
+function fresh(mode){for(const k in store)delete store[k];bots=[];role='host';asPlayer=false;startHost(false);D({type:'cfgMode',mode})}
+const hview=()=>{role='host';asPlayer=false;botView=null;myPid=hostPid();render();return appEl.innerHTML};
+const pview=pid=>{role='host';asPlayer=true;myPid=pid;botView=pid;render();const h=appEl.innerHTML;asPlayer=false;botView=null;myPid=hostPid();return h};
+/* 開一局（有開職業），停在選職業 */
+function toPick(mode,n,o={}){globalThis.__NOJOBS=false;fresh(mode);if(mode==='solo')D({type:'cfgSoloN',v:n});else D({type:'cfgTeams',v:n});if(o.noCards)S.cfg.cards.on=false;S.cfg.jobs={on:true};D({type:'cfgDone'});
+ const k=mode==='solo'?n:n*2;for(let i=0;i<k;i++)addBot();D({type:'start'});bots=[];
+ D({type:S.solo?'ordDone':'oath'});if(S.phase==='intro')D({type:'oath'});D({type:'deal'});D({type:'mapNext'});S.ack=ackNeed().slice();D({type:'deal'});globalThis.__NOJOBS=true}
+/* 選好職業 → 抽第一題（stage：0 普通、1 困難、2 專家、3 簡單） */
+function toQ(mode,n,stage,jobs,o={}){toPick(mode,n,o);jobs.forEach((j,i)=>{if(j&&S.phase==='jobPick')D({type:'jobPick',team:i,mode:j})});if(S.phase==='jobPick')D({type:'jobEnd'});D({type:'jobGo'});
+ if(stage!=null){S.order[0]=stage;S.stage=stage}if(S.phase==='deal'){S.ack=ackNeed().slice();D({type:'stageIntro'})}D({type:'draw'});if(S.phase==='jintro')D({type:'jdraw',force:true})}
+/* 出卡時間：sel[i] 是要蓋的牌（'job'＝職業卡），其他不出；翻牌時要選對象就選 tgt */
+function play(sel,tgt){if(S.win&&!S.rev)S.teams.forEach((_,i)=>{if(!S.win||S.rev||!S.win.can[i]||S.win.sel[i]!=null)return;D(sel[i]?{type:'bPick',team:i,card:sel[i]}:{type:'bPick',team:i,mode:'no'})});
+ let g=0;while(S.rev&&g++<40){if(S.rev.ask){D({type:'rTarget',team:S.rev.ask.t,target:tgt});continue}D({type:'rStep'})}if(S.win&&S.win.none)D({type:'winTimeout'});if(S.phase==='qconf')D({type:'qcGo'})}
+const tick=ms=>{lastT=performance.now()-ms;mainTick()};
+const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
+// 1 大家從 3 分開始；規則頁寫 3 分
+{toPick('friend',3);ok('開局每隊 3 分',S.teams.every(t=>t.score===3),S.teams.map(t=>t.score));ok('規則頁寫從 3 分開始',zh.rMore6.includes('3 分')&&fr.rMore6.includes('3 pts'))}
+globalThis.__STT={on:true};shareOn=true;
+const old=i=>S.teams[i].pa;
+// 1 選人的關：選好並送出 → 換手機 → 答案和已送出都在
+{toQ('friend',3,3,[]);play([]);ok('走到作答',S.phase==='answering',S.phase);const a=old(0);S.players.find(p=>p.id===a)||S.players.push({id:a,name:'A'});
+ const v=validPick('a')?'a':validPick('y')?'y':'t1';D({type:'pick',pid:a,v},true);D({type:'pickLock',pid:a},true);ok('送出了',S.picks[a]===v&&S.pickLock.includes(a));stTick();const tm=stCur()._tm[a];
+ D({type:'pause'});D({type:'reclaim',pid:'newphonea',old:a},true);ok('暫停中也能按「我是○○」，遊戲還是暫停',old(0)==='newphonea'&&S.paused);
+ ok('選的答案、已送出都還在',S.picks.newphonea===v&&!(a in S.picks)&&S.pickLock.includes('newphonea')&&!S.pickLock.includes(a),[S.picks,S.pickLock]);
+ ok('作答秒數跟著搬',tm>0&&stCur()._tm.newphonea===tm&&!stCur()._tm[a]);
+ D({type:'pick',pid:'newphonea',v},true);ok('暫停中其他動作照樣不能做',S.paused);D({type:'resume'});ok('繼續後玩得下去',!S.paused);
+ D({type:'reclaim',pid:'newphoneb',old:'nobody'},true);ok('認不存在的座位沒反應',!slotOf('newphoneb'))}
+// 1b 打字的關：被猜者寫好、猜題者送出 → 換手機都在；私人提示（情報、占卜）也跟著
+{toQ('friend',3,1,[]);play([]);const A=S.teams[0].pa,B=S.teams[0].pb;S.teams.forEach((t,i)=>{D({type:'answer',pid:t.pb,text:'甲'+i},true);D({type:'written',pid:t.pb},true)});ok('被猜者都寫好',jReady(),S.written);
+ D({type:'answer',pid:A,text:'乙'},true);D({type:'ansDone',pid:A},true);S.priv={[A]:[{k:'seer',ch:'乙'}]};S.away={[A]:3};
+ D({type:'reclaim',pid:'phoneaa1',old:A},true);D({type:'reclaim',pid:'phonebb1',old:B},true);
+ ok('打字的答案、已送出、寫好了、私人提示都在',S.answers.phoneaa1==='乙'&&S.answers.phonebb1==='甲0'&&S.done2.includes('phoneaa1')&&S.written.includes('phonebb1')&&S.priv.phoneaa1&&!S.priv[A]&&S.away.phoneaa1===3,[S.done2,S.written]);
+ const all=JSON.stringify({...S,stat:0});ok('狀態裡沒有留下舊手機',!all.includes(A)&&!all.includes(B))}
+// 2 醫生：只擋到炸彈＝成功 1 次；同一題擋懲罰卡＋炸彈也只加 1 次
+for(const both of[0,1]){toQ('solo',4,1,['doc','doc','doc','doc']);const J=S.judge,i=(J+1)%4;S.rev={list:[{t:i,c:'job'}],k:0,wl:0};jobFlip(S.rev.list[0]);S.rev=null;S.win=null;
+ ok('醫生發動了',S.teams[i].jobOn&&stCur().jobs.some(x=>x[0]===i&&x[1]==='doc'),stCur().jobs);
+ S.teams.forEach(t=>{t.base=0;t.hand=t.hand.filter(c=>c!=='bomb')});S.teams[i].hand.push('bomb');S.bombX=2;if(both){S.punish=[{by:(J+2)%4}];S.teams[i].pen=1}
+ applyScores();const r=stCur(),x=r.jobs.find(y=>y[0]===i);ok((both?'懲罰卡＋炸彈':'只有炸彈')+'：醫生成功剛好 1 次',x[2]===1&&S.stat.jb.doc.ok===1&&r.db.some(y=>y[1]==='bomb')&&(!both||r.db.some(y=>y[1]==='punish')),[x,S.stat.jb.doc.ok,r.db]);
+ ok('發動 1 次、不算無效',S.stat.jb.doc.use===1&&!S.stat.jb.doc.nx&&!r.jn)}
+// 3 觀眾：換手機回來的人不算；真的只看的算 1 人（離開也算來過）
+{toQ('solo',4,1,[]);const keep=conns;const a=old(1);conns=[{open:true,pid:a,send(){}}];stTick();ok('一開始沒有觀眾',SX.ns===0,SX.ns);
+ conns=[{open:true,pid:'newphonec',send(){}}];stTick();D({type:'reclaim',pid:'newphonec',old:a},true);stTick();ok('換手機回來：觀眾 0 人',SX.ns===0,SX.ns);
+ conns.push({open:true,pid:a,send(){}});stTick();ok('舊手機又連上來也不算',SX.ns===0,SX.ns);conns=[{open:true,pid:'watcher01',send(){}}];stTick();conns=[];stTick();ok('只看不玩的人：1 人',SX.ns===1&&stBuild('quit').cfg.ns===1,SX.ns);
+ const o=JSON.stringify(stBuild('quit'));ok('送出的統計沒有手機代號',!/watcher01|newphonec/.test(o));conns=keep;
+ stInit();ok('新的一場重新算',SX.ns===0&&!Object.keys(SX.wp).length&&!Object.keys(SX.sp).length)}
+// 4 職業無效：強盜用了以後被換成主持人 → jn、nx；送出的那筆也有
+{toQ('solo',4,1,['robber','robber','robber','robber']);const J=S.judge,i=(J+1)%4,o=(J+2)%4;jobUse({t:i,c:'job',j:'robber'},o);S.win=null;S.judge=i;S.teams.forEach(t=>t.base=0);S.teams[o].base=1;applyScores();const r=stCur(),x=stBuild('quit');
+ ok('強盜變成主持人：記無效',JSON.stringify(r.jn)===JSON.stringify([[i,'robber']])&&S.stat.jb.robber.nx===1&&S.stat.jb.robber.ok===0&&S.stat.jb.robber.use===1,[r.jn,S.stat.jb.robber]);
+ ok('送出的統計有 jn、nx',x.qs.some(q=>q.jn)&&x.jb.robber.nx===1)}
+// 4b 政客猜對、對方沒手牌：無效，不會同時算成功；對方有牌：成功
+for(const empty of[1,0]){toQ('solo',4,1,['pol','pol','pol','pol']);const J=S.judge,i=(J+1)%4,o=(J+2)%4;jobUse({t:i,c:'job',j:'pol'},o);S.win=null;S.teams.forEach(t=>{t.base=0;t.hand=t.hand.filter(c=>c!=='bomb')});S.teams[i].base=1;S.teams[o].hand=empty?[]:['double'];applyScores();const q=S.stat.jb.pol;
+ ok(empty?'政客：對方沒手牌＝無效、不算成功':'政客：對方有牌＝成功',q.use===1&&(empty?q.ok===0&&q.nx===1&&!!stCur().jn:q.ok===1&&!q.nx&&!stCur().jn),[q,stCur().jobs])}
+// 5 名次：同分比答對題數、再比剩牌，跟結算頁一樣
+{toQ('solo',5,1,[]);let bad=0;for(let n=0;n<300;n++){S.teams.forEach(t=>{t.score=Math.floor(R()*3);t.nRight=Math.floor(R()*3);t.hand=Array(Math.floor(R()*3)).fill('plus')});rankList().forEach(x=>{if(stRank(x.i)!==x.rk)bad++})}ok('統計名次＝結算名次（300 次）',bad===0,bad);
+ S.teams.forEach((t,i)=>{t.score=5;t.nRight=i;t.hand=[]});ok('同分、答對多的名次在前面',stRank(4)===1&&stRank(0)===5);
+ S.teams.forEach((t,i)=>{t.score=i?5:2;t.nRight=9});ok('最低分仍然只看分數',isLowest(0)&&!isLowest(1))}
+// 6 上一步：統計一起退回
+{toQ('solo',4,1,['robber','robber','robber','robber']);const b=JSON.stringify(S),J=S.judge,i=(J+1)%4;jobUse({t:i,c:'job',j:'robber'},(J+2)%4);S.judge=i;S.win=null;S.teams.forEach(t=>t.base=1);applyScores();const n=S.stat.jb.robber.nx;S=JSON.parse(b);ok('退回後無效次數也回去',n===1&&!S.stat.jb.robber.nx)}
+delete globalThis.__STT;

@@ -480,7 +480,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  let t=keepNow();Date.now=()=>t;stTick();const ph0=SX.phK;S.paused=true;stTick();t+=60000;stTick();S.paused=false;stTick();t+=1000;
  const o=stBuild('quit');ok('暫停的 60 秒不算進總時間和階段時間，另記暫停秒數',o.sys.pzs===60&&o.dur<60&&(o.ph[ph0]||0)<60,[o.sys.pzs,o.dur,o.ph[ph0]]);
  Date.now=keepNow;
- ok('觀眾只在開始遊戲後算',/if\(!\['config','lobby'\]\.includes\(S\.phase\)\)try\{X\.ns=/.test(stTick.toString()));
+ ok('觀眾只在開始遊戲後算',/if\(!\['config','lobby'\]\.includes\(S\.phase\)\)try\{const sp=X\.sp=/.test(stTick.toString()));
  toQ('solo',8,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};let H=hview();ok('8 人：得分頁不放玩家框',!H.includes('class="scores"'));
  toQ('solo',4,0,[]);S.phase='result';S.settle={it:S.teams.map(()=>[])};H=hview();ok('4 人：得分頁照舊有玩家框',H.includes('class="scores"'));
  delete globalThis.__STT;shareOn=keepShare}
