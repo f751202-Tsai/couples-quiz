@@ -46,9 +46,9 @@ def run(b,mode):
             pg.wait_for_timeout(700);t+=700
             acts=pg.evaluate("()=>window.__acts")[a0:]
             mine=acts  # 只記點擊送出的動作
-            g=pg.evaluate("()=>{const c=window.__ct;return c[c.length-1]-c[c.length-2]}")  # 兩下真正隔多久：電腦忙的時候第二下會晚按，超過 0.6 秒就不算連按
-            if g>600:dblN-=1;late+=1
-            elif len(mine)>1:dbl.append(f"{json.loads(s0)[0]}：連按兩下「{bt['txt']}」走了 {len(mine)} 步 {mine}")
+            g=pg.evaluate("()=>{const c=window.__ct;return c[c.length-1]-c[c.length-2]}")  # 兩下真正隔多久：電腦忙的時候第二下會晚按，超過 0.4 秒就不算連按（跟遊戲的規則一樣：新畫面出現 0.4 秒內才擋，0.2_12 從 0.6 改）
+            if g>400:dblN-=1;late+=1
+            elif len(mine)>1:dbl.append(f"{json.loads(s0)[0]}：連按兩下「{bt['txt']}」走了 {len(mine)} 步 {mine}（隔 {g:.0f} 毫秒）")
         prev=None
     if late:print(f'   （{late} 次連按因為電腦忙、隔太久，不算）')
     end=pg.evaluate("()=>S?S.phase:'(沒有遊戲)'");c.close()
