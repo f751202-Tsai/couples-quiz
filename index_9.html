@@ -3853,8 +3853,8 @@ function teamCardHTML(i,ro){
  const t=S.teams[i];let status='';
  if(blOn()){const w=S.win;status=S.rev||w.none?'':w.can[i]&&w.sel[i]==null?`<span class="st wait">${L('blStPick')}</span>`:w.pend[i]?`<span class="st wait">${L('blStMate')}</span>`:`<span class="st ok">${L('blStDone')}</span>`/* 只寫決定好了沒，不透露有沒有蓋牌（等大家一起翻） */}
  else if(S.win&&!(S.win.kind==='trim'&&!trimNeed(i))){const sk=S.win.kind==='sushi'?['suDone','suWaitSt']:S.win.kind==='trim'?['trimDone','trimWaitSt']:['decided','deciding'];status=S.win.done[i]?`<span class="st ok">${L(sk[0])}</span>`:`<span class="st wait">${L(sk[1])}</span>`}
- /* 簡單、普通題作答中：只寫好了沒，不寫人名；困難、專家題倒數下面本來就有（0.2_12 使用者決定） */
- else if(S.phase==='answering'&&PK(S.stage)&&!S.inv){const P=pickedSet(),ps=(S.solo?[t.pa]:[t.pa,t.pb]).filter(Boolean);if(ps.length)status=ps.every(p=>P.includes(p))?`<span class="st ok">${L('stAnsd')}</span>`:S.timeUp?'':`<span class="st wait">${L('stThink')}</span>`}
+ /* 作答中：只寫好了沒，不寫人名；兩種玩法、四種難度都一樣（0.2_12 使用者決定）。困難、專家題分兩段：先寫的人（被猜者／主持人）、再來是猜的人 */
+ else if(S.phase==='answering'&&!S.inv){const pk=PK(S.stage),jr=jReady(),P=pk?pickedSet():S.solo?(S.done2||[]).concat(jr&&S.teams[S.judge]?[S.teams[S.judge].pa]:[]):jr?S.done2||[]:S.written||[],ps=(S.solo?[pk||jr||i===S.judge?t.pa:null/* 主持人還在寫：其他人還不用作答，空白 */]:pk?[t.pa,t.pb]:[jr?t.pa:t.pb]).filter(Boolean);if(ps.length)status=ps.every(p=>P.includes(p))?`<span class="st ok">${L('stAnsd')}</span>`:S.timeUp?'':`<span class="st wait">${L('stThink')}</span>`}
  /* 等大家按「知道了」時（主持人介紹、換人卡換了主持人、地圖、場地、抽牌、關卡結束）：卡片寫這個人按了沒，房主才知道在等誰 */
  {let need=null,done=[];if(inAck()){need=ackNeed();done=S.ack||[]}
   if(need){const ps=(S.solo?[t.pa]:[t.pa,t.pb]).filter(p=>p&&need.includes(p)),left=ps.filter(p=>!done.includes(p));
@@ -4554,10 +4554,7 @@ const awayBarHTML=()=>{if(!S||S.phase!=='answering'||!S.awayNow)return'';return 
 /* 紅字放在房主畫面按鈕列下面；手機放在最上面 */
 function awayBarDom(){const b=awayBarHTML();if(!b)return;const h=app.innerHTML,k=h.indexOf('</header>');app.innerHTML=k>=0?h.slice(0,k+9)+`<div style="max-width:900px;margin:8px auto 0">${b}</div>`+h.slice(k+9):h.replace(/^(\s*<[^>]+>)/,'$1'+b)}
 const awayTag=id=>awayLive(id)||(id&&S.away&&S.away[id]?` <span class="awaytag">⚠️ ${L('awayTag',{s:S.away[id]})}</span>`:'');
-function gProgHTML(){
- if(jReady()){const D=S.done2||[];return `<div class="hint">${L('gGoNow')}</div><div class="gprog">${S.teams.map((t,i)=>answerers().includes(t.pa)?`<span class="gchip" style="--c:${TC[i]}">${D.includes(t.pa)?'✅':'⏳'} ${esc(tn(i))}・🎯 ${L('guesser')} ${esc(pname(t.pa))}</span>`:'').join('')}</div>`}
- const T=S.teams.filter(t=>t.pa&&t.pb),w=S.written||[];
- return `<div class="hint">${L('gPhase')}</div><div class="gprog">${T.map(t=>{const i=S.teams.indexOf(t),ok=w.includes(t.pb);return `<span class="gchip" style="--c:${TC[i]}">${ok?'✅':'⏳'} ${esc(tn(i))}・💭 ${L('guessed')} ${esc(pname(t.pb))}</span>`}).join('')}</div>`}
+function gProgHTML(){return `<div class="hint">${L(jReady()?'gGoNow':'gPhase')}</div>`}
 function logHTML(inSheet){const G=S.log||[];if(!G.length)return'';const open=inSheet||!!ui.logOpen;const list=logListHTML(G);
   const ib=S.phase==='final'?histBtns('cur'):''/* 📄 文字檔＋📸 圖片：遊戲結束才有，放在紀錄最下面 */;
   if(inSheet)return `<h3 style="margin:0 0 6px">📜 ${L('lgTitle')}</h3>${list}${ib}`;  return `<section class="panel logp"><button class="ghost full" data-act="toggleLog">📜 ${L('lgTitle')}（${G.filter(e=>e.k==='q').length}）${open?'▴':'▾'}</button>${open?list+ib:''}</section>`}
@@ -4662,8 +4659,7 @@ function rankHTML(){const r=rankList(),hc=S.cardsOn,hj=S.jobsOn;/* 右邊欄：�
  return `<div class="rankbox"><h3>${L('rankTitle')}</h3><div class="rkrow rkhead"><span class="rn"></span>${hj?`<span class="rg"><small>${L('rkJob')}</small></span>`:''}${hc?`<span class="rg"><small>${L('rkHand')}</small></span>`:''}<span class="rs"><small>${L('tabScore')}</small></span></div>${r.map((x,k)=>{const rk=x.rk;
   return `<div class="rkrow ${x.i===me?'me':''}" style="--c:${TC[x.i]}"><span class="rk">${rk}</span>${pfn(S.solo?x.t.pa:null,avatarHTML(pav(x.t.pa),28))}<b class="rn"><span class="rnn">${pfn(S.solo?x.t.pa:null,esc(tn(x.i)))}</span>${S.solo&&x.i===S.judge?`<span class="jtag">${L('judgeShort2')}</span>`:''}</b>${hj?`<span class="rg">${JOBS[x.t.job]?jobPic(x.t.job):''}</span>`:''}${hc?`<span class="rg">${x.t.hand.length}</span>`:''}<span class="rs">${x.t.score}</span></div>`}).join('')}${hj?`<div style="text-align:right;margin-top:6px"><button class="ilink" data-act="jobInfo">${L('jobInfoLink')}</button></div>`:''}</div>`}
 const jobInfoModal=()=>ui.jobInfo?`<div class="modal" style="z-index:76;align-items:center"><div class="sheet"><h2>🎭 ${L('jobsT')}</h2><div class="qlist">${JOB_KEYS.map(j=>`<div class="qrow"><span><b>${jl(j)}</b><small>${esc(jsTxt(j))}</small></span></div>`).join('')}</div><button class="big full stickbtn" data-act="jobInfoClose">${L('closeBtn')}</button></div></div>`:'';
-function soloProgHTML(){const J=S.teams[S.judge];if(!J)return'';const jd=jReady(),n=answerers().filter(p=>(S.done2||[]).includes(p)).length;
- const D=S.done2||[];return `<div class="hint">${jd?L('soloJDone2',{n:esc(tn(S.judge))}):L('soloJWait',{n:esc(tn(S.judge))})}</div>${jd?`<div class="gprog">${S.teams.map((t,i)=>i===S.judge?'':`<span class="gchip" style="--c:${TC[i]}">${D.includes(t.pa)?'✅':'⏳'} ${esc(tn(i))}</span>`).join('')}</div>`:''}`}
+function soloProgHTML(){if(!S.teams[S.judge])return'';return `<div class="hint">${L(jReady()?'soloJDone2':'soloJWait',{n:esc(tn(S.judge))})}</div>`}/* 誰作答好了寫在玩家欄第二行（0.2_12 使用者決定，原本在這裡一排名字） */
 function pickPanelHTML(){
  if(isSolo()||!PK(S.stage)||!S.picksShown)return'';
  const P=S.picks||{};if(!Object.keys(P).length)return'';
