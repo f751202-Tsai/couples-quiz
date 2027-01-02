@@ -11,7 +11,7 @@ D({type:'ansDone',pid:'pid0ax',text:'貓'},true);D({type:'ansDone',pid:'pid1ax',
 asked=[];handleLocal({type:'confirmScore'});console.log('reminder lists unjudged:',asked[0]&&asked[0].split('\n')[0]);
 D({type:'setBase',team:1,v:0});D({type:'setBase',team:2,v:2});asked=[];const r=handleLocal({type:'confirmScore'});console.log('after judging all → no reminder:',asked.length===0,'(team0 auto)');
 // projector end early confirm
-team(1);D({type:'startAnswer'});asked=[];handleLocal({type:'endAnswer'});console.log('projector 提早結束 asks:',asked.length===1);
+team(1);D({type:'startAnswer'});asked=[];console.log('沒有提早結束（0.2_12）：還沒作答完按了沒用',handleLocal({type:'endAnswer'})===true&&asked.length===0&&S.phase==='answering'?'✓':'✗');
 // solo: non-judge done → auto end
 for(const k in store)delete store[k];startHost(false);D({type:'cfgMode',mode:'solo'});D({type:'cfgDone'});['solo1aaa','solo2bbb'].forEach((pid,k)=>D({type:'joinSolo',pid,name:'P'+k,av:'a1'},true));
 ['start','oath','deal','stageIntro'].forEach(t=>D({type:t}));S.stage=2;S.si=S.order.indexOf(2);D({type:'draw'});for(let i=0;i<NT();i++)if(S.win&&!S.win.done[i])D({type:'done',team:i});D({type:'startAnswer'});
