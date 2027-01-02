@@ -75,3 +75,17 @@ delete globalThis.__STT;
  i=go(['doc','doc','doc','doc']);o=(i+1)%4;S.teams.forEach((t,k)=>t.score=k===i?5:k===o?5:1);S.stat.ldr=o;jobUse({t:i,c:'job',j:'doc'});S.teams[i].hand=['bomb'];S.bombX=2;applyScores();
  ok('醫生擋下 +1 變第一名：算換人',S.teams[i].score===6&&S.stat.lead===1&&S.stat.ldr===i&&S.stat.rh[i]===1,[S.stat.lead,S.stat.rh]);
  i=go([]);S.teams.forEach((t,k)=>t.score=k===i?6:1);S.stat.ldr=i;applyScores();ok('第一名沒變：不算換人',S.stat.lead===0&&S.stat.rh[i]===1);S.stat=null;stMid();ok('沒有記統計時不出錯',true);delete globalThis.__STT}
+// 9 01-03 雲端藍字新題、改文字、換新題、朋友組隊也出的普通歡樂題（0.2_23）
+{const F=(m,s,id)=>BANKS[m][s].filter(q=>q.id===id&&!q.gone),rg=(p,a,b)=>Array.from({length:b-a+1},(_,i)=>p+String(a+i).padStart(4,'0')),bad=[];
+ const pl=[[3,'cfs',[...rg('E-',105,153),...rg('E-',1039,1044)]],[0,'c',['N-0044','N-1011']],[0,'s',[...rg('N-',2095,2099),'N-2107']],[0,'fs',[...rg('N-',2100,2106),...rg('N-',2108,2114),...rg('N-',3057,3064),'N-3020','N-3021','N-3022','N-3023','N-3026','N-3027','N-3028','N-3029','N-3039','N-3042']],[1,'c',['H-0035']],[1,'fs',[...rg('H-',2077,2080),'H-3026','H-3017','H-3018']],[2,'c',['X-0029','X-1003']],[2,'fs',[...rg('X-',2062,2068),...rg('X-',3022,3029)]]];
+ pl.forEach(([s,ms,ids])=>ids.forEach(id=>[['c','couple'],['f','friend'],['s','solo']].forEach(([k,m])=>{const a=F(m,s,id),n=ms.includes(k)?1:0;if(a.length!==n)return bad.push([m,id,a.length]);if(!n)return;const q=a[0];
+  if(!q.fr||/新增|更新|（普）|選項|±/.test(q.zh)||(m==='solo'?/被猜者/.test(q.zh)||/personne devinée/.test(q.fr):/主持人/.test(q.zh)||/juge/.test(q.fr)))bad.push([m,id,q.zh,q.fr]);if(s===3&&!(q.o.length===2&&q.ofr.length===2&&q.o.every(x=>x.length<=20)&&q.ofr.every(x=>x.length<=30)))bad.push([id,q.o,q.ofr]);
+  if(s&&(!q.me||!q.mefr||/被猜者|主持人|你/.test(q.me)||/personne devinée|juge/.test(q.mefr)))bad.push([m,id,q.me,q.mefr])})));ok('新題放對模式、中法文和選項齊全',!bad.length,bad.slice(0,6));
+ ok('個人戰普通題不寫「你覺得」（前面會自動加「○○認為，」）',!BANKS.solo[0].some(q=>!q.gone&&/^你覺得/.test(q.zh)),BANKS.solo[0].filter(q=>!q.gone&&/^你覺得/.test(q.zh)).map(q=>q.id));
+ ok('不能選主持人自己的 6 題',[...rg('N-',2095,2099),'N-2107'].every(id=>F('solo',0,id)[0].noJ===1));ok('鞋子題沒有重複',['friend','solo'].every(m=>BANKS[m][1].filter(q=>/幾雙鞋/.test(q.zh)).length===1));
+ ok('圖片題朋友組隊也有圖',['N-3026','N-3027'].every(id=>F('friend',0,id)[0].img&&F('friend',0,id)[0].img===F('solo',0,id)[0].img));
+ ok('排序題手機可以點順序（中法都 4 項）',['friend','solo'].every(m=>['X-2062','X-2063','X-2068'].every(id=>{const r=rankOf(F(m,2,id)[0]);return r&&r.zh.length===4&&r.fr&&r.per===1&&F(m,2,id)[0].max===4})));
+ ok('換掉的舊題不出了',['friend','solo'].every(m=>[1,2].every(s=>!BANKS[m][s].some(q=>!q.gone&&/跟自己最像|最難約|最適合一起去旅行/.test(q.zh)))));
+ ok('改的文字',F('couple',3,'E-0010')[0].zh==='被猜者上完廁所後，會先把馬桶蓋放下來再沖水嗎？'&&F('solo',2,'X-2030')[0].zh==='主持人現在上半身穿幾件衣服？（含內衣）'&&F('friend',1,'H-2002')[0].me==='我們認識多久了？（差 1 年以內都算對）'&&F('solo',0,'N-2100')[0].zh==='誰的想法最正向？');
+ ok('標籤',F('solo',2,'X-3022')[0].tag==='私密'&&F('couple',3,'E-0140')[0].tag==='私密'&&F('friend',1,'H-2079')[0].tag==='熟人'&&F('solo',3,'E-0105')[0].tag==='一般');
+ const dup=[];for(const m in BANKS)BANKS[m].forEach((b,s)=>{const d={};b.filter(q=>!q.gone).forEach(q=>{if(d[q.id]||/^T/.test(q.id))dup.push([m,s,q.id]);d[q.id]=1})});ok('每一關 ID 不重複、每題都有 ID',!dup.length,dup.slice(0,5))}

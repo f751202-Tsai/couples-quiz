@@ -8,7 +8,7 @@ ok('各自為營簡單題寫主持人、有我版本',BANKS.solo[3].some(q=>/主
 ok('唬爛題拿掉（幹夠）',!['friend','solo'].some(b=>has(b,0,/幹夠/))&&has('friend',0,/^誰比較唬爛？$/)&&has('solo',0,/^誰最會唬爛？$/));
 ok('普通題音樂、遊戲花錢',has('friend',0,/喜歡音樂/)&&has('solo',0,/誰在遊戲上花最多錢/));
 ok('困難題：情侶桌布、朋友偶像',has('couple',1,/手機桌布/)&&has('friend',1,/偶像/)&&has('solo',1,/主持人最怕什麼生物/));
-ok('專家題：異世界是歡樂題',BANKS.friend[2].some(q=>/異世界/.test(q.zh)&&q.adv)&&has('solo',2,/主持人元旦凌晨/));
+ok('專家題：異世界是歡樂題',BANKS.friend[2].some(q=>/異世界/.test(q.zh)&&q.adv)&&has('solo',2,/主持人跨年夜通常幾點睡/));
 ok('新題都有法文（含 12-25 新題，12-26 補）',[0,1,2,3].every(s=>['couple','friend','solo'].every(b=>BANKS[b][s].every(q=>q.fr&&q.fr.trim()&&(!q.o||q.ofr)))));
 ok('各自為營法文寫 le juge、組隊寫 la personne devinée',BANKS.solo.every(b=>b.every(q=>q.gone||!/personne devinée/.test(q.fr)))&&['couple','friend'].every(m=>BANKS[m].every(b=>b.every(q=>q.gone||!/\bjuge\b/.test(q.fr)))));
 ok('組隊簡單題都有我版本',[BANKS.couple[3],BANKS.friend[3]].every(b=>b.every(q=>q.me&&!/被猜者/.test(q.me))));

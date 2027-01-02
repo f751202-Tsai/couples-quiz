@@ -226,7 +226,7 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ui.wzSub='mus';const L2=wizHTML();ok('點進去三列，寫檔名或不放',['mus_end','mus_ok','mus_no'].every(x=>L2.includes(`data-mode="${x}"`))&&L2.includes('x.mp3')&&L2.includes('不放'));
  ok('音樂文字中法都有',zh.musT&&fr.musT&&zh.musSetN&&fr.musSetN&&zh.musNoneAll&&fr.musNoneAll);}
 // 39 12-27：排序題（題目寫「每個位置對 n 分」）手機點選排順序、程式自動判分
-{const all=[];for(const m in BANKS)BANKS[m].forEach(b=>b.forEach(q=>{if(/每個位置對/.test(q.zh||''))all.push(q)}));
+{const all=[];for(const m in BANKS)BANKS[m].forEach(b=>b.forEach(q=>{if(/每個位置對/.test(q.zh||'')&&q.id!=='X-0002'/* 洗澡順序只舉例、沒有固定選項，自己寫 */)all.push(q)}));
  ok('題庫裡的排序題都認得出選項',all.length>=20&&all.every(q=>{const r=rankOf(q);return r&&r.zh.length>=3&&r.per===1}),all.filter(q=>!rankOf(q)).map(q=>q.zh));
  ok('法文選項也認得（數量一樣）',all.filter(q=>q.fr).every(q=>{const r=rankOf(q);return !r.fr||r.fr.length===r.zh.length}));
  const r=rankOf({each:true,max:3,zh:'把「火鍋、燒肉、拉麵」照被猜者喜歡的程度排好（每個位置對 1 分）'});
@@ -371,7 +371,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('聖誕、情人節、清明、旅伴、Netflix、唱歌：只有各自為營、不列主持人',N.every(id=>f('solo',0,id).length===1&&f('solo',0,id)[0].noJ&&!f('friend',0,id).length&&!f('couple',0,id).length));
  ok('這 6 題有法文、主詞是主持人',N.every(id=>{const q=f('solo',0,id)[0];return q.fr&&/juge/.test(q.fr)&&/主持人/.test(q.zh)}));
  ok('標籤：旅伴私密、情人節／Netflix／唱歌熟人、聖誕／清明一般',f('solo',0,'N-3053')[0].tag==='私密'&&['N-3035','N-3054','N-3055'].every(id=>f('solo',0,id)[0].tag==='熟人')&&['N-2064','N-3052'].every(id=>f('solo',0,id)[0].tag==='一般')&&f('solo',0,'N-3034')[0].tag==='熟人');
- ok('專家題 X-3022 旅伴不出',!f('friend',2,'X-3022').length&&!f('solo',2,'X-3022').length);
+ ok('專家題 X-3022 旅伴不出（0.2_23 換成「醒來變成異性」）',['friend','solo'].every(m=>{const a=f(m,2,'X-3022');return a.length===1&&/醒來變成異性/.test(a[0].zh)}));
  ok('H-2008 運動題：情侶不出、朋友和各自為營照出',!f('couple',1,'H-2008').length&&f('friend',1,'H-2008').length===1&&f('solo',1,'H-2008').length===1);
  fresh('solo');D({type:'cfgSoloN',v:5});D({type:'cfgDone'});for(let i=0;i<5;i++)addBot();D({type:'start'});bots=[];
  S.stage=0;S.pool[0]=[cleanQ(f('solo',0,'N-3054')[0])];S.q=0;S.phase='answering';S.picks={};S.pickLock=[];S.inv=null;
