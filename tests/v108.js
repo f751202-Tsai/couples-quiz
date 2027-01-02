@@ -340,7 +340,7 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
 // 48 12-28：雲端藍字：節日題拿掉、誰會贏組隊不出、大學專題、七龍珠和大學專題選人不列主持人
 {const at=(m,id)=>BANKS[m][0].find(q=>q.id===id);
  ok('情人節、清明節朋友組隊不出（12-28 第二批：聖誕、情人節回到各自為營，見 50）',at('friend','N-3035').gone&&at('friend','N-3034').gone);
- ok('誰會贏這場遊戲：組隊不出、各自為營照出',at('friend','N-3031').gone&&!at('solo','N-3031').gone);
+ ok('誰會贏這場遊戲：組隊問哪一隊（01-03）、各自為營照舊選人',!at('friend','N-3031').gone&&at('friend','N-3031').tm&&/^哪一隊/.test(at('friend','N-3031').zh)&&!at('solo','N-3031').gone&&!at('solo','N-3031').tm);
  const q4=at('solo','N-3034');ok('N-3034 換成大學專題（中法）、不列主持人',q4.zh.includes('大學專題')&&/projet universitaire/.test(q4.fr)&&q4.noJ&&!q4.gone);
  ok('七龍珠合體不列主持人；其他題照舊',at('solo','N-3025').noJ&&!at('solo','N-3019').noJ);
  ok('手機收到的題目保留 noJ',cleanQ(q4).noJ===1&&!cleanQ(at('solo','N-3019')).noJ);

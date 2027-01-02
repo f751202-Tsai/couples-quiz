@@ -96,3 +96,11 @@ delete globalThis.__STT;
   ok(`${m} ${lg} 兩個開關、抽牌表 3 列`,/role="switch"[^>]*/.test(H)&&H.includes('data-act="cfgCards"')&&H.includes('data-act="cfgCardsAdv"')&&(H.match(/class="ctr/g)||[]).length===4&&!/undefined|NaN/.test(H))}
  LANG='zh';fresh('solo');D({type:'cfgPreset',mode:'adv'});D({type:'cfgCardsAdv'});let H=cardCfgHTML();ok('關進階卡：變淡、張數 0、總數對',H.includes('mgrp coff')&&H.includes('進階卡</b><small>0 張')&&H.includes(L('cardsTotal',{n:deckTotal()})));D({type:'cfgCardsAdv'});
  D({type:'cfgCards'});H=cardCfgHTML();ok('關卡片：整頁變淡、不寫目前幾張',H.includes('cpage coff')&&!H.includes('目前'));D({type:'cfgCards'});S.cfg.st[1].on=false;S.cfg.st[2].on=false;H=cardCfgHTML();ok('沒開困難、專家：情報卡寫原因、沒有加減',/data-card="intel" title[^]*?offtag/.test(H)&&!/cfgCardN" data-card="intel"/.test(H))}
+// 11 N-3031 組隊選哪一隊（0.2_27）
+{LANG='zh';fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];const q=cleanQ(BANKS.friend[0].find(x=>x.id==='N-3031')),q2=cleanQ(BANKS.friend[0].find(x=>x.id==='N-2001'));
+ S.stage=0;S.pool[0]=[q,q2];S.q=0;S.phase='answering';S.picks={};S.pickLock=[];S.inv=null;S.ansFrom=[];const[a,b,c]=S.teams;
+ const r=role,m=myPid;role='player';myPid=a.pa;me=0;ok('手機列出每一隊，自己隊也在',JSON.stringify(pickOptions().map(o=>o.label))===JSON.stringify(S.teams.map((_,i)=>tn(i))));ok('手機按鈕畫得出來',(pickHTML().match(/class="pickbtn/g)||[]).length===3);role=r;myPid=m;
+ D({type:'pick',pid:a.pa,v:'t1'});D({type:'pick',pid:a.pb,v:'t1'});D({type:'pick',pid:b.pa,v:'t1'});D({type:'pick',pid:b.pb,v:'t0'});
+ D({type:'pick',pid:c.pa,v:'a'});D({type:'pick',pid:c.pb,v:'t9'});ok('不能選人、不能選沒有的隊',!S.picks[c.pa]&&!S.picks[c.pb]);
+ autoPickScore();ok('同隊選一樣 +2、不一樣 0',a.base===2&&!b.base,[a.base,b.base]);ok('公布寫隊名',pickName(S.picks[a.pa],a,0)===esc(tn(1)));
+ S.q=1;S.phase='answering';S.picks={};S.pickLock=[];D({type:'pick',pid:a.pa,v:'t1'});ok('其他題組隊還是選兩個人',!S.picks[a.pa]);D({type:'pick',pid:a.pa,v:'a'});ok('其他題選人照舊',S.picks[a.pa]==='a')}
