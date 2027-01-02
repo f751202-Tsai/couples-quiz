@@ -104,3 +104,14 @@ delete globalThis.__STT;
  D({type:'pick',pid:c.pa,v:'a'});D({type:'pick',pid:c.pb,v:'t9'});ok('不能選人、不能選沒有的隊',!S.picks[c.pa]&&!S.picks[c.pb]);
  autoPickScore();ok('同隊選一樣 +2、不一樣 0',a.base===2&&!b.base,[a.base,b.base]);ok('公布寫隊名',pickName(S.picks[a.pa],a,0)===esc(tn(1)));
  S.q=1;S.phase='answering';S.picks={};S.pickLock=[];D({type:'pick',pid:a.pa,v:'t1'});ok('其他題組隊還是選兩個人',!S.picks[a.pa]);D({type:'pick',pid:a.pa,v:'a'});ok('其他題選人照舊',S.picks[a.pa]==='a')}
+// 12 場地、職業設定（0.2_28）：不寫說明、點名字開大卡、開關
+{for(const m of['solo','friend'])for(const lg of['zh','fr']){LANG=lg;fresh(m);D({type:'cfgPreset',mode:'adv'});if(!S.cfg.jobs.on)D({type:'cfgJobs'});if(!S.cfg.fields.on)D({type:'cfgFields'});
+  const H=fieldCfgHTML(),J=jobCfgHTML(),us=FIELD_KEYS.filter(k=>!cfgFieldOff(k));
+  ok(`${m} ${lg} 場地都能開大卡、不寫說明`,FIELD_KEYS.every(k=>H.includes(`class="cnm" data-act="fcfgView" data-card="${k}"`)&&!H.includes(esc(fds(k)))));
+  ok(`${m} ${lg} 能用的場地有開關、不能用的寫原因`,(H.match(/data-act="cfgField" data-card=/g)||[]).length===us.length&&(H.match(/offtag/g)||[]).length===FIELD_KEYS.length-us.length&&H.includes(L('fSelN',{n:fieldSel().length})));
+  ok(`${m} ${lg} 職業都能開大卡、寫次數`,JOB_KEYS.every(j=>J.includes(`class="cnm" data-act="jobView" data-mode="${j}"`)&&!J.includes(esc(jsTxt(j)))&&(jobOff(j)||J.includes(L('jobTimes',{n:JOBS[j].n})))));
+  ok(`${m} ${lg} 沒有缺字`,!/undefined|NaN|cfgFieldsOn|cfgJobsOn"|jobTimes/.test((H+J).replace(/data-act="[^"]*"/g,'')));
+  const sub0=ui.wzSub;ui.wzSub='jobs';ui.jv={j:'seer',i:null,p:false};const v=jobViewModal();ok(`${m} ${lg} 設定頁職業大卡打得開、沒有「選這張」`,v.includes('bigcard')&&v.includes('jobViewClose')&&!v.includes('data-act="jobPick"'));
+  ui.wzSub='fields';ok(`${m} ${lg} 離開職業頁大卡就關掉`,jobViewModal()===''&&!ui.jv);ui.wzSub=sub0}
+ LANG='zh';fresh('solo');D({type:'cfgPreset',mode:'adv'});if(!S.cfg.fields.on)D({type:'cfgFields'});const n=fieldSel().length,k=FIELD_KEYS.find(x=>!cfgFieldOff(x)&&S.cfg.fields.sel[x]!==false);D({type:'cfgField',card:k});ok('關一個場地：少 1 個、開關變關',fieldSel().length===n-1&&fieldCfgHTML().includes(`data-act="cfgField" data-card="${k}" role="switch" aria-checked="false"`));
+ D({type:'cfgFields'});ok('關場地：變淡、不寫目前幾個',fieldCfgHTML().includes('cpage coff')&&!fieldCfgHTML().includes('目前'))}
