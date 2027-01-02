@@ -57,3 +57,7 @@ trk=null;
  D({type:'timeUp'});ok('時間到可以公布',(renderStage(false),app.innerHTML).includes('data-act="endAnswer"')&&handleLocal({type:'endAnswer'})===false)}
 // 12 連按保護：同一個階段裡換畫面也算換畫面（地圖、關卡結束、排座位、公布答案）
 {clear();open('solo',4);const t=(ph,k)=>{S.phase=ph;S[k]=0;const a=scrKey();S[k]=1;return a!==scrKey()};ok('地圖、關卡結束、排座位、公布答案都算換畫面',t('map','mapStep')&&t('stageEnd','endStep')&&t('intro','ordDone')&&t('reveal','jShown'))}
+// 13 關掉一關：標籤全部熄掉；開關打開亮回來；關著時勾一個只亮那個並打開；全部取消自動關
+{clear();role='host';startHost(false);D({type:'custNew'});if(S.cfg.cust==null)S.cfg.cust=0;const st=S.cfg.st[0];st.on=true;st.tags=['一般','熟人'];const lit=()=>(qStageHTML(0).match(/aria-pressed="true"/g)||[]).length;
+ ok('開著：亮兩個',lit()===2,lit());D({type:'cfgStage',stage:0});ok('關掉：全部熄掉',!st.on&&lit()===0,lit());D({type:'cfgStage',stage:0});ok('再打開：亮回兩個',st.on&&lit()===2,lit());
+ D({type:'cfgStage',stage:0});D({type:'cfgTag',stage:0,mode:'一般'});ok('關著時勾一般：打開、只亮一般',st.on&&lit()===1&&st.tags.join()==='一般',st.tags);D({type:'cfgTag',stage:0,mode:'一般'});ok('標籤都沒了：自動關',!st.on&&lit()===0);D({type:'cfgStage',stage:0});ok('沒勾過時打開：亮一般',st.on&&st.tags.join()==='一般',st.tags)}

@@ -2689,7 +2689,7 @@ function reduce(a){
  case'cfgSel':{if(S.phase!=='config')return false;/* 勾題目只放在我的玩法的編輯頁 */const c=S.cfg.st[a.stage];
   if(a.mode==='c'){const q=c.custom[a.qi|0];if(!q)return false;c.cx=c.cx||[];if(c.cx.includes(q.id))c.cx=c.cx.filter(x=>x!==q.id);else{c.cx.push(q.id);c.cstar=(c.cstar||[]).filter(x=>x!==q.id)}break}
   const bq=BANKS[S.cfg.mode][a.stage][a.qi|0];if(!bq||!tagOk(bq,a.stage))return false;c.sel[a.qi]=!c.sel[a.qi];if(!c.sel[a.qi])c.star=(c.star||[]).filter(x=>x!==(a.qi|0));deckFollow();break}
- case'cfgTag':{if(S.phase!=='config'||S.cfg.cust==null||!TAGS.includes(a.mode))return false;/* 標籤：只有我的玩法能改，每關各自記；三個都取消＝這關不出；關著時勾任一個＝打開；只剩這關開著時最後一個不能取消。⭐ 不清掉 */const s=a.stage|0,st=S.cfg.st[s];if(!st)return false;const t=cfgTags(S.cfg,s);
+ case'cfgTag':{if(S.phase!=='config'||S.cfg.cust==null||!TAGS.includes(a.mode))return false;/* 標籤：只有我的玩法能改，每關各自記；三個都取消＝這關不出；關著時勾任一個＝打開；只剩這關開著時最後一個不能取消。⭐ 不清掉 */const s=a.stage|0,st=S.cfg.st[s];if(!st)return false;const t=st.on?cfgTags(S.cfg,s):[]/* 關著時標籤全部是熄的：勾哪個就只開哪個（0.2_13） */;
   if(t.includes(a.mode)){if(t.length<2&&st.on&&onStages().length<2)return false;st.tags=t.filter(x=>x!==a.mode);if(!st.tags.length)st.on=false}else{st.tags=TAGS.filter(x=>x===a.mode||t.includes(x));st.on=true}deckFollow();break}
  case'cfgCardsAdv':{if(S.phase!=='config')return false;S.cfg.preset=null;const k=S.cfg.cards,was=Object.keys(CARDS).filter(x=>deckOn(x));k.advOn=k.advOn===false;
   if(!k.manual){applyDefaultDeck();break}
@@ -2987,7 +2987,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_12';let verBad=false;
+const APP_VER='0.2_13';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4293,7 +4293,7 @@ function musSubHTML(k){const x=modeStore().c[S.cfg.cust];if(!x)return wzSubPage(
 function qsStagesHTML(){const c=S.cfg;
  return `<div class="morelist roomset">${STAGES.map(s=>`<button class="mrow mbtn" data-act="qStage" data-stage="${s}"><span style="color:${STAGE_COL[s][0]};font-weight:700">${sn(s)}</span><b>${c.st[s].on?L('wzQsN',{n:cfgAvail(s)}):L('stOff')} ›</b></button>`).join('')}</div><div class="proxy"><button class="ghost" data-act="bankGo">${L('bankLink')}</button></div>`}
 /* 一關：出這一關（開關）→ 全選／全不選、⭐ 必出題 n 題 → 一般題、🎉 歡樂題、📝 我的題目；每題 勾選在左、☆ 在右 */
-function qStageHTML(s){const c=S.cfg,st=c.st[s],B=BANKS[c.mode][s],cx=st.cx||[],cs=st.cstar||[],tg=cfgTags(c,s),last=st.on&&onStages().length<2/* 只剩這關開著：開關和最後一個標籤不能關 */;
+function qStageHTML(s){const c=S.cfg,st=c.st[s],B=BANKS[c.mode][s],cx=st.cx||[],cs=st.cstar||[],tg=st.on?cfgTags(c,s):[]/* 這關關掉：標籤全部熄掉；原本勾的記著，用開關打開時亮回來（0.2_13 使用者決定） */,last=st.on&&onStages().length<2/* 只剩這關開著：開關和最後一個標籤不能關 */;
  /* 開關跟關卡名稱同一行（12-25 使用者決定，拿掉「出這一關」那一列） */
  const ttl=`<span style="display:flex;justify-content:space-between;align-items:center;gap:12px">${sn(s)}${swHTML(st.on,'cfgStage',L('stOnRow'),last).replace('data-act="cfgStage"',`data-act="cfgStage" data-stage="${s}"`)}</span>`;
  const line=(on,star,txt,note,attrs,img)=>`<div class="qline"><button class="qrow ${on?'on':''}" data-act="cfgSel" data-stage="${s}" ${attrs}><span class="ck">${on?'☑':'☐'}</span>${img||''}<span style="flex:1">${txt}<small>${note}</small></span></button><button class="sm ghost" data-act="cfgStar" data-stage="${s}" ${attrs} title="${esc(L('starCnt',{n:''}))}">${star?'⭐':'☆'}</button></div>`;
