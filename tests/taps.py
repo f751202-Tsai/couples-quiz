@@ -7,25 +7,26 @@ HTMLF=_os.environ.get('HTML') or str(HERE.parent/'index.html')
 HTMLU=_pl.Path(HTMLF).resolve().as_uri()+'?test=1'
 from playwright.sync_api import sync_playwright
 random.seed(int(_os.environ.get('SEED','7')))
-SET="""(m)=>{globalThis.__STT={on:true};myName='我';role='host';S=newState();S.phase='config';dispatch({type:'cfgMode',mode:m});dispatch({type:'cfgPreset',mode:'adv'});
+SET="""(m)=>{const FD='__FD__';globalThis.__STT={on:true};myName='我';role='host';S=newState();S.phase='config';dispatch({type:'cfgMode',mode:m});dispatch({type:'cfgPreset',mode:'adv'});
  try{cfgStages().forEach(s=>{S.cfg.st[s].count=1;S.cfg.st[s].countAuto=false})}catch(e){}
- dispatch({type:'cfgDone'});for(let i=0;i<4;i++)addBot();peerOk=true;code='TEST';dispatch({type:'start'});render();
- window.__acts=[];window.__ck=0;addEventListener('click',()=>{window.__ck=1;setTimeout(()=>window.__ck=0,0)},true);const d=dispatch;dispatch=a=>{if(window.__ck)window.__acts.push(a.type);return d(a)};
+ if(FD)S.cfg.fields={on:true,sel:Object.fromEntries(Object.keys(FIELDS).map(k=>[k,k===FD]))};dispatch({type:'cfgDone'});for(let i=0;i<4;i++)addBot();peerOk=true;code='TEST';dispatch({type:'start'});render();
+ window.__acts=[];window.__ct=[];window.__ck=0;addEventListener('click',()=>{window.__ct.push(performance.now());window.__ck=1;setTimeout(()=>window.__ck=0,0)},true);const d=dispatch;dispatch=a=>{if(window.__ck)window.__acts.push(a.type);return d(a)};
  window.__toasts=0;const tt=toast;toast=(...x)=>{window.__toasts++;return tt(...x)}}"""
 BTN="""()=>{const bs=[...document.querySelectorAll('.modal [data-act=askYes],.abar button.big,.ctrl button.big')].filter(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0});
- const b=bs.find(x=>x.dataset.act==='askYes')||bs[bs.length-1];if(!b)return null;const r=b.getBoundingClientRect();const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+ const M=[...document.querySelectorAll('.modal button')].filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&r.height>0&&!x.disabled}),f=a=>M.find(x=>x.dataset.act===a);/* 視窗裡要先選人的場地（學校、脫口秀）：沒選先選一個，選了按視窗裡的送出（0.2_11） */
+ const b=bs.find(x=>x.dataset.act==='askYes')||(!S.school&&f('schoolPick'))||(S.talk&&S.talk.sel==null&&f('talkSel'))||f('fsGo')||f('invDone')||bs[bs.length-1];if(!b)return null;const r=b.getBoundingClientRect();const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
  return {act:b.dataset.act,dis:b.disabled,txt:b.innerText.trim().replace(/\\s+/g,' ').slice(0,14),x:r.left+r.width/2,y:r.top+r.height/2,top:!!t&&(t===b||b.contains(t))}}"""
-SIG="()=>JSON.stringify([S.phase,S.qi,S.stage,S.judge,(S.log||[]).length,S.ack,S.jok,S.mapStep,!!ui.ask,window.__toasts])"
+SIG="()=>JSON.stringify([S.phase,S.qi,S.stage,S.judge,(S.log||[]).length,S.ack,S.jok,S.mapStep,!!ui.ask,window.__toasts,S.school&&S.school.pid,S.talk&&S.talk.sel])"
 def run(b,mode):
     c=b.new_context(viewport={'width':390,'height':800},is_mobile=True,has_touch=True,device_scale_factor=2)
     pg=c.new_page();pg.route('**/*',lambda r:r.continue_() if r.request.url.startswith('file:') else r.abort())
     pg.goto(HTMLU);pg.evaluate("()=>localStorage.clear()");pg.goto(HTMLU);pg.wait_for_timeout(300)
-    pg.evaluate(SET,mode);pg.wait_for_timeout(300)
+    pg.evaluate(SET.replace('__FD__',_os.environ.get('FIELD','')),mode)  # FIELD=school 只出這個場地;pg.wait_for_timeout(300)
     cdp=c.new_cdp_session(pg)
     def tap(x,y,hold):
         cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});pg.wait_for_timeout(hold)
         cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-    taps=0;lost=[];dbl=[];dblN=0;prev=None;seenAt=0;t=0
+    taps=0;lost=[];dbl=[];dblN=0;late=0;prev=None;seenAt=0;t=0
     while t<480000:  # 模擬 480 秒（12-30 加了職業、場地後一場變長，240 秒跑不完）
         if pg.evaluate("()=>!S||S.phase==='final'"):break  # 到結算就停（結算頁的按鈕會離開遊戲）
         bt=pg.evaluate(BTN)
@@ -45,8 +46,11 @@ def run(b,mode):
             pg.wait_for_timeout(700);t+=700
             acts=pg.evaluate("()=>window.__acts")[a0:]
             mine=acts  # 只記點擊送出的動作
-            if len(mine)>1:dbl.append(f"{json.loads(s0)[0]}：連按兩下「{bt['txt']}」走了 {len(mine)} 步 {mine}")
+            g=pg.evaluate("()=>{const c=window.__ct;return c[c.length-1]-c[c.length-2]}")  # 兩下真正隔多久：電腦忙的時候第二下會晚按，超過 0.6 秒就不算連按
+            if g>600:dblN-=1;late+=1
+            elif len(mine)>1:dbl.append(f"{json.loads(s0)[0]}：連按兩下「{bt['txt']}」走了 {len(mine)} 步 {mine}")
         prev=None
+    if late:print(f'   （{late} 次連按因為電腦忙、隔太久，不算）')
     end=pg.evaluate("()=>S?S.phase:'(沒有遊戲)'");c.close()
     return taps,lost,dbl,dblN,end
 with sync_playwright() as p:

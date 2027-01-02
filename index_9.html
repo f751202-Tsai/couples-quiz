@@ -2906,7 +2906,7 @@ function commit(){stTick();save();if(role==='host'&&S.cfg&&S.phase==='config'){t
 /* 我的自訂（首頁進，不開房間）：只把自己寫的題目存回 CFG_KEY，房間設置的其他選擇不動 */
 function saveBankQs(){try{let o=null;try{o=JSON.parse(localStorage.getItem(CFG_KEY))}catch(e){}if(!o||!BANKS[o.mode]){o=JSON.parse(JSON.stringify(newState().cfg));delete o.cust}
  o.st=Array.isArray(o.st)?o.st:[];[0,1,2,3].forEach(s=>{o.st[s]=o.st[s]||{on:true,count:6};o.st[s].custom=S.cfg.st[s].custom});localStorage.setItem(CFG_KEY,JSON.stringify(o))}catch(e){}}
-function save(){if(role==='host')try{localStorage.setItem('cplq-host2',JSON.stringify({code,at:Date.now(),S,undo:undoStack.slice(-25)}))}catch(e){}}
+function save(){if(role==='host')for(const n of[25,10,3,0])try{localStorage.setItem('cplq-host2',JSON.stringify({code,at:Date.now(),S,undo:n?undoStack.slice(-n):[]}));break}catch(e){}}/* 瀏覽器空間不夠：少存幾步「上一步」，至少能繼續遊戲（0.2_11，歷史紀錄改 30 場後比較佔空間） */
 
 /* ============ 收到的資料逐欄檢查，避免被塞入惡意內容 ============ */
 const PHASES=['config','lobby','intro','oath','map','jobPick','jobIntro','field','deal','stageIntro','topic','pre','qconf','answering','reveal','fstep','post','result','stageEnd','final'];
