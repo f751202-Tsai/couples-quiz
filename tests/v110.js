@@ -115,3 +115,9 @@ delete globalThis.__STT;
   ui.wzSub='fields';ok(`${m} ${lg} 離開職業頁大卡就關掉`,jobViewModal()===''&&!ui.jv);ui.wzSub=sub0}
  LANG='zh';fresh('solo');D({type:'cfgPreset',mode:'adv'});if(!S.cfg.fields.on)D({type:'cfgFields'});const n=fieldSel().length,k=FIELD_KEYS.find(x=>!cfgFieldOff(x)&&S.cfg.fields.sel[x]!==false);D({type:'cfgField',card:k});ok('關一個場地：少 1 個、開關變關',fieldSel().length===n-1&&fieldCfgHTML().includes(`data-act="cfgField" data-card="${k}" role="switch" aria-checked="false"`));
  D({type:'cfgFields'});ok('關場地：變淡、不寫目前幾個',fieldCfgHTML().includes('cpage coff')&&!fieldCfgHTML().includes('目前'))}
+// 13 卡片大小卡：只有主持人不能用的才寫（0.2_29）
+{for(const lg of['zh','fr']){LANG=lg;const no=lg==='zh'?/主持人不能用/:/pas pour le juge/,yes=/主持人也?(可以|能)用|le juge peut aussi/;fresh('solo');S.solo=true;
+  ok(`${lg} 大小卡都不寫主持人可以用`,!Object.keys(CARDS).some(c=>yes.test(cdl(c)+cdShort(c))));
+  ok(`${lg} 主持人不能用的卡才寫`,Object.keys(CARDS).filter(c=>c!=='bomb'&&!['storm','charade'].includes(c)&&!CARDS[c].teamOnly&&!SOLO_OFF.includes(c)).every(c=>no.test(cdl(c))===!JUDGE_OK.includes(c)));
+  const R=rulesHTML();ok(`${lg} 規則頁照舊只標 👑，卡片不重複寫不能用`,R.includes('👑')&&!/每題只能用一張，主持人不能用|une par question ; pas/.test(R));
+  S.solo=false;ok(`${lg} 組隊卡片不寫主持人能不能用`,!Object.keys(CARDS).some(c=>!CARDS[c].soloOnly&&(no.test(cdl(c))||yes.test(cdl(c)))))}LANG='zh'}
