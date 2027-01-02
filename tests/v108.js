@@ -551,6 +551,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  ok('翻卡中：手機有看題目',pview(a.pa).includes('data-act="qvOpen"'));ok('房主畫面沒有',!hview().includes('data-act="qvOpen"'));
  S.steal={by:ib,to:ia,pick:false};ok('被搶要選牌的人：沒有看題目',!pview(a.pa).includes('data-act="qvOpen"'));S.steal=null;
  ok('抽題動畫：12 字不加、13 字加 1 秒、23 字加 2 秒',[12,13,22,23].map(n=>drawMore({zh:'字'.repeat(n)})).join()==='0,1,1,2');S.rev=S.win=null}
+// 68c 國稅局紀錄：沒扣到分時不能寫「沒有人加分」；真的走一次記錄（0.2_17）
+{toQ('solo',4,0,[]);const T=S.teams,rec=(tx,its)=>{S.log=[];S.taxT=tx;S.settle={it:T.map((_,i)=>its[i]||[])};fieldLogs('tax');return noTag(logListHTML(S.log))};
+ const a=rec(-1,{}),b=rec(1,{}),c=rec(1,{1:[{f:'tax',d:-1}]});
+ ok('沒人領先 2 分：沒有人被查稅',a.includes('這題沒有人被查稅')&&!a.includes('加分'),a);ok('查了但猜對或被醫生擋下：查誰，沒有扣分',b.includes('查 '+tn(1)+'，沒有扣分')&&!b.includes('沒有人加分'),b);ok('扣到分：−1',c.includes(tn(1)+' −1'),c);
+ S.settle={it:T.map(()=>[])};S.log=[];fieldLogs('rev');ok('逆轉山丘照舊寫沒有人加分',noTag(logListHTML(S.log)).includes('沒有人加分'));S.log=[];S.settle=null}
 // 69 12-29：房間設置的預計遊玩時間、統計多記每題時間 qt 和預計時間 cfg.est
 {fresh('solo');D({type:'cfgSoloN',v:8});[0,1,2,3].forEach(s=>{S.cfg.st[s].on=true;S.cfg.st[s].count=3;S.cfg.st[s].countAuto=false});S.cfg.cards.on=false;S.cfg.fields.on=false;S.cfg.jobs={on:false};
  ok('各難度 3 題、都不開：21 分鐘',estSec()===1260&&estHTML().includes('約 21 分鐘'),estSec());ok('房主畫面在設定完成上面',(()=>{ui.wzSub=null;const h=hview(),i=h.indexOf('預計遊玩時間');return i>0&&i<h.indexOf('data-act="cfgDone"')})());
