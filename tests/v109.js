@@ -49,7 +49,7 @@ trk=null;
 {clear();open('solo',4);undoStack=Array.from({length:25},()=>({k:'x',s:JSON.stringify(S)}));const ls=localStorage,o=ls.setItem,lim=JSON.stringify({code,S,undo:undoStack.slice(-5)}).length;ls.setItem=(k,v)=>{if(String(v).length>lim)throw new Error('quota');return o.call(ls,k,v)};save();ls.setItem=o;const d=JSON.parse(store['cplq-host2']||'null');ok('空間不夠：留 3 步、遊戲存得下',!!d&&d.S.gid===S.gid&&d.undo.length===3,d&&d.undo.length);save();ok('空間夠：照樣存 25 步',JSON.parse(store['cplq-host2']).undo.length===25)}
 // 10 看得到的清單：題數頁的數字、點進去的題目、全部清掉
 {clear();open('solo',4);const ids=[3,0,1,2].map(s=>askOne(s,0).id),z=S.pool[S.stage][S.q].zh;end();role='host';startHost(false);D({type:'cfgMode',mode:'solo'});ui.wzSub='count';let h=wizHTML();const tot=frData().reduce((a,x)=>a+x.t,0);ok('題數頁寫 4／總題數',h.includes('回答過的題目')&&h.includes('4／'+tot+' 題'),tot);
- ui.wzSub='frList';h=wizHTML();ok('點進去列得出那 4 題',ids.length===4&&h.includes(esc(z))&&(h.match(/class="mrow"/g)||[]).length===4);ok('有清掉的按鈕',h.includes('data-act="frClear"'));
+ ui.wzSub='frList';h=wizHTML();ok('點進去列得出那 4 題',ids.length===4&&h.includes(esc(z))&&(h.match(/class="mrow"/g)||[]).length===4);ok('最上面寫三種玩法的總數',h.includes('共 4 題：各自為營 4・朋友 0・情侶 0'));ok('有清掉的按鈕',h.includes('data-act="frClear"'));
  D({type:'cfgMode',mode:'friend'});ui.wzSub='frList';ok('換玩法：另一份清單，沒有按鈕',!wizHTML().includes('data-act="frClear"'));D({type:'cfgMode',mode:'solo'});
  ui.ask=null;handleLocal({type:'frClear'});ok('清掉前先跳確認框',!!ui.ask&&stored('solo').length===4);handleLocal(ui.ask.a);ok('清掉了、歷史紀錄還在',stored('solo').length===0&&loadHist().length===1);ui.ask=null;ui.wzSub=null}
 // 11 沒有提早結束：組隊要全部作答完或時間到
