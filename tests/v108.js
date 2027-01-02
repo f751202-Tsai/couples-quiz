@@ -617,9 +617,11 @@ const SRC=require('fs').readFileSync(process.argv[2]||require('path').join(__dir
  toQ('solo',6,0,[]);S.phase='jobIntro';const h=pview(S.teams[0].pa),hh=hview();ok('職業介紹卡片一樣高（手機、房主）',h.includes('grid-auto-rows:1fr')&&hh.includes('grid-auto-rows:1fr'))}
 // §76 我的玩法音樂：🎤 錄音、📚 我存過的音樂（同一首只存一份）、新玩法帶入最近修改的玩法的音樂（12-30）
 {fresh('friend');D({type:'custNew',mode:'normal',v:'friend'});const ci=S.cfg.cust;mlibSave({v:1,a:[{id:'mA',nm:'生日快樂.mp3',sz:100,t:1},{id:'mB',nm:'拍手.m4a',sz:200,t:2}]});
- musSetSlot(ci,'ok','mA','生日快樂.mp3');ui.wzSub='mus_ok';let h=hview();ok('音樂頁有錄音、選新的一首、我存過的音樂、整理',has(h,'data-act="musRec"')&&has(h,zh.musPickNew)&&has(h,zh.musLib)&&has(h,'data-mode="muslib"'));
+ musSetSlot(ci,'ok','mA','生日快樂.mp3');ui.wzSub='mus_ok';let h=hview();ok('音樂頁第一層：什麼時候播、目前、試聽、換一首、不放',has(h,zh.musWhen_ok)&&has(h,'生日快樂.mp3')&&has(h,'data-act="musTry"')&&has(h,'data-mode="muschg_ok"')&&has(h,'data-act="musOff"')&&!has(h,'data-act="musRec"')&&!has(h,'data-act="musUse"'));
+ ui.wzSub='muschg_ok';h=hview();ok('換一首：選新的一首、錄音、我存過的音樂 2 首',has(h,'data-act="musPick"')&&has(h,'data-act="musRec"')&&has(h,'data-mode="muslst_ok"')&&has(h,'2 首'));
+ ui.wzStack=['mus','mus_ok','muschg_ok'];ui.wzSub='muslst_ok';h=hview();ok('我存過的音樂：有整理',has(h,'data-mode="muslib"'));
  ok('目前那首寫 ✓ 目前，別首可以用這首',has(h,'✓ '+zh.musCur)&&has(h,'data-act="musUse" data-mode="ok" data-pid="mB"'));
- handleLocal({type:'musUse',mode:'ok',pid:'mB'});ok('點用這首就換',musOf(modeStore().c[ci],'ok').id==='mB');
+ handleLocal({type:'musUse',mode:'ok',pid:'mB'});ok('點用這首就換，回到第一層、返回是音樂',musOf(modeStore().c[ci],'ok').id==='mB'&&ui.wzSub==='mus_ok'&&ui.wzStack.join()==='mus',ui.wzSub+ui.wzStack);
  handleLocal({type:'musOff',mode:'ok'});ok('不放音樂：檔案還在清單',!musOf(modeStore().c[ci],'ok')&&mlib().a.length===2);
  musSetSlot(ci,'no','mB','拍手.m4a');D({type:'custNew',mode:'normal',v:'friend'});const c2=S.cfg.cust;ok('新玩法帶入最近修改的玩法的音樂',c2!==ci&&musOf(modeStore().c[c2],'no')&&musOf(modeStore().c[c2],'no').id==='mB');
  ok('同一首兩個玩法用，只存一份',mlib().a.filter(e=>e.id==='mB').length===1&&mlibUsed('mB')===2);
