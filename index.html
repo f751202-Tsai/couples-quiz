@@ -317,7 +317,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 .spill{background:rgba(255,255,255,.1);border-left:6px solid var(--c);border-radius:12px;padding:6px 14px;font-size:clamp(14px,2.4vw,26px);opacity:0;animation:spin-in .6s ease-out forwards}
 @keyframes spin-in{from{opacity:0;transform:rotate(-200deg) scale(.2)}to{opacity:1;transform:none}}
 .advhead{display:flex;align-items:center;gap:10px;margin:10px 0 2px;color:#ffb36b}
-.advoff .qrow{opacity:.35;pointer-events:none}
+
 .pin.advpin{border:3px solid #c04dff;box-shadow:inset 0 0 0 2px #e9b8ff}
 .jobpin{border:3px solid #ffc74d}
 .pickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -379,7 +379,7 @@ button.atile.next{border-style:solid;box-shadow:0 0 18px rgba(255,199,77,.6)}
 .qimg{display:block;width:min(40vw,440px);height:min(26vh,300px);margin:10px auto;border-radius:14px;border:3px solid #fff;object-fit:contain;background:#000}/* 題目圖片：固定大小的框，整張照片放得進去（多出來的地方黑邊）；內建題、自己加的題一樣 */
 @media (max-width:899px){.qimg{width:min(70vw,280px);height:17vh;margin:6px auto}.qimgbtn{position:relative}.qimgbtn>.small{position:absolute;right:8px;bottom:12px;font-size:0;background:#000b;border-radius:10px;padding:2px 8px}.qimgbtn>.small::before{content:'';display:inline-block;width:16px;height:16px;vertical-align:-3px;background:url(emo/1f50d.webp) center/contain no-repeat}}/* 手機：「點圖片放大」改成圖片右下角的 🔍，省一行，選人按鈕才不會被擠到畫面外 */
 .qimgrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.qimgthumb{height:56px;border-radius:8px;border:2px solid #fff}
-.qrow.cardoff .stepper{pointer-events:none}.refrow>b{flex:1 1 auto}
+.qrow.cardoff .stepper{pointer-events:none}
 .qrow.cardoff{filter:grayscale(1);opacity:.45}.offtag{font-size:.8em;white-space:nowrap;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 10px}
 .endbtns{display:flex;flex-direction:column;gap:10px;margin-top:14px;position:relative;z-index:6}
 .pcard{position:relative}.gwhy{position:absolute;left:4px;right:4px;bottom:6px;background:#2a1033;color:#ffd36b;border-radius:8px;font-size:11px;padding:3px 4px;text-align:center;line-height:1.25}
@@ -487,7 +487,7 @@ button.big,.ctrl button,.pausebig{font-size:18px}
 .host .bar button,.host .bar .lang,.host .bar .rolebadge{height:clamp(36px,3vw,48px);font-size:clamp(15px,1.3vw,22px)}
 .slotbtns button,.pickbtn,.seg,.opt{font-size:15px}.ynbtns button{font-size:18px;white-space:nowrap}
 .nw{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-.refrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.refrow .kv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1 1 15em}
+
 @media (max-width:480px){.bar{padding-left:12px;padding-right:12px}.tools{gap:6px}.bar button,.bar .lang,.bar .rolebadge{padding:0 9px}.bar .lang{width:5.4em;padding:0 4px 0 8px}}
 .cfgstage .stepper>span:first-child{min-width:9em}/* 電腦：題數和 ⏱ 秒數的文字同一個起點（12-10n） */.cfgstage .stepper>b{min-width:4.2em;text-align:center}
 
@@ -602,6 +602,12 @@ button.big,.ctrl button,.pausebig{font-size:18px}
 /* 電腦：畫面上有兩、三顆按鈕時左右排，主要那顆（下一步、開始）在最右邊 */
 @media (min-width:900px){.host .ctrlcol{flex-direction:row;width:min(100%,1000px)}.host .ctrlcol>button{flex:1 1 0;min-width:0}.host .ctrlcol>button:not(.ghost){order:9}}
 /* 電腦抽牌頁：牌庫排成一排（種類多才換行），下面 8 人玩家卡不被按鈕蓋住 */
+/* 卡牌設定（0.2_26 B 版）：卡名左、張數右；字不夠寬時卡名換行，按鈕不會被擠掉 */
+.crow{min-height:54px;padding:4px 12px}.mrow.crow{gap:6px}.crow.cardoff,.ctr.cardoff{opacity:.5}.crow .cnm,.mrow.crow>button.cnm{flex:1 1 0;min-width:0;width:auto;min-height:46px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;margin:0;color:#fff;font:inherit;font-size:17px;font-weight:400;text-align:left;box-shadow:none}.cnm small{color:#c9b3d6;font-size:14px}.cnm .ilink{flex:none;padding:0;min-height:0}.cnm>span:not(.cic):not(.ilink){min-width:0;word-break:keep-all;overflow-wrap:anywhere}.crow.cardoff>.cnm{flex:1 0 auto!important}.cic{flex:none;width:26px;display:inline-flex;justify-content:center;font-size:20px}
+.crow .offtag,.ctr .offtag{white-space:normal;text-align:center}.crow .stepper,.ctr .stepper{flex:none;gap:2px}.crow .stepper>b{min-width:3em;text-align:center}.crow .stepper .sm,.ctr .stepper .sm{min-width:38px;min-height:40px;padding:0 8px}
+.chead{margin:18px 2px 8px}.chead:first-child{margin-top:2px}.crow{border:0!important}.chead small{color:#c9b3d6}.chead .sw{margin-left:auto}.wz .mgrp.morelist{margin-top:0;margin-bottom:0}.coff{opacity:.35;pointer-events:none}.coff .coff{opacity:1}
+.ctab{padding:8px 12px}.ctr{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px;align-items:center;column-gap:6px;min-height:50px}.ctr>b{font-weight:400;font-size:17px;text-align:left}.ctr .stepper{margin:0;justify-content:space-between}.ctr .stepper>b{flex:1;text-align:center}.ctr>.offtag{grid-column:2/4}.cth{min-height:0;color:#c9b3d6;font-size:14px;text-align:center}
+@media (max-width:379px){.ctr{grid-template-columns:minmax(0,1fr) 106px 106px;column-gap:4px}main:has(.cpage),.wz:has(.cpage),.wmain:has(.cpage){padding-left:7px!important;padding-right:7px!important}.crow,.ctab{padding-left:10px;padding-right:10px}.mrow.crow{gap:4px}.crow .cnm,.mrow.crow>button.cnm{gap:5px}.cic{width:23px}.crow .stepper>b{min-width:2.6em}}@media (max-width:349px){.ctr{grid-template-columns:1fr 1fr;column-gap:16px;padding:4px 0}.ctr>b{grid-column:1/3}.cth>b{display:none}.ctr>.offtag{grid-column:1/3}}
 @media (min-width:900px){.host .deckgrid{grid-template-columns:repeat(var(--dc,auto-fit),126px);justify-content:center;max-width:min(1500px,96vw);gap:10px;padding:4px}}/* 牌庫：卡寬固定，換行時上下兩排張數平均（deckCols） */
 
 
@@ -809,7 +815,7 @@ zh:{title:'讀心派對',rLowF:"逆轉山丘看答題前",rLowJ:"職業看發動
  noCards:'🃏 沒有手牌',decided:'✓ 決定好了',deciding:'⏳ 考慮用卡中…',no:'不用',close:'✕ 關閉',self:'（自己）',cancel:'取消',askYes:'確定',an_cardBy:'{t} 使用了「{c}」',lrTitle:'自動跑',lrNoCards:'🚫 不用卡片',lrHint:'機器人自動玩很多場，不播動畫；跑完會下載一份檢查報告（.txt），列出分數算錯、流程卡住、沒有動畫等問題。',lrRuns:'每種組合跑幾場',lrCount:'共 {n} 場',lrGo:'開始跑',lgRevNone:'沒有人加分',lgTaxNo:'這題沒有人被查稅',lgTaxOk:'查 {n}，沒有扣分',lgTaxNone:'沒有人被扣分',lgBidNone:'沒有人猜對',bidSec:'{s} 秒',seatKickQ:'已經坐好的 {n} 人會被請出座位，要重新選位置。確定嗎？',
  wrong:'答錯',right:'答對',pts:'{v} 分',qof:'第 {n} / {m} 題',stageN:'第 {n} 關',total:'共 {n} 題',
  cfgTeams:'隊伍數',cfgMode:'玩法',modeCouple:'💕 情侶搭檔',modeFriend:'🍻 朋友組隊',cfgCount:'出 {n} 題',cfgAvail:'（已勾 {m} 題）',cfgAll:'全選／全不選',cfgCustomPh3:'例：喜歡吃辣嗎？',cfgCustomPh0:'例：誰最會唱歌？',cfgCustomPh1:'例：最喜歡的食物是什麼？',cfgCustomPh2:'例：最想去的 3 個國家',cfgAdd:'＋ 新增',customTag:'自訂',
- typePts:'答對得 {v} 分',starHint:'⭐ 必出題 {k}／{n}',typeEach:'答對 1 個 {u} 分（最多 {m} 分）',cfgDone:'設定完成，開始邀請玩家 ▶',cfgNeedOne:'至少要有一關勾選而且有題目',backCfg:'⚙️ 回到設定',cfgWait:'房主正在設定遊戲…',cfgCards:'🃏 卡牌設定',cfgDealL:'開局每隊抽',cfgRefill:'{s}結束後：',refillAll:'每隊抽',refillLow:'最低分加抽',roEnd:'每關結束每隊抽',roEnd_S:'每關結束每人抽',deckTotal:'牌庫共 {n} 張',deckShort:'⚠️ 牌庫 {n} 張，不夠開局發 {m} 張',fixCount:'出題數改成 {v} 題',fixSwap:'換題卡改成 {v} 張',cfgFixFirst:'請先處理設定裡的 ⚠️ 提醒',oathGo:'宣誓完畢 ▶',cfgEmpty:'請先輸入題目',
+ typePts:'答對得 {v} 分',starHint:'⭐ 必出題 {k}／{n}',typeEach:'答對 1 個 {u} 分（最多 {m} 分）',cfgDone:'設定完成，開始邀請玩家 ▶',cfgNeedOne:'至少要有一關勾選而且有題目',backCfg:'⚙️ 回到設定',cfgWait:'房主正在設定遊戲…',cfgDealL:'開局每隊抽',cfgRefill:'{s}後',cfgCardsOn:'使用卡片',cfgDrawT:'抽牌',cardsN:'{n} 張',refillAll:'每隊抽',refillLow:'最低分加抽',roEnd:'每關結束每隊抽',roEnd_S:'每關結束每人抽',deckTotal:'牌庫共 {n} 張',deckShort:'⚠️ 牌庫 {n} 張，不夠開局發 {m} 張',fixCount:'出題數改成 {v} 題',fixSwap:'換題卡改成 {v} 張',cfgFixFirst:'請先處理設定裡的 ⚠️ 提醒',oathGo:'宣誓完畢 ▶',cfgEmpty:'請先輸入題目',
  lobbyHint:'📱 每個人用手機掃 QR → 輸入名字 → 選隊伍和位置',waitingFill:'等待加入…',scanHint:'手機掃 QR，或打開網址輸入房號',startAll:'大家都填好了，開始！',startAll_S:'人到齊了，開始！',
  teamsTonight:'今晚的參賽隊伍',penBoard:'每個人拿好手機 📱',toOath:'下一步：全場宣誓 ✋',oathTitle:'✋ 全場舉手宣誓',dealBtn:'宣誓完畢 ▶',dealTitle:'🃏 每隊抽到 {n} 張牌',dealHint:'下面是這場牌庫裡的卡；抽到的牌只有自己隊伍的手機看得到，可以用卡的時候手機會自動跳出來問',
  startStage:'開始{s} ▶',drawFirst:'抽第 1 題 🎲',allDecided:'✅ 各隊都決定好了',allNoCard:'✅ 各隊都決定不使用卡片',cardTime:'🃏 作答前出卡時間：各隊在手機上決定要不要用卡…',startTimer:'開始倒數 {n} 秒 ⏱',
@@ -841,7 +847,7 @@ fr:{title:"Soirée Télépathie",rLowF:"colline = avant de répondre",rLowJ:"mé
  noCards:"🃏 Aucune carte en main",decided:"✓ Prêt",deciding:"⏳ Réfléchit…",no:"Non",close:"✕ Fermer",self:" (nous)",cancel:"Annuler",askYes:"Confirmer",an_cardBy:"{t} joue « {c} »",lrTitle:"Auto-test",lrNoCards:"🚫 Sans cartes",lrHint:"Les robots jouent beaucoup de parties sans animation ; un rapport (.txt) est téléchargé à la fin : erreurs de score, blocages, animations manquantes.",lrRuns:"Parties par combinaison",lrCount:"{n} parties au total",lrGo:"Lancer",lgRevNone:"personne ne gagne de point",lgTaxNo:"personne n'est contrôlé",lgTaxOk:"contrôle de {n}, aucun point perdu",lgTaxNone:"personne ne perd de point",lgBidNone:"personne n'a trouvé",bidSec:"{s} s",seatKickQ:"Les {n} joueurs déjà installés devront rechoisir leur place. Continuer ?",
  wrong:"Faux",right:"Juste",pts:"{v} pt",qof:"Question {n} / {m}",stageN:"Manche {n}",total:"{n} questions",
  cfgTeams:"Équipes",cfgMode:"Mode",modeCouple:"💕 En couple",modeFriend:"🍻 Entre amis",cfgCount:"{n} questions",cfgAvail:" (sur {m} cochées)",cfgAll:"Tout / rien",cfgCustomPh3:"Ex. : Tu aimes la cuisine épicée ?",cfgCustomPh0:"Ex. : Qui chante le mieux ?",cfgCustomPh1:"Ex. : Ton plat préféré ?",cfgCustomPh2:"Ex. : Les 3 pays où tu rêves d'aller",cfgAdd:"＋ Ajouter",customTag:"perso",
- typePts:"Juste : {v} pts",starHint:"⭐ Questions obligatoires {k}/{n}",typeEach:"{u} pt par réponse juste (max {m})",cfgDone:"Terminé, inviter les joueurs ▶",cfgNeedOne:"Il faut au moins une manche cochée avec des questions",backCfg:"⚙️ Réglages",cfgWait:"L'animateur prépare la partie…",cfgCards:"🃏 Cartes",cfgDealL:"Cartes de départ par équipe",cfgRefill:"Après « {s} » :",refillAll:"chaque équipe pioche",refillLow:"la dernière pioche en plus",roEnd:"Pioche après chaque niveau (par équipe)",roEnd_S:"Pioche après chaque niveau (par joueur)",deckTotal:"{n} cartes au total",deckShort:"⚠️ {n} cartes : pas assez pour en distribuer {m}",fixCount:"Poser {v} questions",fixSwap:"Mettre {v} carte(s) Changement",cfgFixFirst:"Corrigez d'abord les ⚠️ dans les réglages",oathGo:"Serment prêté ▶",cfgEmpty:"Écris d'abord la question",
+ typePts:"Juste : {v} pts",starHint:"⭐ Questions obligatoires {k}/{n}",typeEach:"{u} pt par réponse juste (max {m})",cfgDone:"Terminé, inviter les joueurs ▶",cfgNeedOne:"Il faut au moins une manche cochée avec des questions",backCfg:"⚙️ Réglages",cfgWait:"L'animateur prépare la partie…",cfgDealL:"Cartes de départ par équipe",cfgRefill:"Après « {s} »",cfgCardsOn:"Utiliser les cartes",cfgDrawT:"Pioche",cardsN:"{n}",refillAll:"chaque équipe pioche",refillLow:"la dernière pioche en plus",roEnd:"Pioche après chaque niveau (par équipe)",roEnd_S:"Pioche après chaque niveau (par joueur)",deckTotal:"{n} cartes au total",deckShort:"⚠️ {n} cartes : pas assez pour en distribuer {m}",fixCount:"Poser {v} questions",fixSwap:"Mettre {v} carte(s) Changement",cfgFixFirst:"Corrigez d'abord les ⚠️ dans les réglages",oathGo:"Serment prêté ▶",cfgEmpty:"Écris d'abord la question",
  lobbyHint:"📱 Chacun scanne le QR → entre son prénom → choisit son équipe et sa place",waitingFill:"En attente…",scanHint:"Scannez le QR ou ouvrez le site et entrez le numéro",startAll:"Tout le monde est prêt, on commence !",startAll_S:"Tout le monde est là, on commence !",
  teamsTonight:"Les équipes de ce soir",penBoard:"Chacun prend son téléphone 📱",toOath:"Suite : le serment ✋",oathTitle:"✋ Levez la main et jurez",dealBtn:"Serment prêté ▶",dealTitle:"🃏 Chaque équipe reçoit {n} cartes",dealHint:"Seul le téléphone de votre équipe voit vos cartes ; il vous les proposera au bon moment",
  startStage:"Commencer : {s} ▶",drawFirst:"Tirer la 1re question 🎲",allDecided:"✅ Toutes les équipes sont prêtes",allNoCard:"✅ Aucune équipe n'utilise de carte",cardTime:"🃏 Cartes avant de répondre : chaque équipe décide sur son téléphone…",startTimer:"Lancer le chrono : {n} s ⏱",
@@ -3154,7 +3160,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_25';let verBad=false;
+const APP_VER='0.2_26';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}
@@ -4505,22 +4511,15 @@ function mineQHTML(){const c=S.cfg,s=STAGES.includes(ui.mqs)?ui.mqs:STAGES[0],st
  ${nI?`<div class="muted small">${L('qImgCount',{k:nI,m:QIMG_MAX})}</div>`:''}`}
 /* 數字調整鈕：到上下限時那一邊變灰（不會按了沒反應） */
 const stepper=(act,attrs,val,unit=v=>v,max,min=0)=>`<div class="stepper"><button class="sm ghost" data-act="${act}" ${attrs} data-v="-1" ${val<=min?'disabled':''}>−</button><b>${unit(val)}</b><button class="sm ghost" data-act="${act}" ${attrs} data-v="1" ${max!=null&&val>=max?'disabled':''}>＋</button></div>`;
-function cardCfgHTML(){
- const k=S.cfg.cards,tot=deckTotal(),need=cfgN()*k.deal;
- const unit=v=>LANG==='fr'?String(v):v+' 張';
- return `<div class="cfgstage ${k.on?'':'off'}" style="--k:#ff6fa5">
-  <div class="cfghead"><button class="seg ${k.on?'on':''}" data-act="cfgCards">${k.on?'☑':'☐'}</button><span class="sname">${L('cfgCards')}</span>${k.on?`<b class="small">${L('cardsTotal',{n:tot})}</b>`:''}</div>
-  ${`${(()=>{const row=c=>{const why=cardOffWhy(c);return why?`<div class="qrow cardoff"><span class="ck">${cIc(c)}</span><span style="flex:1">${cn(c)}<small>${cdShort(c)} <button class="ilink" data-act="cinfo" data-card="${c}" title="${esc(L('cinfoT'))}">ⓘ</button></small></span><span class="offtag">${L(why)}</span></div>`:`<div class="qrow on"><span class="ck">${cIc(c)}</span><span style="flex:1">${cn(c)}<small>${cdShort(c)} <button class="ilink" data-act="cinfo" data-card="${c}" title="${esc(L('cinfoT'))}">ⓘ</button></small></span>${stepper('cfgCardN',`data-card="${c}"`,k.n[c],unit,CMAX(c))}</div>`};
-   const adv=k.advOn!==false;
-   return `<div class="qlist"><div class="advhead"><b>${L('basicCards')}</b></div>${Object.keys(CARDS).filter(c=>!CARDS[c].adv&&!otherPlay(c)).map(row).join('')}</div>
-   <div class="qlist ${adv?'':'advoff'}"><div class="advhead"><button class="seg ${adv?'on':''}" data-act="cfgCardsAdv">${adv?'☑':'☐'}</button><b>${L('advCards')}</b></div>${Object.keys(CARDS).filter(c=>CARDS[c].adv&&!otherPlay(c)).map(row).join('')}</div>`})()}
-  <div class="qlist">
-   <div class="qrow ${tot?'on':'cardoff'}"><span style="flex:1"><b>${L('cfgDealL')}</b></span>${tot?'':`<span class="offtag">${L('noDeck')}</span>`}${stepper('cfgDeal','',k.deal,unit,HANDMAX)}</div>
-   ${STAGES.slice(0,-1).map(s=>{const why=refillOff(s);return `<div class="qrow refrow ${why?'cardoff':'on'}"><b style="flex:1">${L('cfgRefill',{s:sn(s)})}</b>${why?`<span class="offtag">${why}</span>`:''}<span style="flex:1 1 100%;height:0"></span><div class="kv"><span class="muted small">${L('refillAll')}</span>${stepper('cfgRefill',`data-stage="${s}" data-mode="all"`,k.refill[s].all,unit,3)}</div><div class="kv"><span class="muted small">${L('refillLow')}</span>${stepper('cfgRefill',`data-stage="${s}" data-mode="low"`,k.refill[s].low,unit,3)}</div></div>`}).join('')}
-  </div>`/* 卡片一直展開，不放「展開／收起」（使用者決定） */}
-  <!-- 舊的「起手太多」提醒拿掉：現在牌庫至少「人數×5+3」，用過的牌會洗回去，手牌最多 5 張 -->
-  ${(()=>{const N=cfgN(),need=deckNeed(N),tot=deckTotal();return k.on&&tot<need?`<div class="warn">${L('warnHand',{p:N,n:need,m:tot})}</div>`:''})()}
- </div>`;
+function cardCfgHTML(){/* 卡牌設定（0.2_26 使用者選 B 版）：跟房間設置一樣連成一塊；不寫說明，點圖示、卡名、ⓘ 都開大卡；抽牌整理成一張表 */
+ const k=S.cfg.cards,tot=deckTotal(),adv=k.advOn!==false,unit=v=>LANG==='fr'?String(v):v+'\u00a0張',ks=Object.keys(CARDS).filter(c=>!otherPlay(c)),sum=a=>a.reduce((n,c)=>n+(deckOn(c)?k.n[c]|0:0),0);
+ const row=c=>{const why=cardOffWhy(c);return `<div class="mrow crow${why?' cardoff':''}"><button class="cnm" data-act="cinfo" data-card="${c}" title="${esc(L('cinfoT'))}"><span class="cic">${cIc(c)}</span><span${LANG==='fr'?' style="font-size:15px"':''}>${cn(c)}</span><span class="ilink">ⓘ</span></button>${why?`<span class="offtag">${L(why)}</span>`:stepper('cfgCardN',`data-card="${c}"`,k.n[c],unit,CMAX(c))}</div>`};
+ const grp=(t,a,sw,off)=>`<div class="advhead chead"><b>${t}</b><small>${L('cardsN',{n:sum(a)})}</small>${sw||''}</div><div class="morelist mgrp${off?' coff':''}">${a.map(row).join('')}</div>`;
+ return `<div class="morelist mgrp"><div class="mrow crow"><span class="cnm"><span class="cic">🃏</span><span>${L('cfgCardsOn')}</span>${k.on?`<small>${L('cardsTotal',{n:tot})}</small>`:''}</span>${swHTML(k.on,'cfgCards',L('cfgCardsOn'))}</div></div>
+ <div class="cpage${k.on?'':' coff'}">${grp(L('basicCards'),ks.filter(c=>!CARDS[c].adv))}${grp(L('advCards'),ks.filter(c=>CARDS[c].adv),swHTML(adv,'cfgCardsAdv',L('advCards')),!adv)}
+ <div class="advhead chead"><b>${L('cfgDrawT')}</b></div><div class="morelist mgrp"><div class="mrow crow${tot?'':' cardoff'}"><span class="cnm"><span>${L('cfgDealL')}</span></span>${tot?stepper('cfgDeal','',k.deal,unit,HANDMAX):`<span class="offtag">${L('noDeck')}</span>`}</div>
+ <div class="ctab"><div class="ctr cth"><b></b><span>${L('refillAll')}</span><span>${L('refillLow')}</span></div>${STAGES.slice(0,-1).map(s=>{const why=refillOff(s);return `<div class="ctr${why?' cardoff':''}"><b>${L('cfgRefill',{s:sn(s)})}</b>${why?`<span class="offtag">${why}</span>`:stepper('cfgRefill',`data-stage="${s}" data-mode="all"`,k.refill[s].all,String,3)+stepper('cfgRefill',`data-stage="${s}" data-mode="low"`,k.refill[s].low,String,3)}</div>`}).join('')}</div></div></div>
+ ${(()=>{const N=cfgN(),need=deckNeed(N);return k.on&&tot<need?`<div class="warn">${L('warnHand',{p:N,n:need,m:tot})}</div>`:''})()}`;
 }
 function noteFor(s,q){if(YNS(s))return L('noteEasy',{v:SP[s]});if(s===0)return L('noteEasy',{v:SP[s]});if(q.each)return q.unit>1?L('noteEachU',{u:q.unit,m:q.max}):L('noteEach',{m:q.max});if(q.multi)return L('noteMulti',{v:SP[s]});return L('noteRight',{v:SP[s]})}
 /* 房主畫面；ro=true 時是觀眾（同樣畫面、不能操作、看不到卡片） */

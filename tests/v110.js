@@ -90,3 +90,9 @@ delete globalThis.__STT;
  ok('標籤',F('solo',2,'X-3022')[0].tag==='私密'&&F('couple',3,'E-0140')[0].tag==='私密'&&F('friend',1,'H-2079')[0].tag==='熟人'&&F('solo',3,'E-0105')[0].tag==='一般');
  const tgs={私密:['N-0006','N-2094','N-3056','H-2073'],熟人:['N-2083','H-2002']};ok('6 題標籤照雲端（0.2_25）',Object.keys(tgs).every(t=>tgs[t].every(id=>{const a=Object.values(BANKS).flat(2).filter(q=>q.id===id);return a.length&&a.every(q=>q.tag===t)})));
  const dup=[];for(const m in BANKS)BANKS[m].forEach((b,s)=>{const d={};b.filter(q=>!q.gone).forEach(q=>{if(d[q.id]||/^T/.test(q.id))dup.push([m,s,q.id]);d[q.id]=1})});ok('每一關 ID 不重複、每題都有 ID',!dup.length,dup.slice(0,5))}
+// 10 卡牌設定 B 版（0.2_26）：不寫說明、點卡名開大卡、開關、不能用的卡、抽牌表
+{for(const m of['solo','friend'])for(const lg of['zh','fr']){LANG=lg;fresh(m);D({type:'cfgPreset',mode:'adv'});let H=cardCfgHTML();const ks=Object.keys(CARDS).filter(c=>!otherPlay(c));
+  ok(`${m} ${lg} 每張卡都有開大卡的按鈕、沒有說明文字`,ks.every(c=>H.includes(`class="cnm" data-act="cinfo" data-card="${c}"`))&&(H.match(/data-act="cinfo"/g)||[]).length===ks.length&&!ks.some(c=>H.includes(cdShort(c))&&cdShort(c).length>5));
+  ok(`${m} ${lg} 兩個開關、抽牌表 3 列`,/role="switch"[^>]*/.test(H)&&H.includes('data-act="cfgCards"')&&H.includes('data-act="cfgCardsAdv"')&&(H.match(/class="ctr/g)||[]).length===4&&!/undefined|NaN/.test(H))}
+ LANG='zh';fresh('solo');D({type:'cfgPreset',mode:'adv'});D({type:'cfgCardsAdv'});let H=cardCfgHTML();ok('關進階卡：變淡、張數 0、總數對',H.includes('mgrp coff')&&H.includes('進階卡</b><small>0 張')&&H.includes(L('cardsTotal',{n:deckTotal()})));D({type:'cfgCardsAdv'});
+ D({type:'cfgCards'});H=cardCfgHTML();ok('關卡片：整頁變淡、不寫目前幾張',H.includes('cpage coff')&&!H.includes('目前'));D({type:'cfgCards'});S.cfg.st[1].on=false;S.cfg.st[2].on=false;H=cardCfgHTML();ok('沒開困難、專家：情報卡寫原因、沒有加減',/data-card="intel" title[^]*?offtag/.test(H)&&!/cfgCardN" data-card="intel"/.test(H))}
