@@ -175,7 +175,8 @@ const has=(h,s)=>h.includes(s),zh=I18N.zh,fr=I18N.fr;
  ok('各自為營：玩家框只有兩行',kids(h0)===2&&kids(hj)===2,h0);
  ok('主持人標籤在第一行（名字旁邊）',/<div class="trow"><div class="tname">[\s\S]*👑[\s\S]*<\/div><div class="score">/.test(hj));
  ok('各自為營第二行不寫本題已用、手牌張數、炸彈（0.2_12）',S.teams.every((t,i)=>{t.hand=['plus','bomb'];return !/本題已用|手牌|💣/.test(teamCardHTML(i))}));
- {const so=S.solo;S.solo=false;S.teams[0].hand=['plus','bomb'];const g=teamCardHTML(0);S.solo=so;S.teams[0].hand=['plus','swapQ'];ok('組隊第二行用「・」接本題已用和手牌，不寫炸彈',/本題已用：[^・]*・[^・]*手牌 2 張/.test(g)&&!g.includes('💣'),g)}
+ {const T=n=>{fresh(n);if(n==='solo')D({type:'cfgSoloN',v:4});else D({type:'cfgTeams',v:2});D({type:'cfgDone'});for(let i=0;i<4;i++)addBot();D({type:'start'});bots=[];S.cardsOn=true;S.stage=0;S.phase='answering';S.timeUp=false;S.inv=null;S.picks={};S.qCards=[{t:0,c:'double'}];S.teams.forEach(t=>{t.hand=['plus','bomb'];t.double=true})};
+  for(const n of['solo','friend']){T(n);const a=S.teams[0].pa,b=S.teams[0].pb;S.pickedBy=null;S.pickLock=[];ok(n+'：第二行不寫已用、手牌、炸彈、×2',!/本題已用|手牌|💣|×2/.test(teamCardHTML(0)));ok(n+'：還沒選寫思考中',teamCardHTML(0).includes('⏳ 思考中'));S.pickLock=[a];ok(n+'：一個人選好',teamCardHTML(0).includes(n==='solo'?'✅ 作答好了':'⏳ 思考中'));S.pickLock=[a,b];ok(n+'：都選好寫作答好了',teamCardHTML(0).includes('✅ 作答好了')&&!teamCardHTML(0).includes('思考中'));S.pickLock=[];S.timeUp=true;ok(n+'：時間到不再寫思考中',!teamCardHTML(0).includes('思考中'));S.timeUp=false;S.stage=1;ok(n+'：困難題第二行不寫',!/思考中|作答好了/.test(teamCardHTML(0)))}}
  ok('高度固定兩行',teamLines()===2);
  fresh('friend');D({type:'cfgTeams',v:3});D({type:'cfgDone'});for(let i=0;i<6;i++)addBot();D({type:'start'});bots=[];S.phase='answering';const ht=teamCardHTML(0);
  ok('組隊：猜題者／被猜者在第一行，也只有兩行',kids(ht)===2&&/<div class="tname">[\s\S]*🎯[\s\S]*💭[\s\S]*<\/div><div class="score">/.test(ht),ht);}
