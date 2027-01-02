@@ -5256,6 +5256,7 @@ function handleLocal(a){stUi(a&&a.type);
  case'saveName':{const el=$('#pname'),v=nmCut(((el&&el.value)||'').trim());if(!v){toast(L('namePrompt'));return true}
   myName=v;localStorage.setItem('cplq-name',v);try{localStorage.setItem('cplq-av',myAv)}catch(e){}try{localStorage.setItem('cplq-g',myG);localStorage.removeItem('cplq-pq')}catch(e){}ui.nameEdit=false;ui.nameBak=null;{const hs=role==='host'&&!asPlayer,id=hs?hostPid():myPid;if(S&&(S.players||[]).some(p=>p.id===id))dispatch({type:'rename',name:v,av:myAv,...profArgs(),...(hs?{pid:id}:{})},hs)/* 房主在手機版大廳改名字（12-27） */}render();return true}
  case'editName':ui.nameEdit=true;ui.nameBak={n:myName,av:myAv,g:myG};render();return true;
+ case'backCfg':if(role!=='host')return true;dispatch({type:'backCfg'},false,true);return true;/* 房主在自己玩的手機畫面也按得動：不帶玩家身分（0.2_17） */
  case'hostStart':if(role!=='host')return true;dispatch({type:'start'},false,true);return true;
  case'nameCancel':{const pe=$('#pname');if(pe)pe.value=pe.defaultValue;const b=ui.nameBak;if(b){myName=b.n;myAv=b.av;myG=b.g}ui.nameEdit=false;ui.nameBak=null;render();return true}
   case'histOpen':ui.hist='list';render();return true;
@@ -5373,7 +5374,9 @@ function handleLocal(a){stUi(a&&a.type);
  
  
  case'reset':if(!askOk(a,L('resetConfirm')))return true;return false;
- case'again':if(!askOk(a,L('againConfirm')))return true;dispatch({type:'again'});return true;
+ case'again':if(!askOk(a,L('againConfirm')))return true;dispatch({type:'again'});
+  /* 組隊：房主從自己玩的手機畫面按再玩一次，要回房主畫面，不然停在玩家版房間，沒有「回到設定」（0.2_17） */
+  if(role==='host'&&asPlayer&&S&&S.phase==='lobby'&&!S.solo){asPlayer=false;specMode=false;botView=null;myPid=hostPid();me=null;render()}return true;
  case'frClear':{if(role!=='host'||!S||S.phase!=='config'||!askOk(a,L('frClearQ',{m:tyName(S.cfg.mode)})))return true;const d=seenLoad();seenSave({m:{...d.m,[seenMode()]:[]},g:d.g});render();return true}
  case'clearData':{if(!askOk(a,L('clearConfirm')))return true;
   if(role==='host')conns.forEach(c=>{try{c.send({t:'closed'})}catch(e){}});
