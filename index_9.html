@@ -2074,8 +2074,9 @@ function stScore(jok,dsrc){const T=S&&S.stat;if(!T)return;try{const r=stCur();if
  r.fp=fullPts();r.bs=S.teams.map((t,i)=>S.solo&&i===S.judge?null:t.base|0)/* 答案分和滿分：排序題看拿到幾成 */;
  {const db=[];(dsrc||[]).forEach(([i,k,h])=>{T.blk[k]=(T.blk[k]||0)+1;db.push([i,k,k==='punish'?(S.teams[i].pen|0):h||1])});if(db.length)r.db=(r.db||[]).concat(db)}/* 🩺 醫生這題擋下幾分：[座位, 來源, 分數] */
  /* 國稅局：這題開始時第一名領先第二名 2 分以上才算 */
- if(r.fd==='tax'){const s0=r._s0.slice().sort((a,b)=>b-a);const L0=r._s0.indexOf(s0[0]);if(N>1&&s0[0]-s0[1]>=2){r.elig=1;const tf=src.f[L0]|0;if(tf<0&&S.solo&&L0===S.judge)r.jq=1;if(!tf&&!r.ok.includes(L0)&&!(S.solo&&L0===S.judge)&&r._s0[L0]<=0)r.zero=1;if((dsrc||[]).some(([i,k])=>k==='tax'))r.tblk=1}}
- const sc=S.teams.map(t=>t.score),mx=Math.max(...sc),top=sc.filter(v=>v===mx).length===1?sc.indexOf(mx):-1;if(top>=0){if(T.ldr>=0&&top!==T.ldr)T.lead++;T.ldr=top}
+ if(r.fd==='tax'){const s0=r._s0.slice().sort((a,b)=>b-a);const L0=r._s0.indexOf(s0[0]);if(N>1&&s0[0]-s0[1]>=2){r.elig=1;const tf=src.f[L0]|0;if(tf<0&&S.solo&&L0===S.judge)r.jq=1;if(!tf&&!r.ok.includes(L0)&&!(S.solo&&L0===S.judge)&&r._s0[L0]<=0)r.zero=1;if((dsrc||[]).some(([i,k])=>k==='tax'))r.tblk=1}}}catch(e){}}
+/* 第一名換人、中場名次：炸彈和醫生加分都算完才看（01-03） */
+function stMid(){const T=S&&S.stat;if(!T)return;try{const sc=S.teams.map(t=>t.score),mx=Math.max(...sc),top=sc.filter(v=>v===mx).length===1?sc.indexOf(mx):-1;if(top>=0){if(T.ldr>=0&&top!==T.ldr)T.lead++;T.ldr=top}
  const tot=T.qs.filter(x=>x.fate==='ok'&&x.pts).length,all=(S.order||[]).reduce((n,s)=>n+((S.cfg&&S.cfg.st[s]&&S.cfg.st[s].count)|0),0);if(!T.rh&&all&&tot>=Math.ceil(all/2))T.rh=S.teams.map((_,i)=>stRank(i))}catch(e){}}
 /* 每次畫面更新：階段時間、誰什麼時候送出答案、遊戲結束就送 */
 function stTick(){try{if(role!=='host'||!S)return;const X=stSX(),now=stNow();
@@ -2549,7 +2550,7 @@ function applyScores(){if(S.phase==='result'){if(typeof LR!=='undefined'&&LR)lrI
  FX.push(...jfx);
  for(let k=FX.length-2;k>=0;k--)FX[k].then=FX[k+1];if(FX.length)setAnim(FX[0]);
  S.win=null;S.phase='result';
- bombStart();S.teams.forEach((t,i)=>{if((t.docHit|0)>dh[i])dsrc.push([i,'bomb'])});docBonus(dsrc);S.polQ=polT;polNext();
+ bombStart();S.teams.forEach((t,i)=>{if((t.docHit|0)>dh[i])dsrc.push([i,'bomb'])});docBonus(dsrc);stMid();S.polQ=polT;polNext();
 }
 /* 🩺 醫生：這題有擋下扣分就 +1（每題一次），在這題最後（炸彈之後），是得分畫面的最後一行 */
 const docPlus=i=>S.teams[i].jobLow?2:1;/* 最低分用的：+2（0.1_96） */
@@ -2991,7 +2992,7 @@ function stateFor(pid){const A=S.answers||{},rv=S.revealed||[],a={},seeAll=!!(S.
  const rev=S.rev?{...S.rev,list:S.rev.list.map((x,k)=>x.r||(k===S.rev.k&&S.rev.ask)||x.t===myT?x:{...x,c:null,j:null})}:null;
  return{...S,mus:undefined,stat:undefined/* 統計只在房主這台 */,lsum:['config','lobby'].includes(S.phase)?lobbySum():null/* 大廳難度格子（手機沒有設定檔） */,win,rev,gotC:gc,discard:[],deckN:(S.deck||[]).length+(S.discard||[]).length,pickedBy:(S.pickLock||[]).slice(),priv:pr,cfg:undefined,/* 手機沒有設定檔：大廳要用的人數、角色互換另外傳 */soloN:S.cfg?S.cfg.soloN:S.soloN,swapOff:S.cfg?S.cfg.swapRoles===false:!!S.swapOff,steal:S.steal?{by:S.steal.by,to:S.steal.to,pick:!!S.steal.pick,job:!!S.steal.job,free:S.steal.free||null}:null,/* 拿到什麼牌：只有拿牌的人和被搶的人看得到；探險家抽到的 2 張只有自己看得到 */loot:S.loot?{...S.loot,w:undefined,c:[S.loot.t,S.loot.o].includes(myT)?S.loot.c:null}:null,dig:S.dig?{...S.dig,w:undefined,cards:S.dig.t===myT?S.dig.cards:[]}:null,jpick:S.jpick?{...S.jpick,sel:S.jpick.sel.map((v,i)=>i===myT||v==null?v:'x')}:null,/* 選職業：別人選了什麼看不到 */answers:a,picks:pk,pick2:pk2,pick3:pk3,bet2:b2,hist:(S.hist||[]).map(x=>({st:x.st,s:x.s,c:x.c}))}}
 /* 版本號：主持端和手機不同版時，手機會跳出「請重新整理」 */
-const APP_VER='0.2_21';let verBad=false;
+const APP_VER='0.2_22';let verBad=false;
 let stVer=0;
 function sendState(c){sendImg(c);try{if(c.open)c.send({t:'state',v:stVer,s:stateFor(c.pid),nw:watchN()/* 大廳觀眾人數 */})}catch(e){}}
 function broadcast(){stVer++;conns.forEach(sendState)}

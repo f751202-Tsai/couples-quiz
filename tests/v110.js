@@ -68,3 +68,10 @@ delete globalThis.__STT;
  const ld=a=>{const o=JSON.parse(JSON.stringify(S.cfg));o.times=a;localStorage.setItem(CFG_KEY,JSON.stringify(o));return loadCfg().times.join()};
  ok('舊預設自動換成新的',ld([20,45,45,20])==='20,60,60,20'&&ld([15,30,30,15])==='20,60,60,20');ok('自己改過的不動',ld([20,45,90,25])==='20,45,90,25',ld([20,45,90,25]));
  LANG='zh';ok('畫面寫 1 分鐘',(S.cfg.times=TDEF.slice(),timesHTML().includes('1 分鐘')))}
+// 8 第一名換人、中場名次：炸彈爆炸、醫生 +1 都算完才看（0.2_22）
+{const go=(jobs)=>{toQ('solo',4,1,jobs);S.rev=null;S.win=null;S.punish=[];S.teams.forEach(t=>{t.base=0;t.nRight=0;t.hand=[]});S.cfg.st.forEach(x=>x.count=0);S.cfg.st[S.order[0]].count=1;return(S.judge+1)%4};globalThis.__STT={on:true};
+ let i=go([]),o=(i+1)%4;S.teams.forEach((t,k)=>t.score=k===i?6:k===o?5:1);S.stat.ldr=i;S.teams[i].hand=['bomb'];S.bombX=2;applyScores();
+ ok('炸彈炸掉第一名 2 分：算換人，中場名次用炸完的分數',S.teams[i].score===4&&S.stat.lead===1&&S.stat.ldr===o&&S.stat.rh[o]===1&&S.stat.rh[i]===2,[S.stat.lead,S.stat.rh]);
+ i=go(['doc','doc','doc','doc']);o=(i+1)%4;S.teams.forEach((t,k)=>t.score=k===i?5:k===o?5:1);S.stat.ldr=o;jobUse({t:i,c:'job',j:'doc'});S.teams[i].hand=['bomb'];S.bombX=2;applyScores();
+ ok('醫生擋下 +1 變第一名：算換人',S.teams[i].score===6&&S.stat.lead===1&&S.stat.ldr===i&&S.stat.rh[i]===1,[S.stat.lead,S.stat.rh]);
+ i=go([]);S.teams.forEach((t,k)=>t.score=k===i?6:1);S.stat.ldr=i;applyScores();ok('第一名沒變：不算換人',S.stat.lead===0&&S.stat.rh[i]===1);S.stat=null;stMid();ok('沒有記統計時不出錯',true);delete globalThis.__STT}
